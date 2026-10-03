@@ -24,18 +24,6 @@
   color: #1977cc;
   font-size: 1.75rem;
 }
-.step {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #1977cc;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  flex: none;
-}
 .btn {
   background: #1977cc;
   color: #fff;
@@ -47,4 +35,21 @@
 .btn:hover {
   background: #166ab5;
   color: #fff;
+}
+.check {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.check li {
+  position: relative;
+  padding-left: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+.check li::before {
+  content: "\2713";
+  position: absolute;
+  left: 0;
+  color: #1977cc;
+  font-weight: 700;
 }
