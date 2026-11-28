@@ -23,7 +23,7 @@ export type Manager = {
   ringkas: string;
 };
 
-/** Delapan pimpinan, urut dari-director ke kepala instalasi. */
+/** Delapan pimpinan, urut dari direktur ke kepala instalasi. */
 export const MANAGEMENT: Manager[] = [
   {
     slug: "anita-prameswari",

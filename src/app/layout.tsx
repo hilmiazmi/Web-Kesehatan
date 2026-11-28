@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "@/styles/bootstrap-subset.scss";
 import "@/styles/icons/bootstrap-icons.css";
 import "@/styles/tokens.css";
@@ -34,21 +34,6 @@ const poppins = Poppins({
   display: "swap",
 });
 
-/**
- * Inter untuk angka tabular di panel admin.
- *
- * Poppins dipakai untuk seluruh situs, tapi angkanya proporsional: di tabel
- * yang padat, kolom angka yang lebarnya berubah-ubah membuat mata sulit
- * membandingkan baris. Inter punya angka tabular dan lebih sempit, jadi
- * kolom data rapi tanpa mengubah identitas situs di halaman publik.
- */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
@@ -57,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | RSUD Contoh Sehat",
   },
   description:
-    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang melayani layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
+    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang menyelenggarakan layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
   keywords: [
     "rumah sakit",
     "RSUD",
@@ -111,7 +96,7 @@ export default function RootLayout({
     // bahwa navigasi antar halaman tidak boleh memakai smooth scroll tanpa
     <html
       lang="id"
-      className={`${poppins.variable} ${inter.variable}`}
+      className={poppins.variable}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -119,8 +104,10 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Lewati ke konten utama
         </a>
-        <Topbar />
-        <Navbar />
+        <header>
+          <Topbar />
+          <Navbar />
+        </header>
         {/* `tabIndex={-1}` membuat tautan lewati benar-benar memindahkan fokus,
             bukan hanya menggulir layar. Tanpa itu, menekan Tab setelah
             melompat ke sini mengembalikan fokus ke link itu sendiri, sehingga

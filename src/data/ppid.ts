@@ -13,7 +13,7 @@
  *
  * Angka dan nama yang muncul di sini fiktif. Rincian layanan informasi pada
  * rumah sakit sebenarnya berlaku untuk publikasi resmi, sedangkan halaman ini
- * memakai angka yang masuk akal untuk convict rumah sakitounty pemerintah.
+ * memakai angka yang masuk akal untuk untuk konteks rumah sakit pemerintah.
  */
 
 import { CONTACT, FOOTER_ADDRESS } from "@/data/navigation";
@@ -67,11 +67,11 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
   {
     slug: "badan-publik",
     title: "Badan Publik",
-    lead: "Badan publik adalah setiap orang yang berhak memperoleh informasi publik yangirerimaxai rumah sakit ini.",
+    lead: "Badan publik adalah setiap orang yang berhak memperoleh informasi publik yang dikelola rumah sakit ini.",
     blok: [
       {
         jenis: "paragraf",
-        teks: "Setiap orang berhak memperoleh informasi publik. Rights itu tidak bergantung pada kewarganegaraan, pekerjaan, atau alasan yang dibawa, dan tidak perlu alasan yang kuat untuk meminta informasi yang memang terbuka untuk umum.",
+        teks: "Setiap orang berhak memperoleh informasi publik. Hak itu tidak bergantung pada kewarganegaraan, pekerjaan, atau alasan yang dibawa, dan tidak perlu alasan yang kuat untuk meminta informasi yang memang terbuka untuk umum.",
       },
       {
         jenis: "daftar",
@@ -125,7 +125,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       {
         jenis: "catatan",
         judul: "Informasi yang tidak dapat diberikan",
-        teks: "Sebagian informasi tidak dapat diberikan karena ada pengecualian dalam peraturan perundang-undangan. Ini termasuk data pribadi pasien, rahasia profesi, dan informasi yang membuka ruang untuk_keamanan nasional. Setiap permintaan yang ditolak disertai alasan tertulisnya, supaya pemohon tahu bagian mana yang tidak bisa dibuka.",
+        teks: "Sebagian informasi tidak dapat diberikan karena ada pengecualian dalam peraturan perundang-undangan. Ini termasuk data pribadi pasien, rahasia profesi, dan informasi yang membuka ruang untuk mengganggu keamanan nasional. Setiap permintaan yang ditolak disertai alasan tertulisnya, supaya pemohon tahu bagian mana yang tidak bisa dibuka.",
       },
       {
         jenis: "sub",
@@ -157,7 +157,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
     blok: [
       {
         jenis: "paragraf",
-        teks: "Sebelum mengajukan permintaan, periksa apakah informasinya sudah tersedia. Datos yang sudah dipublikasikan, seperti jadwal dokter, layanan rawat jalan, dan laporan tahunan, diberikan tanpa perlu permohonan tertulis.",
+        teks: "Sebelum mengajukan permintaan, periksa apakah informasinya sudah tersedia. Data yang sudah dipublikasikan, seperti jadwal dokter, layanan rawat jalan, dan laporan tahunan, diberikan tanpa perlu permohonan tertulis.",
       },
       {
         jenis: "sub",
@@ -183,7 +183,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       },
       {
         jenis: "langkah",
-        judul: "Alur permintaan yang perlu deportivo",
+        judul: "Alur permintaan yang perlu diketahui",
         butir: [
           "Siapkan data diri: nama, nomor identitas, alamat, dan nomor telepon aktif.",
           "Tuliskan informasi yang diminta sedetail mungkin, beserta alasan penggunaan informasi tersebut.",
@@ -202,7 +202,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         butir: [
           "Permintaan harus menyebut nama dan tujuan penggunaan informasi",
           "Informasi yang bersifat rahasia pribadi diperiksa lebih dulu sebelum diberikan",
-          "Permintaan yang tidak dapat dipenuhi disertai alasan danipp-stage saran.notify setelah jawaban diberikan",
+          "Permintaan yang tidak dapat dipenuhi disertai alasan dan saran tindak lanjut setelah jawaban diberikan",
           "Permintaan yang sama berulang kali dalam satu bulan dapat digabungkan menjadi satu proses",
         ],
       },
@@ -216,7 +216,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         judul: "Formulir yang tersedia",
         label: "Formulir Permohonan Informasi",
         href: "/ppid/form-permohonan-informasi",
-        ket: "Formulir yang bisa diisi di halaman ini untuk pengajuan yang sedangambles di tempat.",
+        ket: "Formulir yang bisa diisi di halaman ini untuk pengajuan yang sedang berjalan di loket.",
       },
     ],
   },
@@ -227,7 +227,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
     blok: [
       {
         jenis: "paragraf",
-        teks: "Formulir di bawah dipakai untuk permintaan yang tidak sudah tersedia di halaman publik. Permintaan yang isinya sudah dipublikasikan, seperti jadwal dokter atau laporan tahunan, dilayani tanpa formulir ini.",
+        teks: "Formulir di bawah dipakai untuk permintaan yang belum tersedia di halaman publik. Permintaan yang isinya sudah dipublikasikan, seperti jadwal dokter atau laporan tahunan, dilayani tanpa formulir ini.",
       },
       {
         jenis: "sub",
@@ -238,7 +238,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         ikon: "bi-check-circle",
         butir: [
           "Cek dulu daftar informasi terbuka pada halaman cara mencari informasi.",
-          "Tuliskan judul atau nama resmi informasi yang diminta, bukan hanya nomor rekomen",
+          "Tuliskan judul atau nama resmi informasi yang diminta, bukan hanya nomor referensi",
           "Sebutkan tujuan penggunaan informasi, misalnya untuk penelitian, laporan, atau keperluan pribadi",
           "Siapkan pemohon yang dapat dihubungi selama proses berjalan",
         ],
@@ -246,12 +246,12 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       {
         jenis: "catatan",
         judul: "Permohonan yang tidak lengkap",
-        teks: "Permohonan yang tidak lengkap dikembalikan untuk dilengkapi, dan tenggang answering belum dihitung sampai kelengkapannya diterima.",
+        teks: "Permohonan yang tidak lengkap dikembalikan untuk dilengkapi, dan tenggang jawaban belum dihitung sampai kelengkapannya diterima.",
       },
     ],
     form: {
       submitLabel: "Kirim Permohonan",
-      note: "Pengisian data PR hanya tersedia di loket informasi selama jam kerja.",
+      note: "Pengisian data pribadi hanya tersedia di loket informasi selama jam kerja.",
       fields: [
         ...IDENTITAS,
         { label: "Jenis informasi yang diminta", type: "textarea", petunjuk: "Tuliskan nama resmi informasinya, misalnya Rekapitulasi Belanja Modal Tahun 2026." },
@@ -267,7 +267,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
     blok: [
       {
         jenis: "paragraf",
-        teks: "Keberatan bukan staging ulang permintaan. Formulir ini dipakai setelah ada jawaban resmi dan pemohon tetap merasa jawaban itu tidak benar, tidak lengkap, atau tidak memberikan alasan yang dapat diterima.",
+        teks: "Keberatan bukan pengajuan ulang permintaan. Formulir ini dipakai setelah ada jawaban resmi dan pemohon tetap merasa jawaban itu tidak benar, tidak lengkap, atau tidak memberikan alasan yang dapat diterima.",
       },
       {
         jenis: "sub",
@@ -278,7 +278,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         ikon: "bi-check-circle",
         butir: [
           "Jawaban yang diberikan tidak sesuai dengan peraturan perundang-undangan yang berlaku",
-          "Jawaban tidak memberikan alasan atas/info yang ditolak",
+          "Jawaban tidak memberikan alasan atas informasi yang ditolak",
           "Informasi yang diberikan tidak lengkap",
           "Jawaban diberikan melewati jangka waktu yang ditetapkan",
         ],
@@ -290,7 +290,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       {
         jenis: "langkah",
         butir: [
-          "Mohon keputusan yang dilampaui beserta alasan keberatan.",
+          "Mohon keputusan yang dibantah beserta alasan keberatan.",
           "Keberatan diperiksa kelengkapannya oleh unit PPID.",
           "Keberatan yang diterima diverifikasi terlebih dahulu oleh tim yang berbeda dari pemeriksa jawaban awal.",
           "Keputusan atas keberatan disampaikan secara tertulis.",
@@ -304,23 +304,23 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
     ],
     form: {
       submitLabel: "Kirim Keberatan",
-      note: "Keberatan harus menyebut alasan dan keputusan yang dilampaui.",
+      note: "Keberatan harus menyebut alasan dan keputusan yang dibantah.",
       fields: [
         ...IDENTITAS,
         { label: "Nomor tiket jawaban yang dilampaui", type: "text", petunjuk: "Nomor tiket dari jawaban sebelumnya." },
         { label: "Keputusan yang dilampaui", type: "textarea" },
-        { label: "Alasan keberatan", type: "textarea", petunjuk: "Uraikan alasan jawaban itu tidak mem satisfactorily." },
+        { label: "Alasan keberatan", type: "textarea", petunjuk: "Uraikan alasan jawaban itu tidak memuaskan." },
       ],
     },
   },
   {
     slug: "form-whistle-blowing-system",
-    title: "Form Whistle Blowing System",
+    title: "Formulir Sistem Pelaporan Pelanggaran",
     lead: "Tuliskan dugaan penyimpangan yang terjadi di lingkungan rumah sakit ini.",
     blok: [
       {
         jenis: "paragraf",
-        teks: "Whistle Blowing System adalah kanal pelaporan yang bisa dipakai pegawai, pasien, reagen, suplier, dan masyarakat ketika melihat dugaan penyimpangan yang tidak bisa dilaporkan melalui jalur biasa tanpa takut terhadap akibatnya.",
+        teks: "Whistle Blowing System adalah kanal pelaporan yang bisa dipakai pegawai, pasien, rekanan, pemasok, dan masyarakat ketika melihat dugaan penyimpangan yang tidak bisa dilaporkan melalui jalur biasa tanpa takut terhadap akibatnya.",
       },
       {
         jenis: "sub",
@@ -330,10 +330,10 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         jenis: "daftar",
         ikon: "bi-flag",
         butir: [
-          "Dugaan pemsndgrave penicillin yang tidak sesuai ketentuan",
-          "Dugaan pemusyahan aset atau dana rumah sakit",
+          "Dugaan penggunaan obat yang tidak sesuai ketentuan",
+          "Dugaan penyalahgunaan aset atau dana rumah sakit",
           "Keluhan pasien yang tidak ditangani sesuai standar",
-          "Duhan terhadap pasien, keluarga pasien, atau sesama pegawai",
+          "Kekerasan terhadap pasien, keluarga pasien, atau sesama pegawai",
           "Dugaan pemungutan biaya yang di luar ketentuan",
         ],
       },
@@ -367,14 +367,14 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         butir: [
           "Laporan diterima dan dicatat lengkap dengan kode tiket.",
           "Tim khusus memeriksa laporan tanpa lebih dulu menyimpulkan apa pun terhadap pelapor.",
-          "Hasil pemeriksaan menjadi dasar tindakan, termasuk referral kasus bila ada(indikasi Tempo)",
+          "Hasil pemeriksaan menjadi dasar tindakan, termasuk referral kasus bila ada indikasi",
           "Pelapor diberi tahu hasil pemeriksaan lewat kontak yang dicantumkan, bila nama tidak dirahasiakan.",
         ],
       },
       {
         jenis: "catatan",
         judul: "Laporan yang tidak diproses",
-        teks: "Laporan tanpa kronologi, lokasi, atau indications kejadian yang jelas akan diminta kelengkapannya lebih dulu. Laporan yang tidak diperjelas dalam dua kali opportunityymm tidak ditindaklanjuti sebagai laporan formally.",
+        teks: "Laporan tanpa kronologi, lokasi, atau indikasi kejadian yang jelas akan diminta kelengkapannya lebih dulu. Laporan yang tidak diperjelas dalam dua kali kesempatan tidak ditindaklanjuti sebagai laporan formal.",
       },
     ],
     form: {
@@ -403,7 +403,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       },
       {
         jenis: "tabel",
-        judul: "Kanal danalamatnya",
+        judul: "Kanal dan alamatnya",
         kolom: ["Kanal", "Alamat", "Jam layanan"],
         baris: [
           ["Loket informasi", ALAMAT_SATU_BARIS, "Senin sampai Jumat, 08.00 sampai 16.00"],
@@ -460,7 +460,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
     blok: [
       {
         jenis: "paragraf",
-        teks: "Pengaduan dipakai untuk keluhan terhadap pelayanan, sedangkan whistleblowing dipakai untuk dugaan penyimpangan. Pemeriksaannya dipisahkan supaya pengaduan tidak atolah ke petugas yang-kecewacean complained about.",
+        teks: "Pengaduan dipakai untuk keluhan terhadap pelayanan, sedangkan whistleblowing dipakai untuk dugaan penyimpangan. Pemeriksaannya dipisahkan supaya pengaduan tidak diserahkan ke petugas yang dikeluhkan.",
       },
       {
         jenis: "sub",
@@ -481,7 +481,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         butir: [
           "Penerimaan dan pencatatan pengaduan dengan kode tiket.",
           "Penelitian oleh tim pengaduan yang tidak terlibat dalam pelayanan yang dikeluhkan.",
-          "Pemberian jawaban tertulis, disertai corrective action bila pengaduan_receive_matrix.",
+          "Pemberian jawaban tertulis, disertai tindakan korektif bila pengaduan terbukti.",
           "Penegakan tindakan korektif bila pengaduan terbukti.",
         ],
       },
@@ -567,7 +567,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         ikon: "bi-download",
         butir: [
           "Laporan tahunan terbit pada bulan Januari tahun berikutnya.",
-          "Laporan dapat diminta melalui kanal informasi tanpa medan biaya penggandaan untuk jumlah wajar.",
+          "Laporan dapat diminta melalui kanal informasi tanpa memungut biaya penggandaan untuk jumlah wajar.",
           "Rekapitulasi jangka pendek dapat diminta kapan saja untuk periode satu kuartal terakhir.",
         ],
       },
@@ -613,7 +613,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       },
       {
         jenis: "sub",
-        teks: "Pedoman peny censoran",
+        teks: "Pedoman penyensoran",
       },
       {
         jenis: "daftar",
@@ -635,7 +635,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
   {
     slug: "waktu-dan-biaya-layanan",
     title: "Waktu dan Biaya Layanan",
-    lead: "Layanan informasi tidak dipungut biaya, kecuali penggandaian dan transport.",
+    lead: "Layanan informasi tidak dipungut biaya, kecuali penggandaan dan pengiriman.",
     blok: [
       {
         jenis: "paragraf",
@@ -659,7 +659,7 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
       },
       {
         jenis: "sub",
-        teks: "Waktu Wiley Criticism",
+        teks: "Batas waktu jawaban",
       },
       {
         jenis: "daftar",
@@ -681,14 +681,14 @@ export const PPID_SUBPAGES: PpidSubpage[] = [
         butir: [
           "Pengajuan informasi tidak dipungut biaya.",
           "Salinan berkas digital diberikan tanpa biaya.",
-          "Penggandaian kertas dikenakan sesuai tarif fotokopi yang berlaku, dibayar di loket.",
+          "Penggandaan kertas dikenakan sesuai tarif fotokopi yang berlaku, dibayar di loket.",
           "Pengiriman dokumen atas permintaan pemohon dikenakan biaya transport sesuai tarif pengiriman yang berlaku.",
           "Biaya tidak pernah diminta sebelum jawaban diberikan.",
         ],
       },
       {
         jenis: "catatan",
-        judul: "Biaya yang tidak Briefly",
+        judul: "Biaya yang tidak resmi",
         teks: "Petugas tidak meminta pembayaran apa pun di luar loket resmi. Permintaan pembayaran di luar kanal resmi dapat dilaporkan melalui formulir Whistle Blowing System.",
       },
     ],

@@ -67,7 +67,7 @@ export const PRIORITY_SERVICES = [
     slug: "jantung-terpadu",
     title: "Jantung Terpadu",
     description:
-      "Pelayanan katerisasi jantung dan pemasangan ring dalam satu alur, dari skrining sampai rehabilitasi. Pasien tidak dirujuk ke luar untuk tindakan utama.",
+      "Pelayanan kateterisasi jantung dan pemasangan ring dalam satu alur, dari skrining sampai rehabilitasi. Pasien tidak dirujuk ke luar untuk tindakan utama.",
   },
   {
     slug: "kanker-terpadu",
@@ -423,7 +423,7 @@ export const TESTIMONIALS = [
     name: "Citra Dewi",
     role: "Warga Jakarta Selatan",
     quote:
-      "Pendaftaran lewat sistem online sangat membantu, tidak perlu datang sebelum jam empat pagi untuk ambil nomor.",
+      "Pendaftaran lewat sistem online sangat membantu, tidak perlu datang sebelum pukul 04.00 untuk ambil nomor.",
   },
   {
     name: "Dimas Prasetyo",

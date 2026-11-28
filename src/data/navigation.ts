@@ -181,6 +181,7 @@ export const FOOTER_LINKS = [
   { label: "Jadwal Dokter", href: "/jadwal-dokter" },
   { label: "Peta Situs", href: "/sitemap" },
   { label: "Kontak", href: "/kontak" },
+  { label: "Cek Status Tiket", href: "/cek-tiket" },
 ];
 
 /**
@@ -235,5 +236,5 @@ export const SITE = {
   name: "RSUD Contoh Sehat",
   tagline: "Rumah Sehat Untuk Semua",
   description:
-    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang melayani layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
+    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang menyelenggarakan layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
 };

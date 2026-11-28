@@ -184,12 +184,12 @@ export const BROSURS: Brosur[] = [{
   },
   {
     slug: "skrinning-kehamilan",
-    title: "Skrinning Kehamilan",
+    title: "Skrining Kehamilan",
     category: "ibu-hamil",
-    lead: "Skrinning mendeteksi risiko kehamilan lebih awal.",
+    lead: "Skrining mendeteksi risiko kehamilan lebih awal.",
     sections: [
       {
-        heading: "Jenis Skrinning",
+        heading: "Jenis Skrining",
         points: [
           "Pemeriksaan darah dan air kencing",
           "Pemeriksaan dengan gelombang suara",
@@ -422,7 +422,7 @@ export const BROSURS: Brosur[] = [{
         heading: "Penatalaksanaan",
         points: [
           "Pemeriksaan keseimbangan",
-          "Obat antigagal sesuai anjuran dokter",
+          "Obat anti mual sesuai anjuran dokter",
           "Rehabilitasi keseimbangan",
         ],
       },
@@ -490,7 +490,7 @@ export const BROSURS: Brosur[] = [{
     slug: "kanker-payudara",
     title: "Kanker Payudara",
     category: "penyakit-tidak-menular",
-    lead: "Sel abnormal tumbuh di jaringan puting.",
+    lead: "Sel abnormal tumbuh di jaringan payudara.",
     sections: [
       {
         heading: "Faktor Risiko",
@@ -503,14 +503,14 @@ export const BROSURS: Brosur[] = [{
       {
         heading: "Tanda dan Gejala",
         points: [
-          "Benjolan di puting",
-          "puting berubah bentuk",
+          "Benjolan di payudara",
+          "payudara berubah bentuk",
         ],
       },
       {
         heading: "Pencegahan",
         points: [
-          "Periksa puting rutin",
+          "Periksa payudara rutin",
           "Jaga berat badan",
         ],
       },
@@ -534,7 +534,7 @@ export const BROSURS: Brosur[] = [{
         heading: "Gejala",
         points: [
           "Hidung tersumbat",
-          "Keluar leleran",
+          "Keluar cairan dari hidung",
           "Nyeri kepala",
         ],
       },

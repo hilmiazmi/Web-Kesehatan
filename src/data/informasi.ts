@@ -150,7 +150,7 @@ export const DIAGNOSTIC_SERVICES: DiagnosticService[] = [
             name: "Bank Darah",
             icon: "bi-droplet-fill",
             points: [
-              "Menyediakan pengadaan kantong darah (PRC, PCRR, FPP, AHF, WE, TC), crossmatch, dan layanan rujukan incompatible.",
+              "Menyediakan pengadaan kantong darah (PRC, PCRR, FPP, AHF, WE, TC), crossmatch, dan layanan rujukan yang tidak kompatibel.",
             ],
           },
           {
@@ -277,7 +277,7 @@ export const DIAGNOSTIC_SERVICES: DiagnosticService[] = [
             name: "Mamografi",
             icon: "bi-heart-pulse",
             points: [
-              "Mendeteksi kanker.payudara",
+              "Mendeteksi kanker payudara",
               "Digunakan dalam pemeriksaan Medical Check Up (MCU)",
             ],
           },

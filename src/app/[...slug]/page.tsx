@@ -22,7 +22,7 @@ import { collectNavPaths, humanize, resolveTrail } from "@/lib/nav-path";
  * Hanya path yang benar-benar ada di menu yang boleh dilayani.
  *
  * Tanpa baris ini, sembarang URL seperti /halaman-acak akan dirender sebagai
- * halaman umum dengan status 200alias soft-404, yang buruk untuk mesin
+ * halaman umum dengan status 200 alias soft-404, yang buruk untuk mesin
  * pencari. Dengan `false`, path di luar daftar mengembalikan 404 sungguhan.
  */
 export const dynamicParams = false;
