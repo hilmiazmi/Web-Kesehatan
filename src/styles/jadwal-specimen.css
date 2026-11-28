@@ -1,0 +1,148 @@
+/* Hallmark · shape: Index-First · genre: editorial · theme: Specimen · scope: section · v2.0.0
+ * critique: tujuh kolom hari dan kotak yang hanya menandai jadwal sungguhan, bukan dekorasi */
+/* Token diberi awalan `spec-` supaya tidak mengubah jejak visual halaman publik lain yang sudah terukur. */
+:root {
+  --spec-paper: oklch(96.5% 0.016 82);
+  --spec-paper-2: oklch(93.5% 0.02 80);
+  --spec-ink: oklch(17% 0.012 60);
+  --spec-ink-2: oklch(28% 0.014 60);
+  --spec-muted: oklch(49% 0.014 65);
+  --spec-rule: oklch(80% 0.018 75);
+  --spec-rule-2: oklch(66% 0.02 72);
+  --spec-accent: oklch(45% 0.18 262);
+  --spec-focus: oklch(50% 0.18 262);
+}
+
+.jadwal-specimen {
+  background: var(--spec-paper);
+  color: var(--spec-ink-2);
+  font-family: var(--font-specimen-body), system-ui, sans-serif;
+  margin-top: 2.25rem;
+  padding: 2rem 1.5rem;
+  border-top: 3px double var(--spec-rule-2);
+}
+
+.jadwal-specimen-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.jadwal-specimen-head h2 {
+  margin: 0;
+  color: var(--spec-ink);
+  font-family: var(--font-specimen-display), Georgia, serif;
+  font-weight: 400;
+  font-variation-settings: "opsz" 96;
+  font-size: clamp(1.75rem, 2.5vw + 1rem, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.jadwal-specimen-head p {
+  margin: 0 0 0 auto;
+  color: var(--spec-muted);
+  font-size: 0.875rem;
+}
+
+.jadwal-matrix-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.jadwal-matrix-filter button {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--spec-rule-2);
+  background: transparent;
+  color: var(--spec-ink-2);
+  font: 500 0.875rem var(--font-specimen-body), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.jadwal-matrix-filter button[aria-pressed="true"] {
+  background: var(--spec-ink);
+  color: var(--spec-paper);
+  box-shadow: inset 0 -2px 0 var(--spec-accent);
+}
+
+.jadwal-matrix-filter button:active {
+  transform: translateY(1px);
+}
+
+.jadwal-matrix-filter button:focus-visible {
+  outline: 2px solid var(--spec-focus);
+  outline-offset: 2px;
+}
+
+.jadwal-matrix-wrap {
+  overflow-x: auto;
+}
+
+.jadwal-matrix {
+  width: 100%;
+  min-width: 1100px;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.jadwal-matrix th,
+.jadwal-matrix td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--spec-rule);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.jadwal-matrix thead th {
+  border-bottom: 1px solid var(--spec-ink);
+  color: var(--spec-muted);
+  font: 500 0.875rem var(--font-specimen-body), system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.jadwal-matrix-nama {
+  color: var(--spec-ink);
+  font-family: var(--font-specimen-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 1.125rem;
+  white-space: nowrap;
+}
+
+.jadwal-matrix-spesialisasi {
+  color: var(--spec-muted);
+  font-size: 0.875rem;
+}
+
+.jadwal-matrix-hari {
+  text-align: center !important;
+}
+
+.jadwal-matrix-tanda {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-inline: auto;
+  background: var(--spec-accent);
+}
+
+.jadwal-matrix-jam {
+  font-family: var(--font-specimen-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.jadwal-matrix-catatan {
+  margin: 1rem 0 0;
+  color: var(--spec-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 768px) {
+  .jadwal-specimen { padding: 1rem; }
+  .jadwal-specimen-head p { margin: 0.5rem 0 0; }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Bodoni_Moda, Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import "@/styles/jadwal-specimen.css";
 import { hrefDaftarOnline } from "@/lib/daftar-online";
 import PageHeader from "@/components/layout/PageHeader";
 import CariDokter from "@/components/jadwal/CariDokter";
@@ -13,6 +15,27 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 60;
+
+// Tiga face yang dipakai matriks jadwal, dimuat lewat next/font agar tidak
+// meminta font ke host luar saat halaman dibuka (CSP tetap ketat).
+const displaySpecimen = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-specimen-display",
+  display: "swap",
+});
+const tubuhSpecimen = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-specimen-body",
+  display: "swap",
+});
+const angkaSpecimen = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-specimen-mono",
+  display: "swap",
+});
 
 /**
  * Halaman jadwal dokter.
@@ -48,8 +71,18 @@ export default async function JadwalDokterPage() {
         <div className="container">
           <CariDokter doctors={doctors} />
 
-          <h2 className="jadwal-subjudul">Seluruh Jadwal</h2>
-          <JadwalTabel doctors={doctors} />
+          <div
+            className={`jadwal-specimen ${displaySpecimen.variable} ${tubuhSpecimen.variable} ${angkaSpecimen.variable}`}
+          >
+            <div className="jadwal-specimen-head">
+              <h2>
+                {doctors.length} dokter, {new Set(doctors.map((d) => d.specialty)).size}{" "}
+                spesialisasi
+              </h2>
+              <p>Waktu dalam WIB. Jadwal dibaca dari data publik proyek.</p>
+            </div>
+            <JadwalTabel doctors={doctors} />
+          </div>
 
           <div className="d-flex gap-2 flex-wrap mt-4">
             <Link href={hrefDaftarOnline("/jadwal-dokter")} className="btn btn-primary">

@@ -1,76 +1,103 @@
-import { Fragment } from "react";
+"use client";
+
+import { useState } from "react";
 import type { JadwalDokter } from "@/components/jadwal/HasilJadwal";
+import { HARI_MATRIX, jamPerHari, jamRingkas } from "@/lib/jadwal-matrix";
 
 /**
- * Tabel seluruh jadwal dokter.
+ * Tabel seluruh jadwal dokter dalam bentuk matriks.
  *
- * Halaman acuan `/jadwal-dokter` menampilkan tabelnya lewat permintaan
- * jaringan, jadi tabel itu baru ada setelah pengunjung memilih dokter. Di
- * sini semua jadwal dirender di server sekaligus. Manfaatnya nyata: jadwal
- * bisa dibaca tanpa menunggu, tetap tampil ketika JavaScript tidak berjalan,
- * dan bisa dicari dengan Ctrl+F.
+ * Satu baris adalah satu dokter, tujuh kolom adalah hari Senin sampai Minggu.
+ * Kotak menandakan hari praktik; jamnya tetap dibaca dari data asli lewat
+ * `title` dan teks tersembunyi, jadi tidak ada jam yang ditebak dari pola.
  *
- * Satu baris per hari praktik, dengan `rowSpan` pada sel spesialis dan
- * dokter.
- *
- * Nilai `rowSpan` wajib sama dengan jumlah baris yang benar-benar ada untuk
- * dokter itu. Kalau satu dokter ditulis sebagai satu baris saja tapi
- * `rowSpan` memakai jumlah hari praktiknya, sel spesialis melompati baris yang
- * tidak ada padanya dan seluruh tabel bergeser.
- *
- * Dikelompokkan per spesialis supaya mudah dipindai. Jumlah barisnya
- * mengikuti `src/data/doctors.ts`, bukan ditulis tangan.
+ * Tabel dirender di server sebagai HTML pertama, filter spesialisasi dilakukan
+ * di klien setelah hidrasi. `useState` hanya dipakai di event handler, bukan di
+ * `useEffect`, sesuai aturan repo.
  */
 export default function JadwalTabel({ doctors }: { doctors: JadwalDokter[] }) {
-  const groups = [...new Set(doctors.map((d) => d.specialty))].sort();
+  const [saring, setSaring] = useState("");
+
+  const spesialisasi = [...new Set(doctors.map((d) => d.specialty))].sort();
+  const baris = doctors
+    .filter((d) => saring === "" || d.specialty === saring)
+    .map((d) => ({ ...d, jam: jamPerHari(d.schedule), ringkasan: jamRingkas(d.schedule) }));
 
   return (
-    <div className="jadwal-tabel-wrap">
-      <table className="table jadwal-tabel">
-        <caption className="jadwal-tabel-judul">
-          Jadwal praktik dokter di RSUD Contoh Sehat. Jam praktik Senin sampai
-          Jumat, 07.30 sampai 14.00. Seluruh nama dan jam di halaman ini adalah
-          data fiktif.
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Spesialis</th>
-            <th scope="col">Dokter</th>
-            <th scope="col">Hari</th>
-            <th scope="col">Jam</th>
-          </tr>
-        </thead>
-        <tbody>
-          {groups.map((sp) =>
-            doctors
-              .filter((d) => d.specialty === sp)
-              .map((d) => (
-                <Fragment key={d.slug}>
-                  {d.schedule.map((s, i) => (
-                    <tr key={s.day} id={i === 0 ? `dokter-${d.slug}` : undefined}>
-                      {i === 0 ? (
-                        <>
-                          <th scope="rowgroup" rowSpan={d.schedule.length}>
-                            {sp}
-                          </th>
-                          <th
-                            scope="rowgroup"
-                            className="jadwal-tabel-dokter"
-                            rowSpan={d.schedule.length}
-                          >
-                            {d.name}
-                          </th>
-                        </>
-                      ) : null}
-                      <td>{s.day}</td>
-                      <td>{s.time}</td>
-                    </tr>
-                  ))}
-                </Fragment>
+    <>
+      <div className="jadwal-matrix-filter" role="group" aria-label="Saring spesialisasi">
+        <button
+          type="button"
+          aria-pressed={saring === ""}
+          onClick={() => setSaring("")}
+        >
+          Semua
+        </button>
+        {spesialisasi.map((s) => (
+          <button
+            type="button"
+            key={s}
+            aria-pressed={saring === s}
+            onClick={() => setSaring(s)}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
+      <div className="jadwal-matrix-wrap">
+        <table className="table jadwal-matrix">
+          <caption className="visually-hidden">
+            Jadwal praktik dokter RSUD Contoh Sehat per hari dalam satu minggu
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Dokter</th>
+              <th scope="col">Spesialisasi</th>
+              {HARI_MATRIX.map((h) => (
+                <th scope="col" key={h}>{h}</th>
+              ))}
+              <th scope="col">Jam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {baris.length === 0 ? (
+              <tr>
+                <td className="visually-hidden" colSpan={HARI_MATRIX.length + 3}>
+                  Tidak ada dokter pada spesialisasi ini.
+                </td>
+              </tr>
+            ) : (
+              baris.map((d) => (
+                <tr key={d.slug}>
+                  <th scope="row" className="jadwal-matrix-nama">{d.name}</th>
+                  <td className="jadwal-matrix-spesialisasi">{d.specialty}</td>
+                  {HARI_MATRIX.map((h) => {
+                    const jam = d.jam.get(h);
+                    return (
+                      <td key={h} className="jadwal-matrix-hari" title={jam ? `${h}, ${jam} WIB` : `${h}, tidak ada jadwal`}>
+                        {jam ? (
+                          <>
+                            <span className="jadwal-matrix-tanda" aria-hidden="true" />
+                            <span className="visually-hidden">{`${h}, ${jam} WIB`}</span>
+                          </>
+                        ) : (
+                          <span className="visually-hidden">{`${h}, tidak ada jadwal`}</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td className="jadwal-matrix-jam">{d.ringkasan}</td>
+                </tr>
               ))
-          )}
-        </tbody>
-      </table>
-    </div>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="jadwal-matrix-catatan">
+        Kotak menandakan hari praktik. Arahkan kursor ke kotak untuk melihat jamnya;
+        seluruh jam adalah data fiktif proyek. Periksa kembali saat mendaftar.
+      </p>
+    </>
   );
 }
