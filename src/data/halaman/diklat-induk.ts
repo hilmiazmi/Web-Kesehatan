@@ -4,7 +4,7 @@ import type { IsiHalaman } from "./types";
 export const DIKLAT_INDUK: Record<string, IsiHalaman> = {
   diklat: {
     ringkas:
-      "Pendidikan, penelitian, dan pembandingingan layanan bagi pihak luar.",
+      "Pendidikan, penelitian, dan pembandingan layanan bagi pihak luar.",
     blok: [
       {
         jenis: "paragraf",

@@ -196,6 +196,22 @@ describe("fotoBerita", () => {
     expect(a.src).not.toBe(b.src);
   });
 
+  it("mengabaikan sampul picsum acak dan memakai foto sesuai konteks", () => {
+    // Seed lama menyimpan `coverUrl` picsum yang menimpa `cover_url` yang benar.
+    // Tanpa penjagaan ini, berita kanker menampilkan foto jembatan.
+    const hasil = fotoBerita(
+      {
+        imageUrl: "https://picsum.photos/seed/berita-acak/600/400",
+        slug: "skrining-kanker-wanita-diperluas",
+      },
+      99,
+      600,
+      400,
+    );
+    expect(hasil.src).toBe(photo(PHOTO.kangker, 600, 400));
+    expect(hasil.unoptimized).toBe(false);
+  });
+
   it("memakai foto yang sesuai konteks slug, bukan putaran indeks", () => {
     // Berita kanker harus dapat foto kanker, bukan foto ke-3 di daftar
     // putaran. Inilah yang membuat kartu berita tidak lagi memakai gambar

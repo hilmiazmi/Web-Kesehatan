@@ -263,11 +263,13 @@ export async function readSession(): Promise<SessionClaims | null> {
   if (!claims) return null;
 
   const db = dbOrNull();
-  // Mode snapshot tidak punya database, dan `auth/login` menolak login di mode
-  // itu karena verifikasi password selalu butuh database. Jadi tidak ada token
-  // sesi yang bisa terbit di mode snapshot dan tidak ada yang perlu dicabut.
-  // Melewati pengecekan di sini tidak membuka jalan bagi token palsu.
-  if (db === null) return claims;
+  // Mode snapshot tidak bisa menerbitkan sesi: `auth/login` menolak login
+  // karena verifikasi password butuh database. Karena `AUTH_SECRET` di mode ini
+  // boleh kosong, HMAC-nya bisa dihitung siapa saja — menerima klaim di sini
+  // sama saja dengan membuka panel admin untuk token rakitan. Tanpa database
+  // juga tidak ada `session_version` yang bisa diverifikasi, jadi satu-satunya
+  // jawaban yang aman adalah menolak.
+  if (db === null) return null;
 
   const rows = await db.execute(
     sql`SELECT session_version, is_active FROM users WHERE id = ${claims.sub}::uuid`,

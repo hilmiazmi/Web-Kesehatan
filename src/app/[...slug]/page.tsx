@@ -96,7 +96,7 @@ export default async function GenericPage({
                   <PageBlocks blok={isi.blok} pathname={path} />
                 </>
               ) : (
-                /* Changed Only reachable when a nav link has no content yet.
+                /* Hanya tercapai kalau tautan nav belum punya isi.
                    tests/halaman.test.ts fails before that can happen, so this
                    is a guard, not a normal state. */
                 <div className="content-placeholder-soft">

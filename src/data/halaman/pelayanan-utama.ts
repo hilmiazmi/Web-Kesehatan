@@ -76,7 +76,7 @@ export const PELAYANAN_UTAMA: Record<string, IsiHalaman> = {
           "Jantung Terpadu, untuk pemeriksaan dan penanganan penyakit jantung.",
           "Kanker Terpadu, untuk deteksi dini dan terapi kanker.",
           "Medical Check Up, untuk pemeriksaan kesehatan berkala.",
-          "Stroke Terpadu, untuk penanganan pasc.stroke yang tertata.",
+          "Stroke Terpadu, untuk penanganan pascastroke yang tertata.",
           "Uro Nefrologi, untuk saluran kemih dan ginjal.",
           "Maternal Center, untuk kehamilan dan persalinan.",
         ],

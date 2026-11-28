@@ -5,7 +5,7 @@ import { CLINICS } from "@/data/clinics";
 import { hrefDaftarOnline } from "@/lib/daftar-online";
 
 export const metadata: Metadata = {
-  title: "Rawat Jalan",
+  title: "Pendaftaran Rawat Jalan",
   description:
     "Unit rawat jalan: klinik spesialis, jam pelayanan, dan pendaftaran tanpa perlu mencari dokter lebih dulu.",
 };
@@ -45,9 +45,8 @@ export default function RawatJalanPage() {
           <p className="halaman-teks">
             Unit rawat jalan melayani pasien dengan pendekatan pemeliharaan
             kesehatan, peningkatan kesehatan, pencegahan penyakit, penyembuhan
-            penyakit, dan pemulihan kesehatan. Unit ini tidak memerlukan
- * inap lebih dulu, sehingga kunjungan bisa diselesaikan dalam satu hari.
-            diselesaikan dalam satu hari.
+            penyakit, dan pemulihan kesehatan. Unit ini tidak memerlukan rawat
+            inap lebih dulu, sehingga kunjungan bisa diselesaikan dalam satu hari.
           </p>
 
           <h2 className="halaman-sub-kecil">Klinik spesialis</h2>

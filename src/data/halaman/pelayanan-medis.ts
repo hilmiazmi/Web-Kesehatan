@@ -40,7 +40,7 @@ export const PELAYANAN_MEDIS: Record<string, IsiHalaman> = {
           "Pemeriksaan darah untuk memantau gula darah, lemak, fungsi ginjal, dan fungsi hati.",
           "Rontgen dan tomografi untuk melihat tulang, paru, dan rongga perut.",
           "Ultrasonografi untuk menilai perut, ginjal, dan jaringan lunak.",
-          "Mamografi untuk pemeriksaan awal Payudara.",
+          "Mamografi untuk pemeriksaan awal payudara.",
         ],
       },
       {
@@ -58,7 +58,7 @@ export const PELAYANAN_MEDIS: Record<string, IsiHalaman> = {
         jenis: "langkah",
         butir: [
           "Bawa surat rujukan dari dokter atau klinik tujuan bila pemeriksaan memerlukannya.",
-          "Puasa delapan sampai dua belas jam untuk pemeriksaan darah yang menuntut kondisi itu. Pemeriksaan lain tidak perlu dipersiapakan.",
+          "Puasa delapan sampai dua belas jam untuk pemeriksaan darah yang menuntut kondisi itu. Pemeriksaan lain tidak perlu dipersiapkan.",
           "Sebutkan alergi dan obat yang sedang dipakai pada saat pendaftaran.",
         ],
       },

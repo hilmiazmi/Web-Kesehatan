@@ -43,7 +43,7 @@ export async function jalankanForm<T>(
   prefix: TicketKind,
   langkah: (db: Db, body: Record<string, unknown>) => Promise<T>,
 ): Promise<T | HoneypotAnswer> {
-  limitRequest(request.headers, namaEndpoint);
+  await limitRequest(request.headers, namaEndpoint);
 
   const body = await readJsonBody(request);
 
@@ -60,7 +60,7 @@ export async function jalankanForm<T>(
 
   const hasil = await langkah(db, body);
 
-  resetLimit(request.headers, namaEndpoint);
+  await resetLimit(request.headers, namaEndpoint);
 
   return hasil;
 }

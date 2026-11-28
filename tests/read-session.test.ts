@@ -146,11 +146,13 @@ describe("readSession", () => {
     expect(ditanya).toBe(0);
   });
 
-  it("menerima klaim tanpa pengecekan saat mode snapshot tidak punya database", async () => {
-    // Login ditolak di mode snapshot, jadi tidak ada token yang bisa terbit di
-    // sana. Yang diuji hanya agar cabang ini tetap disengaja dan tidak berubah.
+  it("menolak semua sesi saat mode snapshot tidak punya database", async () => {
+    // `AUTH_SECRET` di mode snapshot bisa kosong, jadi siapa pun bisa merakit
+    // tanda tangan HMAC yang valid. Tanpa database tidak ada pula
+    // `session_version` yang diperiksa. Menerima klaim di sini membuka panel
+    // admin di pratinjau publik, jadi cabangnya harus menolak.
     keadaan.database = null;
-    expect((await readSession())?.sub).toBe(SUB);
+    expect(await readSession()).toBeNull();
   });
 });
 

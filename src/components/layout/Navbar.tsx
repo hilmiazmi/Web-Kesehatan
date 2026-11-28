@@ -39,6 +39,7 @@ export default function Navbar() {
   // ditutup. Tanpa ini, fokus tinggal di dalam panel yang sudah `hidden`, dan
   // pengguna keyboard kehilangan tempat fokusnya.
   const tombolRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   // Tutup menu mobile setiap kali pindah halaman, kalau tidak menu tetap
   // terbuka di atas konten baru. Penyesuaian dilakukan saat render, bukan di
@@ -81,8 +82,37 @@ export default function Navbar() {
     body.style.overflow = "hidden";
 
     const tutup = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setMobileOpen(false);
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      // Panel tertutup tidak boleh difokus, tetapi saat terbuka Tab juga tidak
+      // boleh keluar ke halaman di belakangnya. Elemen di luar panel (backdrop,
+      // halaman) sengaja tidak masuk daftar.
+      const panel = panelRef.current;
+      if (panel === null) return;
+      const bisaFokus = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getClientRects().length > 0);
+      if (bisaFokus.length === 0) return;
+
+      const pertama = bisaFokus[0];
+      const terakhir = bisaFokus[bisaFokus.length - 1];
+      const aktif = document.activeElement;
+      if (!panel.contains(aktif)) {
+        e.preventDefault();
+        pertama.focus();
+      } else if (e.shiftKey && aktif === pertama) {
+        e.preventDefault();
+        terakhir.focus();
+      } else if (!e.shiftKey && aktif === terakhir) {
+        e.preventDefault();
+        pertama.focus();
+      }
     };
     document.addEventListener("keydown", tutup);
 
@@ -137,6 +167,7 @@ export default function Navbar() {
         </Link>
 
         <nav
+          ref={panelRef}
           id="navmenu"
           className={`navmenu ${mobileOpen ? "navmenu-open" : ""} ${navigasiBaru ? "navigasi-baru" : ""}`}
           aria-label="Navigasi utama"
@@ -301,6 +332,8 @@ function NavListItem({
         href={item.href}
         className={isActive ? "active" : ""}
         aria-current={isActive ? "page" : undefined}
+        aria-expanded={expanded}
+        aria-controls={`submenu-${String(item.label).replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}-${depth}`}
         onClick={(e) => {
           // Desktop: biarkan tautan dinavigasi (submenu sudah terbuka via hover).
           if (isDesktopNav()) {
@@ -320,7 +353,10 @@ function NavListItem({
         />
       </Link>
 
-      <ul className={`${childListClass ?? ""} ${expanded ? "show" : ""}`.trim()}>
+      <ul
+        id={`submenu-${String(item.label).replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}-${depth}`}
+        className={`${childListClass ?? ""} ${expanded ? "show" : ""}`.trim()}
+      >
         {item.children!.map((child) => (
           <NavListItem
             key={child.label}

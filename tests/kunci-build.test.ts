@@ -60,12 +60,14 @@ describe("pemasangan protokol di package.json", () => {
   });
 
   it("test:e2e menahan kunci bertoken lalu menjalankan playwright", () => {
-    // `tunggu-tandai` mencetak token ke stdout; `export ... $(...) &&`
-    // memastikan playwright tidak jalan kalau menunggunya gagal, dan token
-    // sampai ke globalTeardown lewat environment.
-    expect(paket.scripts["test:e2e"]).toContain("kunci-build.ts tunggu-tandai");
-    expect(paket.scripts["test:e2e"]).toContain("KUNCI_E2E=");
-    expect(paket.scripts["test:e2e"]).toContain("playwright test");
+    // `tunggu-tandai` mencetak token ke stdout. Penugasan harus berdiri
+    // sendiri sebelum `&&`, bukan `export KUNCI_E2E=$(...)`: dalam bash dan
+    // zsh, `export` selalu mengembalikan status 0 walau substitusinya gagal,
+    // sehingga playwright tetap jalan tanpa kunci saat penungguan menyerah.
+    const skrip = paket.scripts["test:e2e"];
+    expect(skrip).toContain("kunci-build.ts tunggu-tandai");
+    expect(skrip).toContain("KUNCI_E2E=$(bun run scripts/kunci-build.ts tunggu-tandai) && export KUNCI_E2E &&");
+    expect(skrip).toContain("playwright test");
   });
 
   it("teardown terpasang di konfigurasi playwright", () => {

@@ -298,6 +298,7 @@ export default function SettingsManager() {
     return (
       <div className="admin-table-wrap">
         <table className="table admin-table">
+          <caption className="visually-hidden">Daftar pengaturan situs</caption>
           <tbody>
             <tr>
               <td className="admin-empty">Memuat pengaturan...</td>

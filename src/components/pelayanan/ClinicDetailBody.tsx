@@ -8,18 +8,7 @@ import { CLINIC_DETAILS, type ClinicDetail } from "@/data/clinics";
 import { gabungTeks } from "@/data/halaman";
 import { DOCTORS } from "@/data/doctors";
 import { doctorsForClinic } from "@/lib/poliklinik";
-import { GALLERY_PHOTOS, photo } from "@/data/images";
-
-/**
- * Posisi klinik di dalam daftar, untuk memilih foto.
- *
- * Dipisah supaya foto tiap halaman tidak selalu sama. Kalau indeks selalu nol,
- * seluruh 25 halaman akan menampilkan foto yang sama persis.
- */
-function detailIndex(slug: string): number {
-  const i = CLINIC_DETAILS.findIndex((d) => d.slug === slug);
-  return i < 0 ? 0 : i;
-}
+import { fotoKlinik, photo } from "@/data/images";
 
 /**
  * Isi halaman detail satu klinik.
@@ -36,9 +25,9 @@ export function ClinicDetailBody({
 }: {
   detail: ClinicDetail & { clinicSlug: string; clinicName: string };
 }) {
-  // Foto diambil dari posisi klinik ini di dalam daftar, bukan selalu indeks
-  // nol. Tanpa itu, seluruh 25 halaman akan tampil dengan foto yang sama.
-  const foto = GALLERY_PHOTOS[detailIndex(detail.slug) % GALLERY_PHOTOS.length];
+  // Foto dipilih dari nama klinik, bukan dari posisinya di daftar: posisi tidak
+  // tahu isi klinik dan bisa memberi Klinik Mata foto apotek atau MRI.
+  const foto = fotoKlinik(detail.name);
 
   // Dibaca di server, jadi DOCTORS tidak ikut masuk bundel browser. Daftar
   // dokter hanya ada pada klinik yang menandai spesialisasinya; klinik lain
@@ -70,7 +59,9 @@ export function ClinicDetailBody({
         <div className="detail-body-photo">
           <Photo
             src={photo(foto, 900, 600)}
-            alt={detail.name}
+            // `<h1>` di atas sudah menyebut nama klinik; foto ini ilustrasi,
+            // bukan bukti dokumentasi unit tersebut.
+            alt=""
             sizes="(max-width: 992px) 100vw, 720px"
             preload
             height={280}

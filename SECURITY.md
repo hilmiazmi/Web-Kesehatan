@@ -158,10 +158,11 @@ seluruh sesi milik akun tersebut tanpa mengganggu admin lain. Rotasi
 `AUTH_SECRET` juga bekerja, tapi sifatnya membunuh sesi semua orang, jadi lebih
 berat dari yang sebenarnya diperlukan.
 
-Mode snapshot tidak punya database, jadi `readSession()` melewati pengecekan
-pencabutan di sana. Itu tidak membuka jalan bagi token palsu, karena
-`auth/login` menolak login di mode snapshot — verifikasi password selalu butuh
-database — sehingga tidak ada token sesi yang bisa terbit di mode itu.
+Mode snapshot tidak punya database dan `AUTH_SECRET`-nya boleh kosong, sehingga
+tanda tangan HMAC sesi bisa dihitung siapa pun. Karena itu `readSession()`
+**menolak semua sesi** di mode snapshot: login memang mustahil tanpa database,
+dan tidak ada `session_version` yang bisa diverifikasi. Panel admin sengaja
+tidak bisa dibuka di pratinjau snapshot.
 
 ---
 

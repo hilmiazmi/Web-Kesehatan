@@ -2,7 +2,7 @@ import Link from "next/link";
 import Photo from "@/components/ui/Photo";
 import CardCarousel from "@/components/ui/CardCarousel";
 import { MCU_PACKAGES } from "@/data/home";
-import { NEWS_PHOTOS, photo } from "@/data/images";
+import { PHOTO, PRIORITY_PHOTOS, photo } from "@/data/images";
 import { formatIDR } from "@/lib/format";
 import type { PublicMcuPackage } from "@/lib/content-loader";
 
@@ -36,8 +36,9 @@ export default function McuPackages({
                 lagi membuat aturan `.image-content img` (tinggi 190px tetap)
                 mengalahkan prop `height` di bawah. */}
             <Photo
-              src={photo(NEWS_PHOTOS[i % NEWS_PHOTOS.length], 600, 400)}
-              alt={p.title}
+              src={photo(PRIORITY_PHOTOS[i % PRIORITY_PHOTOS.length] ?? PHOTO.mcu, 600, 400)}
+              // Nama paket ada di kartu di bawah foto.
+              alt=""
               sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 300px"
               height={150}
               radius="top"

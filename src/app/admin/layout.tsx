@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/styles/admin.css";
+import "@/styles/laporan.css";
 
 /**
  * Layout `/admin`: memuat stylesheet dan menandai halaman admin.

@@ -27,7 +27,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // dibalik, bot yang mengisi field `website` mendapat respons `ok` tanpa
     // batas, dan limiter bisa dilewati persis oleh lalu lintas yang ingin
     // disaring.
-    limitRequest(request.headers, "login");
+    await limitRequest(request.headers, "login");
 
     if (isHoneypotTrap(String(body.website ?? ""))) {
       return ok({ status: "received" });

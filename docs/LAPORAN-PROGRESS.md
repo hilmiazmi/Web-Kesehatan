@@ -52,7 +52,7 @@ Hasil lengkapnya di [`docs/STATUS-PROYEK.md`](STATUS-PROYEK.md).
 
 | Perbaikan | Commit |
 |---|---|
-| Tujuh header keamanan di `next.config.ts` | `9a197e1` |
+| Enam header keamanan di `next.config.ts` | `9a197e1` |
 | Pesan error `AUTH_SECRET` berhenti membocorkan panjang nilai | `4878634` |
 | Dokumen audit beserta koreksinya | `fd38c15` |
 
@@ -125,7 +125,7 @@ Dua berkas test baru untuk hal yang tidak bisa dijamin dari mata:
 | Berkas | Yang dikunci |
 |---|---|
 | `tests/snapshot-tolak-tulis.test.ts` | Enam endpoint tulis publik menolak di mode snapshot, dengan langkah tulis sebagai spy |
-| `tests/header-keamanan.test.ts` | Isi tujuh header, termasuk alasan dua kelonggaran CSP |
+| `tests/header-keamanan.test.ts` | Isi enam header, termasuk alasan dua kelonggaran CSP |
 | `tests/settings-manager.test.ts` | Aturan validasi yang tidak ada di server |
 
 Yang membedakan test snapshot itu dari test biasa: yang diperiksa bukan status

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ARTICLES } from "@/data/home";
 import { collectSitemapPaths } from "@/lib/sitemap";
-import { getPublicArticles } from "@/lib/content-loader";
+import { getPublicArticles, getPublicMcuPackages } from "@/lib/content-loader";
 import { siteUrlPermintaan } from "@/lib/site-url";
 
 /**
@@ -42,9 +42,15 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dariDb = await getPublicArticles();
+  // Paket MCU juga bisa dibuat dari panel admin. Kalau hanya daftar statis yang
+  // dipetakan, paket baru bisa dibuka tetapi tidak pernah muncul di sitemap.
+  const [reguler, holiday] = await Promise.all([
+    getPublicMcuPackages("reguler"),
+    getPublicMcuPackages("holiday"),
+  ]);
   const dasar = await siteUrlPermintaan();
 
-  return collectSitemapPaths([...ARTICLES, ...dariDb]).map((entri) => ({
+  return collectSitemapPaths([...ARTICLES, ...dariDb], reguler, holiday).map((entri) => ({
     url: `${dasar}${entri.path}`,
     changeFrequency: entri.changeFrequency,
     priority: entri.priority,

@@ -486,6 +486,18 @@
   margin-inline: auto;
 }
 
+/* Ilustrasi piagam menggantikan foto acak. `photo-box` mengatur tinggi dan
+   jari-jari, sedangkan SVG perlu diminta mengisi kotaknya sendiri. */
+.penghargaan-seni {
+  overflow: hidden;
+}
+
+.penghargaan-seni-gambar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* ---------- Section 8: Galeri ----------
    Galeri ini memakai komponen GalleryLightbox, jadi pemicunya dan gaya
    thumbnail-nya sudah diatur di site.css. Yang di sini hanya jumlah kolomnya.
@@ -758,7 +770,7 @@ a.registrasi-card:hover {
 }
 
 .faq-item summary:focus-visible {
-  outline: 3px solid rgba(var(--rs-accent-rgb), 0.4);
+  outline: 3px solid var(--rs-accent);
   outline-offset: -3px;
 }
 

@@ -240,7 +240,7 @@
  "articles": [
   {
    "slug": "jam-layanan-dalam-purna",
-   "title": "Jam Layanan Dalam Purna Tetap Buka",
+   "title": "Jam Layanan di Luar Jam Kerja Tetap Buka",
    "category": "pelayanan",
    "excerpt": "Gawat darurat dan layanan penunjang tetap buka 24 jam, termasuk hari libur.",
    "cover_url": "https://picsum.photos/seed/berita-jam-layanan/960/540",
@@ -467,7 +467,7 @@
   },
   {
    "id": "0417e76f-c38f-4199-82b3-3f90421f888b",
-   "name": "Kebidanian dan Kandungan",
+   "name": "Kebidanan dan Kandungan",
    "slug": "kandungan"
   },
   {
@@ -533,29 +533,29 @@
  ],
  "settings": {
   "hospital_name": "RSUD Contoh Sehat",
-  "tagline": "Layanan Kesehatan Terpadu untuk Semua",
+  "tagline": "Rumah Sehat Untuk Semua",
   "hospital_type": "Rumah Sakit Umum Daerah Tipe B",
-  "address": "Jalan Contoh Sehat Nomor 1, Jakarta Selatan",
-  "phone": "(021) 5000 0000",
-  "whatsapp": "+6280000000000",
-  "email": "info@contoh-sehat.test",
+  "address": "Jl. Contoh No. 123, Ragunan, Pasar Minggu, Jakarta Selatan, DKI Jakarta, Indonesia 12560",
+  "phone": "021 0000 0000",
+  "whatsapp": "+62 000 0000 0000",
+  "email": "info@rsudcontoh.go.id",
   "outpatient_hours": "Senin sampai Jumat, 07.30 sampai 14.00",
   "emergency_note": "Instalasi gawat darurat buka 24 jam",
   "map_embed_url": "https://www.openstreetmap.org/export/embed.html?bbox=0%2C0%2C0%2C0",
   "social_links": [
    {
     "network": "instagram",
-    "url": "https://www.instagram.com/contoh-sehat",
+    "url": "https://instagram.com",
     "label": "Instagram"
    },
    {
     "network": "facebook",
-    "url": "https://www.facebook.com/contoh-sehat",
+    "url": "https://facebook.com",
     "label": "Facebook"
    },
    {
     "network": "youtube",
-    "url": "https://www.youtube.com/@contoh-sehat",
+    "url": "https://youtube.com",
     "label": "YouTube"
    }
   ],

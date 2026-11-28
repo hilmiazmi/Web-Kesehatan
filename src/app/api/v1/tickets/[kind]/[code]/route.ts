@@ -39,7 +39,7 @@ export async function GET(
   context: { params: Promise<{ kind: string; code: string }> },
 ): Promise<NextResponse> {
   return handle(async () => {
-    limitRequest(request.headers, "tickets");
+    await limitRequest(request.headers, "tickets");
 
     const { kind, code } = await context.params;
 

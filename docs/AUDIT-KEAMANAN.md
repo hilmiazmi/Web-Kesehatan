@@ -16,9 +16,9 @@ dan menyimpulkan hal yang sama lagi.
 
 | Tingkat | Jumlah | Status |
 |---|---|---|
-| Kritis | 1 | Belum diperbaiki, perlu keputusan Anda |
+| Kritis | 1 | DITUTUP — `swiper` 12.2.0 di `package.json` |
 | Tinggi | 0 | — |
-| Sedang | 1 | Belum diperbaiki, perlu keputusan Anda |
+| Sedang | 1 | DITUTUP — `sweetalert2` 11.22.4 di `package.json` |
 | Rendah | 2 | Diperbaiki atau cukup diterima |
 
 Dua temuan sudah diperbaiki dan diverifikasi:
@@ -206,23 +206,19 @@ bisa membuat server melakukan parsing atas data yang belum diautentikasi.
 
 ### Atribut cookie
 
-Dari `src/server/auth/session.ts:186-198`:
+Keadaan terkini (28 November 2026): `session.ts` menerima parameter `aman`
+dari `koneksiTerenskripsi()`. Fungsi itu memakai `x-forwarded-proto` **atau**
+`ADMIN_ORIGIN` yang diawali `https://`, supaya cookie tetap `Secure` di belakang
+tunnel/Coolify/Vercel walaupun `ADMIN_ORIGIN` belum diisi. Kutipan lama di bawah
+tidak lagi menggambarkan kode sekarang dan hanya dicatat sebagai arsip:
 
 ```ts
 const secure = config().adminOrigin.startsWith("https://");
-return {
-  name: COOKIE_NAME,
-  value: token,
-  options: { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge: ... },
-};
 ```
 
-Empat dari lima atribut sudah benar. Yang kelima, `secure`, dihitung dari
-`adminOrigin`. Ini benar untuk produksi, dan disengaja tidak dipaksa `true`
-karena situs ini diakses lewat HTTP lokal saat pengembangan. Konsekuensinya
-perlu diketahui: **kalau `ADMIN_ORIGIN` tidak diawali `https://` di produksi,
-cookie sesi akan dikirim tanpa atribut `Secure`.** Bukan kerentanan pada kodenya,
-tapi konfigurasi yang harus benar saat deploying.
+Yang perlu diperhatikan sekarang bukan lagi nilai `ADMIN_ORIGIN`, melainkan
+memastikan aplikasi tidak pernah terbuka langsung tanpa proksi: header
+`x-forwarded-proto` hanya dipercaya karena Traefik/proksi berada di depannya.
 
 ### Otorisasi
 

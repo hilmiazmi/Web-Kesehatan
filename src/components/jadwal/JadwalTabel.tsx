@@ -53,12 +53,13 @@ export default function JadwalTabel({ doctors }: { doctors: JadwalDokter[] }) {
                           <th scope="rowgroup" rowSpan={d.schedule.length}>
                             {sp}
                           </th>
-                          <td
+                          <th
+                            scope="rowgroup"
                             className="jadwal-tabel-dokter"
                             rowSpan={d.schedule.length}
                           >
                             {d.name}
-                          </td>
+                          </th>
                         </>
                       ) : null}
                       <td>{s.day}</td>

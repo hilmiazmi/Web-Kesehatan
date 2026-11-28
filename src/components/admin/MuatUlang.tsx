@@ -37,10 +37,12 @@ export default function MuatUlang() {
 
   return (
     <div className="admin-muat-ulang">
-      {/* Wilayah hidup sopan: setelah muat ulang, pembaca layar mendengar jam
-          terakhir data diperbarui tanpa harus mencari tombolnya lagi. */}
+      {/* Jam ini adalah saat tombol ditekan, bukan saat data selesai diperbarui.
+          `router.refresh()` tidak mengembalikan sinyal selesai, jadi menyebutnya
+          "Diperbarui" akan berbohong kalau kueri server gagal. Wilayah hidup
+          sopan ini menyampaikan jam permintaan, bukan klaim keberhasilan. */}
       <span className="admin-muat-ulang-waktu" role="status">
-        {jam ? `Diperbarui ${jam}` : ""}
+        {jam ? `Muat ulang diminta pukul ${jam}` : ""}
       </span>
       <button
         type="button"

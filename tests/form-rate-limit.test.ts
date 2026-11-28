@@ -1,8 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/server/api/error";
 import { jalankanForm } from "@/server/api/form";
 import { clearAll, currentCount } from "@/server/api/rate-limit";
 import { resetConfigCache } from "@/server/config";
+
+vi.mock("@/server/db/client", () => ({ dbOrNull: vi.fn() }));
+
+const dbClient = await import("@/server/db/client");
 
 /**
  * Penghitung rate limit sesudah formulir tersimpan.
@@ -52,12 +56,16 @@ beforeEach(() => {
   Object.assign(process.env, LINGKUNGAN);
   resetConfigCache();
   clearAll();
+  vi.mocked(dbClient.dbOrNull).mockReset();
+  vi.mocked(dbClient.dbOrNull).mockReturnValue({ execute: async () => [] } as never);
 });
 
 afterEach(() => {
   process.env = { ...ASLI };
   resetConfigCache();
   clearAll();
+  vi.mocked(dbClient.dbOrNull).mockReset();
+  vi.mocked(dbClient.dbOrNull).mockReturnValue({ execute: async () => [] } as never);
 });
 
 describe("jalankanForm dan rate limit", () => {

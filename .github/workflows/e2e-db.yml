@@ -153,14 +153,15 @@ jobs:
           # proses Next.js ekstra yang dijalankan lalu dibiarkan sampai job
           # selesai.
           # Karena `BASE_URL` sudah diisi, test ini tidak butuh server itu.
-          BASE_URL=http://localhost:3402 bunx playwright test \
-            --project=chromium e2e/alur-db.test.ts
-
-          # Log server hanya dibaca kalau test gagal; di-success dia tidak
-          # dicetak, jadi tidak ada data pribadi yang ikut ke log.
-          if [ "$?" -ne 0 ]; then
+          # `set -e` membuat blok `$?` di bawah tidak pernah jalan saat test
+          # gagal, jadi kegagalannya dibungkus di sini. Log server hanya dibaca
+          # kalau test gagal; di-success dia tidak dicetak, jadi tidak ada data
+          # pribadi yang ikut ke log.
+          if ! BASE_URL=http://localhost:3402 bunx playwright test \
+            --project=chromium e2e/alur-db.test.ts; then
             echo "--- log server ---"
             cat /tmp/server-e2e.log
+            exit 1
           fi
 
       - name: Pastikan tidak ada akun uji yang tertinggal

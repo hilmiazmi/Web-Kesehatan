@@ -305,12 +305,13 @@ export default function WbsForm() {
                 maxLength={160}
                 className={`form-control${errors.nama ? " is-invalid" : ""}`}
                 aria-invalid={errors.nama ? true : undefined}
+                aria-describedby={errors.nama ? "err-wbs-nama" : undefined}
                 value={values.nama}
                 onChange={(e) => set("nama", e.target.value)}
                 autoComplete="name"
               />
               {errors.nama ? (
-                <div className="invalid-feedback d-block">{errors.nama}</div>
+                <div className="invalid-feedback d-block" id="err-wbs-nama">{errors.nama}</div>
               ) : null}
             </div>
 
@@ -413,9 +414,16 @@ export default function WbsForm() {
             Tanggal kejadian{" "}
             <span className="text-body-secondary">(opsional)</span>
           </label>
-          <DatePicker id="wbs-tanggal" nilai={values.tanggal} hariBoleh={[]} onUbah={(iso) => set("tanggal", iso)} />
+          <DatePicker
+            id="wbs-tanggal"
+            nilai={values.tanggal}
+            hariBoleh={[]}
+            onUbah={(iso) => set("tanggal", iso)}
+            invalid={Boolean(errors.tanggal)}
+            deskripsiAria={errors.tanggal ? "err-wbs-tanggal" : undefined}
+          />
           {errors.tanggal ? (
-            <div className="invalid-feedback d-block">{errors.tanggal}</div>
+            <div className="invalid-feedback d-block" id="err-wbs-tanggal">{errors.tanggal}</div>
           ) : null}
         </div>
 

@@ -46,12 +46,17 @@ export default function DatePicker({
    * dimaksud.
    */
   id = "tanggal",
+  /** Id pesan galat di formulir, supaya pembaca layar mendengarnya saat fokus. */
+  deskripsiAria,
+  invalid = false,
 }: {
   nilai: string;
   onUbah: (iso: string) => void;
   hariBoleh?: number[];
   batas?: string;
   id?: string;
+  deskripsiAria?: string;
+  invalid?: boolean;
 }) {
   const hariIni = isoHariIni();
   const dasar = dariIso(nilai) ?? dariIso(hariIni) ?? new Date();
@@ -127,6 +132,8 @@ export default function DatePicker({
         }}
         aria-expanded={buka}
         aria-controls={`${id}-kalender`}
+        aria-describedby={deskripsiAria}
+        data-invalid={invalid || undefined}
       >
         <span className="tanggal-pilih-label">{nilai ? tanggalPendek(nilai) : "Pilih tanggal"}</span>
         <i className="bi bi-calendar3" aria-hidden="true" />

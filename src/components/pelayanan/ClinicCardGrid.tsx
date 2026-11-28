@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Photo from "@/components/ui/Photo";
-import { GALLERY_PHOTOS, photo } from "@/data/images";
+import { fotoKlinik, photo } from "@/data/images";
 
 /** Yang dibutuhkan kartu untuk berdiri sendiri: tautan, nama, dan foto. */
 export type ClinicCard = {
@@ -27,15 +27,17 @@ export function ClinicCardGrid({ list }: { list: ClinicCard[] }) {
 
   return (
     <div className="clinic-card-grid">
-      {list.map((d, i) => (
+      {list.map((d) => (
         <Link
           key={d.slug}
           href={`/pelayanan/poliklinik/${d.slug}`}
           className="clinic-card"
         >
           <Photo
-            src={photo(GALLERY_PHOTOS[i % GALLERY_PHOTOS.length], 400, 400)}
-            alt={d.name}
+            src={photo(fotoKlinik(d.name), 400, 400)}
+            // Nama klinik sudah ada di `<span>` tepat di bawah, jadi foto yang
+            // memang generik tidak ikut mengaku sebagai dokumentasi klinik itu.
+            alt=""
             sizes="187px"
             height={180}
             radius="all"

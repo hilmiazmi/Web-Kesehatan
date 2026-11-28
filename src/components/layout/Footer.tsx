@@ -41,7 +41,7 @@ export default function Footer() {
               <span className="logo-mark logo-mark-footer" aria-hidden="true">
                 <i className="bi bi-plus-lg" />
               </span>
-              <h2 className="footer-name">{SITE.name}</h2>
+              <p className="footer-name">{SITE.name}</p>
               <p className="footer-tagline">{SITE.tagline}</p>
             </Link>
             <address className="footer-address">

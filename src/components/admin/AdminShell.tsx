@@ -51,6 +51,10 @@ export default function AdminShell({
       </aside>
 
       <div className="admin-main">
+        {/* Skip-link publik dimatikan di panel, jadi panel perlu penggantinya.
+            Tanpa ini, pemakai keyboard menabulasi seluruh sidebar sebelum
+            sampai ke isi halaman. */}
+        <a className="admin-skip" href="#admin-isi">Lewati menu ke isi</a>
         <div className="admin-top">
           <strong>Panel Admin</strong>
           <div className="admin-user">
@@ -65,7 +69,7 @@ export default function AdminShell({
           </div>
         </div>
 
-        <div className="admin-body">{children}</div>
+        <div className="admin-body" id="admin-isi">{children}</div>
       </div>
     </div>
   );

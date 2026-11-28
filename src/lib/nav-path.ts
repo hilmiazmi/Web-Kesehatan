@@ -165,8 +165,10 @@ export function humanize(segment: string): string {
  * menang — tapi begitu route spesifiknya dihapus, URL itu diam-diam membalas
  * 200 dengan halaman kosong, bukan 404.
  *
- * `tests/nav-path.test.ts` membaca daftar folder di `src/app` dan gagal kalau
- * ada `page.tsx` statis yang tidak tercakup di sini.
+ * `tests/nav-path.test.ts` membaca daftar folder di `src/app` untuk menjaga
+ * arah "path catch-all tidak menabrak route statis". Arah sebaliknya — route
+ * statis yang lupa dikecualikan — belum diuji, jadi daftar ini perlu dijaga
+ * manual setiap kali halaman eksplisit ditambahkan.
  */
 const OWN_ROUTE_SUBTREES = new Set([
   "/berita",
@@ -178,6 +180,8 @@ const OWN_ROUTE_SUBTREES = new Set([
   "/kontak",
   "/pelayanan/poliklinik",
   "/ppid",
+  "/rawat-jalan",
+  "/rawat-inap",
   "/tentang-kami/manajemen",
   "/tentang-kami/profile",
 ]);

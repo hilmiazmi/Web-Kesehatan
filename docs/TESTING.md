@@ -63,7 +63,7 @@ manual.
 | API dan snapshot | Vitest | `snapshot`, `snapshot-query`, `respond`, `api-detail-dan-rate-limit`, `health`, `rate-limit`, `form-rate-limit` |
 | Auth dan admin | Vitest | `password`, `session`, `read-session`, `peran-admin`, `registry`, `akun-panel`, `akun-diri-sendiri`, `admin-panel`, `admin-nilai-form`, `records`, `stats` |
 | Aturan desain yang dikunci | Vitest | `kembali-ke-atas`, `theme-color`, `kontras`, `tautan-internal` |
-| Keamanan yang dikunci | Vitest | `header-keamanan` (tujuh header di `next.config.ts`), `snapshot-tolak-tulis` (mode snapshot menolak tulis) |
+| Keamanan yang dikunci | Vitest | `header-keamanan` (enam header di `next.config.ts`), `snapshot-tolak-tulis` (mode snapshot menolak tulis) |
 | Komponen klien (DOM) | Vitest + jsdom | `text-to-speech` |
 | Protokol build paralel yang dikunci | Vitest | `kunci-build` (aturan basi 20 menit, pemasangan hook di `package.json` + teardown di `playwright.config.ts`, aturan lepas bertoken, pemeriksaan proses mentah) |
 | Gerbang manual / CI | skrip `scripts/*.ts` | lihat bagian 4 |

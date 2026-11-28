@@ -43,6 +43,28 @@ body:has(#admin-halaman) {
   background: var(--rs-gray-100);
 }
 
+/* Pengganti skip-link publik yang sengaja dimatikan di atas. */
+.admin-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+}
+
+.admin-skip:focus-visible {
+  left: 1rem;
+  top: 1rem;
+  background: var(--rs-white);
+  padding: 0.5rem 0.75rem;
+  border-radius: 5px;
+  outline: 3px solid var(--rs-accent);
+}
+
+.admin-body:target,
+.admin-body:focus {
+  outline: none;
+}
+
 body:has(#admin-halaman) > #main-content {
   min-height: 100vh;
 }

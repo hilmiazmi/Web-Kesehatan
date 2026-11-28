@@ -48,10 +48,11 @@ function sel(nilai: unknown): string {
   // bisa dibaca manusia maupun mesin.
   const teks = typeof nilai === "object" ? JSON.stringify(nilai) : String(nilai);
 
-  // Formula injection: awalan `=`, `+`, `-`, `@`, TAB, atau CR dieksekusi Excel
-  // sebagai rumus. Satu tanda kutip tunggal di depan membuat seluruh sel tetap
-  // dibaca sebagai teks. `aman` dipakai tiga kali di bawah, jadi dihitung sekali.
-  const aman = teks.replace(/^([=+\-@\t\r])/, "'$1");
+  // Formula injection: awalan `=`, `+`, `-`, `@`, TAB, CR, atau LF dieksekusi
+  // Excel sebagai rumus. Satu tanda kutip tunggal di depan membuat seluruh sel
+  // tetap dibaca sebagai teks. `aman` dipakai tiga kali di bawah, jadi dihitung
+  // sekali.
+  const aman = teks.replace(/^([=+\-@\t\r\n])/, "'$1");
 
   if (/[",\r\n]/.test(aman)) {
     return `"${aman.replace(/"/g, '""')}"`;

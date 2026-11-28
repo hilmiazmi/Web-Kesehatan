@@ -152,6 +152,8 @@ function bobot(pathUrl: string): Pick<SitemapEntry, "priority" | "changeFrequenc
  */
 export function collectSitemapPaths(
   artikel: readonly { slug: string }[] = ARTICLES,
+  paketReguler: readonly { slug: string }[] = MCU_PACKAGES,
+  paketHoliday: readonly { slug: string }[] = MCU_HOLIDAY_PACKAGES,
 ): SitemapEntry[] {
   const semua = new Set<string>();
 
@@ -169,8 +171,8 @@ export function collectSitemapPaths(
   for (const s of PRIORITY_SERVICES) tambahDetail("/pelayanan/prioritas", s.slug);
   for (const f of FACILITIES) tambahDetail("/pelayanan/medis", f.slug);
   for (const d of CLINIC_DETAILS) tambahDetail("/pelayanan/poliklinik", d.slug);
-  for (const p of MCU_PACKAGES) tambahDetail("/pelayanan/mcu/reguler", p.slug);
-  for (const p of MCU_HOLIDAY_PACKAGES) tambahDetail("/pelayanan/mcu/holiday", p.slug);
+  for (const p of paketReguler) tambahDetail("/pelayanan/mcu/reguler", p.slug);
+  for (const p of paketHoliday) tambahDetail("/pelayanan/mcu/holiday", p.slug);
   for (const d of DIAGNOSTIC_SERVICES) tambahDetail("/pelayanan/diagnostik", d.slug);
   for (const b of BROSURS) tambahDetail("/informasi-publik/brosur", b.slug);
 

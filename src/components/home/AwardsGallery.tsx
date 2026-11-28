@@ -1,8 +1,9 @@
-import Photo from "@/components/ui/Photo";
+import type { CSSProperties } from "react";
+import AwardArt from "@/components/home/AwardArt";
 import CardCarousel from "@/components/ui/CardCarousel";
 import GalleryLightbox from "@/components/ui/GalleryLightbox";
 import { AWARDS, GALLERY } from "@/data/home";
-import { GALLERY_PHOTOS, photo, randomPhoto } from "@/data/images";
+import { GALLERY_PHOTOS, photo } from "@/data/images";
 
 /**
  * Section 7 — "Akreditasi & Penghargaan".
@@ -14,8 +15,9 @@ import { GALLERY_PHOTOS, photo, randomPhoto } from "@/data/images";
  * 4-tampilan, sedangkan gallery berupa grid statis empat kolom tanpa
  * interaksi. Karena itu hanya akreditasi yang memakai CardCarousel.
  *
- * Foto penghargaan memakai picsum.photos dengan seed tetap supaya hasilnya
- * stabil dan tidak berganti-ganti tiap muat halaman.
+ * Ilustrasi penghargaan digambar di komponen `AwardArt`, bukan foto acak:
+ * foto picsum menghasilkan pemandangan yang tidak ada kaitannya dengan kartu
+ * akreditasi, dan sertifikat asli dari situs rujukan tidak boleh disalin.
  */
 export function AwardsSection() {
   return (
@@ -33,13 +35,16 @@ export function AwardsSection() {
                 ukuran gambarawards diatur oleh `.penghargaan-img img`. Pakai
                 `.image-content` akan memaksa tinggi yang tidak ada di acuan. */}
             <div className="penghargaan-img text-center">
-              <Photo
-                src={randomPhoto(`award-${i}`, 500, 400)}
-                alt={a}
-                sizes="(max-width: 576px) 100vw, (max-width: 992px) 50vw, 280px"
-                height={130}
-                radius="all"
-              />
+              {/* Judul kartu ada di `<h3>` tepat di bawah, jadi ilustrasinya
+                  dinyatakan dekoratif supaya tidak dibacakan dua kali. */}
+              <div
+                className="photo-box photo-box--all penghargaan-seni"
+                style={{ "--photo-h": "130px" } as CSSProperties}
+                role="presentation"
+                aria-hidden="true"
+              >
+                <AwardArt indeks={i} />
+              </div>
             </div>
             <div className="card-content">
               <h3 className="card-title">{a}</h3>

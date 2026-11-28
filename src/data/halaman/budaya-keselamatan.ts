@@ -8,7 +8,7 @@ export const BUDAYA_KESELAMATAN: Record<string, IsiHalaman> = {
       {
         jenis: "paragraf",
         teks:
-          "Keselamatan pasien tidak bergantung pada satu orang. Ia dijaga oleh kebiasaan kecil yang dilakukan berulang oleh seluruh petugas, dari dokter sampai pramuhusada.",
+          "Keselamatan pasien tidak bergantung pada satu orang. Ia dijaga oleh kebiasaan kecil yang dilakukan berulang oleh seluruh petugas, dari dokter sampai pramubakti.",
       },
       { jenis: "sub", teks: "Lima sikap dasar" },
       {

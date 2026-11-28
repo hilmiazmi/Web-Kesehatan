@@ -167,6 +167,7 @@ export default async function AdminDashboardPage() {
         <h2 className="fs-5 mb-2">Isi situs</h2>
         <div className="admin-table-wrap">
           <table className="table admin-table">
+            <caption className="visually-hidden">Ringkasan pada dasbor admin</caption>
             <thead>
               <tr>
                 <th scope="col">Jenis isi</th>
@@ -204,6 +205,7 @@ export default async function AdminDashboardPage() {
         </p>
         <div className="admin-table-wrap">
           <table className="table admin-table">
+            <caption className="visually-hidden">Ringkasan pada dasbor admin</caption>
             <thead>
               <tr>
                 <th scope="col">Tanggal</th>
@@ -241,6 +243,7 @@ export default async function AdminDashboardPage() {
         </p>
         <div className="admin-table-wrap">
           <table className="table admin-table">
+            <caption className="visually-hidden">Ringkasan pada dasbor admin</caption>
             <thead>
               <tr>
                 <th scope="col">Unit</th>

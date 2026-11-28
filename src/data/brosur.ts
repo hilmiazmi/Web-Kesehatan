@@ -490,7 +490,7 @@ export const BROSURS: Brosur[] = [{
     slug: "kanker-payudara",
     title: "Kanker Payudara",
     category: "penyakit-tidak-menular",
-    lead: "Sel abnormal tumbuh di jaringan Putting.",
+    lead: "Sel abnormal tumbuh di jaringan puting.",
     sections: [
       {
         heading: "Faktor Risiko",
@@ -503,14 +503,14 @@ export const BROSURS: Brosur[] = [{
       {
         heading: "Tanda dan Gejala",
         points: [
-          "Benjolan di Putting",
-          "Putting berubah bentuk",
+          "Benjolan di puting",
+          "puting berubah bentuk",
         ],
       },
       {
         heading: "Pencegahan",
         points: [
-          "Periksa Putting rutin",
+          "Periksa puting rutin",
           "Jaga berat badan",
         ],
       },

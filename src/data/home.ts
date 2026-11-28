@@ -103,7 +103,8 @@ export const PRIORITY_SERVICES = [
 
 /**
  * 8 fasilitas (section 4: "Fasilitas & Layanan").
- * Site asli pakai tab vertikal di kiri dan gambar di kanan; BURTON ini.
+ * Situs acuan memakai tab vertikal di kiri dan gambar di kanan; pola itu
+ * kami ikuti supaya halaman tidak terasa asing bagi pengunjung.
  */
 export const FACILITIES = [
   {
@@ -186,7 +187,7 @@ export const MCU_PACKAGES = [
     slug: "paket-eksekutif-pria",
     title: "Paket Eksekutif Pria",
     price: 2_800_000,
-    items: ["Semua Paket Calon Karyawan Pria", "Treadmill", "Audiometri", "SPIrometry", "USG karotis"],
+    items: ["Semua Paket Calon Karyawan Pria", "Treadmill", "Audiometri", "Spirometry", "USG karotis"],
   },
   {
     slug: "paket-eksekutif-wanita",
@@ -307,10 +308,11 @@ export const ARTICLES = [
  *
  * Jumlahnya 22, sama seperti situs referensi. Situs referensi memakai logo
  * dan foto piagam asli yang tidak boleh disalin (PRD bagian 12), jadi di sini
- * hanya judul generik dengan gambar pola acak dari picsum.
+ * hanya judul generik dengan ilustrasi piagam yang digambar di komponen
+ * `AwardArt`, bukan foto acak dari luar.
  */
 export const AWARDS = [
-  "Penghargaan Beta Template 2026",
+  "Penghargaan Pelayanan Masyarakat 2026",
   "Akreditasi Rumah Sakit 2025",
   "Penghargaan Preventif Primer 2025",
   "Penghargaan Naik Kelas 2025",
@@ -393,7 +395,7 @@ export const FAQS = [
   },
 ];
 
-/** 4 testimoni (section 11). Entirely Karangan sendiri, bukan data pasien nyata. */
+/** 4 testimoni (section 11). Karangan sendiri, bukan data pasien nyata. */
 export const TESTIMONIALS = [
   {
     name: "Aisyah Rahmawati",

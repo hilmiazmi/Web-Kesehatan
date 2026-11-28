@@ -250,7 +250,14 @@ export default function SurveyForm() {
                   className="skm-skala"
                   role="radiogroup"
                   aria-labelledby={`${id}-label`}
-                  aria-describedby={p.petunjuk ? `${id}-petunjuk` : undefined}
+                  aria-invalid={errors.jawaban ? true : undefined}
+                  aria-describedby={
+                    errors.jawaban
+                      ? "err-jawaban"
+                      : p.petunjuk
+                        ? `${id}-petunjuk`
+                        : undefined
+                  }
                 >
                   {[1, 2, 3, 4, 5].map((n) => (
                     <div className="form-check" key={n}>
@@ -301,12 +308,13 @@ export default function SurveyForm() {
             maxLength={160}
             className={`form-control${errors.unit ? " is-invalid" : ""}`}
             aria-invalid={errors.unit ? true : undefined}
+            aria-describedby={errors.unit ? "err-skm-unit" : undefined}
             value={values.unit}
             onChange={(e) => set("unit", e.target.value)}
             placeholder="Poliklinik Umum, Laboratorium"
           />
           {errors.unit ? (
-            <div className="invalid-feedback d-block">{errors.unit}</div>
+            <div className="invalid-feedback d-block" id="err-skm-unit">{errors.unit}</div>
           ) : null}
         </div>
 
@@ -321,12 +329,13 @@ export default function SurveyForm() {
             maxLength={160}
             className={`form-control${errors.nama ? " is-invalid" : ""}`}
             aria-invalid={errors.nama ? true : undefined}
+            aria-describedby={errors.nama ? "err-skm-nama" : undefined}
             value={values.nama}
             onChange={(e) => set("nama", e.target.value)}
             autoComplete="name"
           />
           {errors.nama ? (
-            <div className="invalid-feedback d-block">{errors.nama}</div>
+            <div className="invalid-feedback d-block" id="err-skm-nama">{errors.nama}</div>
           ) : null}
         </div>
 

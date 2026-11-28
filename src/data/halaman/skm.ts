@@ -4,7 +4,7 @@ import type { IsiHalaman } from "./types";
  * Halaman "Survey Kepuasan Masyarakat".
  *
  * Isinya ditulis ulang supaya cocok dengan formulir yang benar-benar ada di
- * halaman ini. Semula halaman ini SurvivorIncomingtelling orang harus
+ * halaman ini. Semula halaman ini meminta orang untuk
  * mengambil tautan di loket atau menelepon, padahal form-nya sudah terpasang
  * di `/informasi-publik/skm` dan mengirim ke `POST /api/v1/survey-responses`.
  *
@@ -46,7 +46,7 @@ export const SKM: Record<string, IsiHalaman> = {
       {
         jenis: "langkah",
         butir: [
-          "Isi formulir di bawah setelah selesai dilayani, selagi-Mo pengalaman masih segar.",
+          "Isi formulir di bawah setelah selesai dilayani, selagi pengalaman masih segar.",
           "Beri nilai 1 sampai 5 pada setiap pertanyaan.",
           "Tulis komentar bila ada yang perlu dijelaskan, terutama bila ada nilai yang rendah.",
           "Kirimkan. Kode tiket yang muncul dipakai untuk memastikan jawaban Anda tercatat.",
@@ -60,7 +60,7 @@ export const SKM: Record<string, IsiHalaman> = {
           ["5", "Sangat baik", "Tidak ada tindak lanjut"],
           ["4", "Baik", "Dipantau, umum terjadi"],
           ["3", "Cukup", "Ditinjau pada tinjauan bulanan"],
-          ["2", "Kurang", "Dicatat sebagai Usulan perbaikan"],
+          ["2", "Kurang", "Dicatat sebagai usulan perbaikan"],
           ["1", "Sangat kurang", "Ditindaklanjuti pada siklus perbaikan berikutnya"],
         ],
         catatan: "Nilai 1 dan 2 selalu dibaca satu per satu, bukan hanya dirata-ratakan.",

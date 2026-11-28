@@ -118,6 +118,7 @@ function cssSendiri(): string {
     "src/styles/pages.css",
     "src/styles/home.css",
     "src/styles/admin.css",
+    "src/styles/laporan.css",
     "src/styles/icons/bootstrap-icons.css",
   ]
     .map((rel) => readFileSync(path.join(AKAR, rel), "utf8"))

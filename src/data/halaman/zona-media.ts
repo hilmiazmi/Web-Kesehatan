@@ -36,7 +36,7 @@ export const ZONA_MEDIA: Record<string, IsiHalaman> = {
         jenis: "galeri",
         foto: GALLERY_PHOTOS.map((id) => ({
           src: photo(id, 1200, 800),
-          alt: "Foto kegiatan di RSUD Contoh Sehat",
+          alt: "Foto ilustratif fasilitas rumah sakit",
         })),
       },
     ],

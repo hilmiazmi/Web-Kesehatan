@@ -5,7 +5,7 @@ import AdmissionForm from "@/components/forms/admission-form";
 import KapasitasBedPanel from "@/components/beds/KapasitasBedPanel";
 
 export const metadata: Metadata = {
-  title: "Rawat Inap",
+  title: "Pendaftaran Rawat Inap",
   description:
     "Permintaan ruang inap di RSUD Contoh Sehat beserta perkiraan biaya tiap kelas perawatan.",
 };

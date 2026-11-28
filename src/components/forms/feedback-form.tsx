@@ -222,6 +222,7 @@ export default function FeedbackForm() {
             name="fb-jenis"
             className={`form-select${errors.jenis ? " is-invalid" : ""}`}
             aria-invalid={errors.jenis ? true : undefined}
+            aria-describedby={errors.jenis ? "err-jenis" : undefined}
             value={values.jenis}
             onChange={(e) => set("jenis", e.target.value)}
             required
@@ -284,6 +285,7 @@ export default function FeedbackForm() {
             maxLength={160}
             className={`form-control${errors.unit ? " is-invalid" : ""}`}
             aria-invalid={errors.unit ? true : undefined}
+            aria-describedby={errors.unit ? "err-unit" : undefined}
             value={values.unit}
             onChange={(e) => set("unit", e.target.value)}
             placeholder="Poliklinik Umum, Laboratorium, Loket Pendaftaran"
@@ -302,6 +304,7 @@ export default function FeedbackForm() {
             maxLength={160}
             className={`form-control${errors.nama ? " is-invalid" : ""}`}
             aria-invalid={errors.nama ? true : undefined}
+            aria-describedby={errors.nama ? "err-nama" : undefined}
             value={values.nama}
             onChange={(e) => set("nama", e.target.value)}
             autoComplete="name"

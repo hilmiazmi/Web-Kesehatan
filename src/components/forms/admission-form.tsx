@@ -238,8 +238,9 @@ export default function AdmissionForm() {
     <form onSubmit={handleSubmit} noValidate>
       <div className="row g-3">
         <div className="col-12">
-          <span className="form-label d-block">Kelas Perawatan</span>
-          <div className="row g-2">
+          <fieldset aria-invalid={errors.kelas ? true : undefined}>
+            <legend className="form-label">Kelas Perawatan</legend>
+            <div className="row g-2">
             {KELAS.map((k) => (
               <div className="col-md-6" key={k.nilai}>
                 <label className={`kelas-pilih ${values.kelas === k.nilai ? "dipilih" : ""}`}>
@@ -250,6 +251,8 @@ export default function AdmissionForm() {
                     value={k.nilai}
                     checked={values.kelas === k.nilai}
                     onChange={() => set("kelas", k.nilai)}
+                    required
+                    aria-describedby={errors.kelas ? "err-inap-kelas" : undefined}
                   />
                   <span className="kelas-pilih-nama">{k.label}</span>
                   <span className="kelas-pilih-ket">{k.ket}</span>
@@ -259,7 +262,8 @@ export default function AdmissionForm() {
                 </label>
               </div>
             ))}
-          </div>
+            </div>
+          </fieldset>
           {err("kelas")}
         </div>
 
@@ -272,6 +276,8 @@ export default function AdmissionForm() {
             nilai={values.tanggal}
             hariBoleh={[]}
             onUbah={(iso) => set("tanggal", iso)}
+            invalid={Boolean(errors.tanggal)}
+            deskripsiAria={errors.tanggal ? "err-inap-tanggal" : undefined}
           />
           {err("tanggal")}
         </div>
@@ -288,6 +294,8 @@ export default function AdmissionForm() {
             max={30}
             className={`form-control${errors.malam ? " is-invalid" : ""}`}
             aria-invalid={errors.malam ? true : undefined}
+            aria-describedby={errors.malam ? "err-inap-malam" : undefined}
+            required
             value={values.malam}
             onChange={(e) => set("malam", e.target.value)}
           />
@@ -303,6 +311,8 @@ export default function AdmissionForm() {
             type="text"
             className={`form-control${errors.nama ? " is-invalid" : ""}`}
             aria-invalid={errors.nama ? true : undefined}
+            aria-describedby={errors.nama ? "err-inap-nama" : undefined}
+            required
             value={values.nama}
             onChange={(e) => set("nama", e.target.value)}
           />
@@ -320,6 +330,8 @@ export default function AdmissionForm() {
             placeholder="16 digit angka"
             className={`form-control${errors.nik ? " is-invalid" : ""}`}
             aria-invalid={errors.nik ? true : undefined}
+            aria-describedby={errors.nik ? "err-inap-nik" : undefined}
+            required
             value={values.nik}
             onChange={(e) => set("nik", e.target.value.replace(/\D/g, ""))}
           />
@@ -338,6 +350,8 @@ export default function AdmissionForm() {
             placeholder="08123456789"
             className={`form-control${errors.telepon ? " is-invalid" : ""}`}
             aria-invalid={errors.telepon ? true : undefined}
+            aria-describedby={errors.telepon ? "err-inap-telepon" : undefined}
+            required
             value={values.telepon}
             onChange={(e) => set("telepon", e.target.value.replace(/[^\d+]/g, ""))}
           />
@@ -439,6 +453,8 @@ export default function AdmissionForm() {
             <input
               className={`form-check-input${errors.setuju ? " is-invalid" : ""}`}
               aria-invalid={errors.setuju ? true : undefined}
+              aria-describedby={errors.setuju ? "err-inap-setuju" : undefined}
+              required
               type="checkbox"
               id="setuju-inap"
               checked={values.setuju}

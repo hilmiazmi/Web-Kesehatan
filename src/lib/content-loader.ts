@@ -544,7 +544,19 @@ export function fotoBerita(
   lebar: number,
   tinggi: number,
 ): { src: string; unoptimized: boolean } {
-  if (artikel.imageUrl) {
+  // Pemetaan konteks diperiksa lebih dulu, juga saat `imageUrl` ada. Seed lama
+  // mengisi `coverUrl` dengan picsum acak yang mengalahkan `cover_url` yang
+  // sudah benar, sehingga berita seperti "Skrining Kanker Wanita" mendapat
+  // foto jembatan. Peta yang sudah dibuat dengan sengaja harus menang.
+  const peta = artikel.slug
+    ? COVER_BERITA.find((c) => c.slug === artikel.slug)
+    : undefined;
+  if (peta) return { src: photo(peta.foto, lebar, tinggi), unoptimized: false };
+
+  // Picsum memberi gambar acak yang tidak tahu isi berita. Kalau yang tersimpan
+  // picsum, jatuh ke pemetaan/putaran bawaan supaya kartu tidak menampilkan
+  // pemandangan yang tidak relevan. URL dari host lain tetap dihormati.
+  if (artikel.imageUrl && !artikel.imageUrl.includes("picsum.photos")) {
     return {
       src: artikel.imageUrl,
       // Host di luar daftar tetap ditulis apa adanya: `next/image` menolak host
@@ -553,16 +565,6 @@ export function fotoBerita(
       unoptimized: !hostGambarDiizinkan(artikel.imageUrl),
     };
   }
-
-  // Berita tanpa `cover_url` — termasuk seluruh `ARTICLES` statis — dulu selalu
-  // memakai putaran `NEWS_PHOTOS` berdasarkan indeks. Indeks tidak tahu isi
-  // beritanya, jadi foto yang muncul kebetulan. Yang konteksnya jelas dipetakan
-  // lebih dulu; sisanya tetap memakai putaran lama supaya tata letak tidak
-  // berubah untuk berita yang memang tidak punya pasangan.
-  const peta = artikel.slug
-    ? COVER_BERITA.find((c) => c.slug === artikel.slug)
-    : undefined;
-  if (peta) return { src: photo(peta.foto, lebar, tinggi), unoptimized: false };
 
   const dasar = NEWS_PHOTOS[index % NEWS_PHOTOS.length];
   return { src: photo(dasar, lebar, tinggi), unoptimized: false };

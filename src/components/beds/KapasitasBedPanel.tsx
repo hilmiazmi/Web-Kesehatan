@@ -155,6 +155,7 @@ export default function KapasitasBedPanel({ lengkap = true }: { lengkap?: boolea
       {lengkap ? (
         <div className="halaman-tabel-wrap mt-3">
           <table className="table halaman-tabel">
+            <caption className="visually-hidden">Ketersediaan tempat tidur per ruang dan kelas</caption>
             <thead>
               <tr>
                 <th scope="col">Ruang</th>

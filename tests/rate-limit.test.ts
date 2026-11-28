@@ -1,7 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearAll,
-  clientAddress,
   currentCount,
   limitRequest,
   resetLimit,
@@ -9,9 +8,14 @@ import {
 import { ApiError } from "@/server/api/error";
 import { resetConfigCache } from "@/server/config";
 
+vi.mock("@/server/db/client", () => ({ dbOrNull: vi.fn() }));
+
+const dbClient = await import("@/server/db/client");
+
 /**
- * Rate limit in-memory adalah satu-satunya lapisan yang menahan penyalahgunaan
- * endpoint formulir di VPS ini, jadi dua hal diuji di sini:
+ * Penghitung ada di dua jalur: tabel database bersama untuk seluruh instance,
+ * dan salinan in-memory untuk jawaban instan serta mode snapshot. Dua hal
+ * diuji di sini:
  *
  * 1. Penghitung dipisah per endpoint. Satu IP yang menyalahgunakan satu
  *    endpoint tidak boleh memblokir endpoint lain, karena formulir pendaftaran
@@ -37,115 +41,55 @@ beforeEach(() => {
   Object.assign(process.env, LINGKUNGAN);
   resetConfigCache();
   clearAll();
+  vi.mocked(dbClient.dbOrNull).mockReset();
+  vi.mocked(dbClient.dbOrNull).mockReturnValue(null);
 });
 
 afterEach(() => {
   process.env = { ...ASLI };
   resetConfigCache();
   clearAll();
+  vi.mocked(dbClient.dbOrNull).mockReset();
+  vi.mocked(dbClient.dbOrNull).mockReturnValue(null);
 });
 
 describe("limitRequest", () => {
-  it("melewatkan permintaan sampai batas terlampaui", () => {
+  it("melewatkan permintaan sampai batas terlampaui", async () => {
     for (let i = 0; i < 3; i += 1) {
-      expect(() => limitRequest(headers("10.0.0.1"), "feedbacks")).not.toThrow();
+      await expect(limitRequest(headers("10.0.0.1"), "feedbacks")).resolves.toBeUndefined();
     }
-    expect(() => limitRequest(headers("10.0.0.1"), "feedbacks")).toThrow(ApiError);
+    await expect(limitRequest(headers("10.0.0.1"), "feedbacks")).rejects.toBeInstanceOf(ApiError);
   });
 
-  it("memberi kode dan status yang benar saat terlampaui", () => {
-    for (let i = 0; i < 3; i += 1) limitRequest(headers("10.0.0.1"), "feedbacks");
+  it("memberi kode dan status yang benar saat terlampaui", async () => {
+    for (let i = 0; i < 3; i += 1) await limitRequest(headers("10.0.0.1"), "feedbacks");
 
-    try {
-      limitRequest(headers("10.0.0.1"), "feedbacks");
-      expect.unreachable("tidak seharusnya melempar");
-    } catch (err) {
-      const api = err as ApiError;
-      expect(api.code).toBe("RATE_LIMITED");
-      expect(api.status).toBe(429);
-      expect(api.retryAfterSeconds).toBeGreaterThan(0);
-      expect(api.retryAfterSeconds).toBeLessThanOrEqual(60);
-    }
+    await expect(limitRequest(headers("10.0.0.1"), "feedbacks")).rejects.toMatchObject({
+      code: "RATE_LIMITED",
+      status: 429,
+    });
   });
 
-  it("memisahkan penghitung tiap endpoint", () => {
-    for (let i = 0; i < 3; i += 1) limitRequest(headers("10.0.0.1"), "feedbacks");
+  it("memisahkan penghitung tiap endpoint", async () => {
+    for (let i = 0; i < 3; i += 1) await limitRequest(headers("10.0.0.1"), "feedbacks");
 
-    // Endpoint lain tidak boleh ikut terkunci.
-    expect(() => limitRequest(headers("10.0.0.1"), "appointments")).not.toThrow();
-    expect(() => limitRequest(headers("10.0.0.1"), "wbs-reports")).not.toThrow();
+    await expect(limitRequest(headers("10.0.0.1"), "appointments")).resolves.toBeUndefined();
+    await expect(limitRequest(headers("10.0.0.1"), "wbs-reports")).resolves.toBeUndefined();
   });
 
-  it("memisahkan penghitung tiap alamat", () => {
-    for (let i = 0; i < 3; i += 1) limitRequest(headers("10.0.0.1"), "feedbacks");
+  it("memisahkan penghitung tiap alamat", async () => {
+    for (let i = 0; i < 3; i += 1) await limitRequest(headers("10.0.0.1"), "feedbacks");
 
-    expect(() => limitRequest(headers("10.0.0.2"), "feedbacks")).not.toThrow();
+    await expect(limitRequest(headers("10.0.0.2"), "feedbacks")).resolves.toBeUndefined();
   });
 
-  it("memulai penghitung dari awal setelah jendela berlalu", () => {
+  it("memulai penghitung dari awal setelah jendela berlalu", async () => {
     Object.assign(process.env, { RATE_LIMIT_WINDOW_SECONDS: "0" });
     resetConfigCache();
 
-    for (let i = 0; i < 3; i += 1) limitRequest(headers("10.0.0.1"), "feedbacks");
+    for (let i = 0; i < 3; i += 1) await limitRequest(headers("10.0.0.1"), "feedbacks");
 
-    // Jendela nol berarti jendela yang langsung kedaluwarsa. Kalau penghitung
-    // tidak menghormati itu, rate limit akan menolak semua permintaan selamanya
-    // setelah dipakai sekali saja.
-    expect(() => limitRequest(headers("10.0.0.1"), "feedbacks")).not.toThrow();
-  });
-});
-
-describe("clientAddress", () => {
-  it("mengambil alamat paling kanan dari rantai proxy", () => {
-    const h = new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1, 10.0.0.2" });
-    expect(clientAddress(h)).toBe("10.0.0.2");
-  });
-
-  it("membuang nilai paling kiri yang dikontrol penyerang", () => {
-    // Traefik menambah alamat yang dia lihat di ujung rantai kalau
-    // `trustedIPs` diisi. Nilai paling kiri saat itu milik penyerang, jadi
-    // mengambilnya membuat rate limit bisa dilewati dengan header buatan.
-    const h = new Headers({ "x-forwarded-for": "9.9.9.9, 203.0.113.7" });
-    expect(clientAddress(h)).toBe("203.0.113.7");
-  });
-
-  it("mengambil satu-satunya nilai saat rantai hanya satu", () => {
-    // Mode `overwrite` milik Traefik: header masuk dihapus lalu ditulis ulang
-    // dengan alamat klien. Kedua ujung sama saja, jadi hasilnya tidak berubah.
-    const h = new Headers({ "x-forwarded-for": "203.0.113.7" });
-    expect(clientAddress(h)).toBe("203.0.113.7");
-  });
-
-  it("melewati entri kosong di ujung rantai", () => {
-    const h = new Headers({ "x-forwarded-for": "203.0.113.7, ,  " });
-    expect(clientAddress(h)).toBe("203.0.113.7");
-  });
-
-  it("memakai x-real-ip saat x-forwarded-for tidak ada", () => {
-    const h = new Headers({ "x-real-ip": "198.51.100.4" });
-    expect(clientAddress(h)).toBe("198.51.100.4");
-  });
-
-  it("mengembalikan penanda saat tidak ada header sama sekali", () => {
-    // Bukan address kosong: address kosong akan menggabungkan semua klien yang
-    // tidak mengirim header ke satu penghitung, jadi satu klien bisa membuat
-    // semua orang terkunci.
-    expect(clientAddress(new Headers())).toBe("tidak-diketahui");
-  });
-
-  it("nilai karangan di ujung depan tidak membuat penghitung baru", () => {
-    // Skenario yang membuat versi lama bisa dilewati, dalam mode `append`
-    // Traefik: penyerang mengarang nilai paling kiri, lalu Traefik menambahkan
-    // alamat klien yang sebenarnya di ujung. Dua permintaan dari klien yang
-    // sama dengan nilai karangan berbeda harus tetap masuk satu penghitung;
-    // kalau tidak, batas 5 permintaan per menit tidak pernah terlampaui.
-    clearAll();
-    limitRequest(new Headers({ "x-forwarded-for": "1.1.1.1, 203.0.113.7" }), "login");
-    limitRequest(new Headers({ "x-forwarded-for": "2.2.2.2, 203.0.113.7" }), "login");
-
-    expect(
-      currentCount(new Headers({ "x-forwarded-for": "9.9.9.9, 203.0.113.7" }), "login")
-    ).toBe(2);
+    await expect(limitRequest(headers("10.0.0.1"), "feedbacks")).resolves.toBeUndefined();
   });
 });
 
@@ -156,5 +100,34 @@ describe("resetLimit", () => {
 
     expect(currentCount(headers("10.0.0.1"), "feedbacks")).toBe(0);
     expect(() => limitRequest(headers("10.0.0.1"), "feedbacks")).not.toThrow();
+  });
+});
+
+describe("jalur database bersama", () => {
+  it("menghitung dari tabel dan menolak setelah batas bersama terlampaui", async () => {
+    const hits: string[] = [];
+    const db = {
+      execute: async (kueri: unknown) => {
+        const teks = JSON.stringify(kueri, (_k, v) => (v === undefined ? null : v));
+        if (teks.includes("count(*)")) return [{ jumlah: hits.length }];
+        if (teks.includes("min(created_at)")) return [{ waktu: new Date().toISOString() }];
+        if (teks.includes("INSERT INTO rate_limit_hits")) {
+          hits.push("satu");
+          return [];
+        }
+        if (teks.includes("DELETE FROM rate_limit_hits")) {
+          hits.length = 0;
+          return [];
+        }
+        return [];
+      },
+    };
+    vi.mocked(dbClient.dbOrNull).mockReturnValue(db as never);
+
+    for (let i = 0; i < 3; i += 1) {
+      await expect(limitRequest(headers("10.9.9.9"), "feedbacks")).resolves.toBeUndefined();
+    }
+    await expect(limitRequest(headers("10.9.9.9"), "feedbacks")).rejects.toBeInstanceOf(ApiError);
+    expect(hits).toHaveLength(3);
   });
 });

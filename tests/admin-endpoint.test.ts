@@ -539,8 +539,12 @@ describe("admin/users/[id]/password dan reset-password", () => {
   });
 });
 
-describe("mode snapshot menolak seluruh tulisan admin", () => {
-  it("PATCH beds dan POST users membalas 503 saat database tidak ada", async () => {
+describe("mode snapshot menolak seluruh akses admin", () => {
+  it("PATCH beds dan POST users membalas 401 karena sesi tidak bisa diverifikasi", async () => {
+    // `readSession()` menolak semua sesi tanpa database: AUTH_SECRET di mode
+    // snapshot boleh kosong, jadi token rakitan bisa tampak sah. Gate ini
+    // berjalan lebih dulu daripada pemeriksaan `dbOrNull()`, sehingga yang
+    // sampai ke klien adalah 401, bukan 503 read-only.
     pasangSesi("super_admin");
     vi.mocked(client.dbOrNull).mockReturnValue(null);
 
@@ -554,7 +558,7 @@ describe("mode snapshot menolak seluruh tulisan admin", () => {
           }),
         )
       ).status,
-    ).toBe(503);
+    ).toBe(401);
 
     expect(
       (
@@ -567,6 +571,6 @@ describe("mode snapshot menolak seluruh tulisan admin", () => {
           }),
         )
       ).status,
-    ).toBe(503);
+    ).toBe(401);
   });
 });

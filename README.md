@@ -40,7 +40,7 @@ bun run build      # build produksi + typecheck
 bun run lint       # pemeriksaan ESLint
 bun run test       # unit test (Vitest)
 bun run test:e2e   # uji end-to-end (Playwright)
-bun run verify     # lint + test + build, urutan yang sama dengan CI
+bun run verify     # lint + test + build, bagian dari urutan gerbang CI
 ```
 
 Aplikasi berada di root repo, tidak perlu `cd` ke subdirektori.
@@ -111,7 +111,7 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 
 - **47 Route Handler** di bawah `/api/v1`, endpoint publik dan admin. Semua
   path lain dibalas 404 sungguhan oleh catcher di `[...path]/route.ts`.
-- **29 tabel** PostgreSQL lewat Drizzle ORM, dengan 8 migrasi SQL dan trigger
+- **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 9 migrasi SQL dan trigger
   `set_updated_at`. Dua di antaranya hanya mengisi data dan tidak mengubah
   bentuk tabel: `0005_slug_paket_mcu` dan `0007_perbaiki_teks_rusak`, keduanya
   idempoten sehingga aman dijalankan ulang.
@@ -127,7 +127,7 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 
 ### Panel admin
 
-Delapan halaman di bawah `/admin`, semuanya di balik gate server di
+Tiga belas halaman di bawah `/admin`, semuanya di balik gate server di
 `src/app/admin/(panel)/layout.tsx`:
 
 | Halaman | Isi |
@@ -140,6 +140,16 @@ Delapan halaman di bawah `/admin`, semuanya di balik gate server di
 | `/admin/riwayat` | Riwayat perubahan: siapa mengubah apa dan kapan |
 | `/admin/akun` | Kelola akun admin, hanya `super_admin` |
 | `/admin/pengaturan` | Nama, kontak, jam layanan, tautan sosial |
+| `/admin/laporan/kunjungan` | Rekap pendaftaran pasien dua belas bulan terakhir |
+| `/admin/laporan/bpjs` | Riwayat pendaftaran rawat jalan dan inap berbayar BPJS |
+| `/admin/laporan/dokter` | Peringkat dokter dan spesialisasi berdasarkan pendaftaran |
+| `/admin/laporan/pendapatan` | Estimasi pendapatan MCU dan rawat inap dua tahun terakhir |
+| `/admin/laporan/ulasan` | Ulasan survei negatif dan positif enam bulan terakhir |
+
+Lima halaman laporan dibaca langsung di server, bukan lewat Route Handler.
+Angkanya berasal dari pendaftaran dan estimasi: tidak ada tabel pasien unik,
+tagihan, atau tindakan, sehingga laporan tidak menyebut "pasien unik" maupun
+"pendapatan riil". Filter tanggal disimpan di URL dan dibatasi maksimal 24 bulan.
 
 Sepuluh kelompok API sudah punya representasi di antarmuka: `tables` lewat
 `records/[table]`, `stats`, `appointments-per-day`, dan `survey-by-unit` lewat
@@ -210,7 +220,7 @@ Detail lengkap: [`docs/design-tokens-terverifikasi.md`](docs/design-tokens-terve
 | Font heading | Poppins 500 (pengganti Gotham) |
 | Font body | Poppins 400 (pengganti Gotham Rounded) |
 | `h2` section | 42px / 50.4px |
-| Nav link | 15px / 700 |
+| Nav link | 16px / 700 |
 | Tombol | radius 50px, padding 8px 25px |
 
 ### Stack
@@ -221,7 +231,7 @@ Bootstrap 5.3.3 · Bootstrap Icons · Swiper · SweetAlert2 · Poppins via
 
 ### Keamanan
 
-Tujuh header keamanan dikirim ke setiap respons, dikonfigurasi di
+Enam header keamanan dikirim ke setiap respons, dikonfigurasi di
 `next.config.ts`: Content-Security-Policy, Strict-Transport-Security,
 X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-Frame-Options,
 dan `frame-ancestors` di dalam CSP.
@@ -255,13 +265,13 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1018 test di 77 berkas** memakai Vitest, tanpa jsdom karena semua yang diuji
-logika murni: bentuk data konten, validasi formulir, sanitasi Markdown, hashing
-dan verifikasi sesi, penelusuran path menu, fungsi tanggal, penjaga rantai
-migrasi drizzle, dan penolakan mode snapshot atas permintaan yang mengubah
-data.
+**1050 test di 81 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
+sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
+penolakan mode snapshot atas permintaan yang mengubah data. Dua berkas
+komponen memakai jsdom untuk teks-ke-suara dan baca-nyaring.
 
-Di atasnya ada **25 test end-to-end di 5 berkas** memakai Playwright, dijalankan
+Di atasnya ada **26 test end-to-end di 5 berkas** memakai Playwright, dijalankan
 dengan `bun run test:e2e`:
 
 | Berkas | Cakupan |
@@ -296,7 +306,7 @@ Yang **sudah** selesai dan dulu tercatat belum, diperbarui 11 Oktober 2026:
 | Formulir WBS | Mengirim ke `POST /api/v1/wbs-reports` |
 | Formulir MCU | Mengirim ke `POST /api/v1/mcu-registrations` |
 | Daftar Online | Sudah punya langkah pilih poli, dokter, dan jam, jadi `schedule_id` terisi |
-| Panel admin | Delapan halaman, mencakup 10 kelompok API |
+| Panel admin | Tiga belas halaman, termasuk lima laporan, mencakup 10 kelompok API |
 | `swiper` 12.2.0 | Naik dari 11.2.6 yang punya advisori prototype pollution ([GHSA-hmx5-qpq5-p643](https://github.com/advisories/GHSA-hmx5-qpq5-p643)) |
 | `sweetalert2` 11.22.4 | Naik untuk advisori tingkat rendah |
 | Uji end-to-end | 25 test Playwright di 5 berkas, berjalan di CI |
@@ -332,3 +342,12 @@ harus dilakukan kalau kredensial terlanjur bocor. **Baca sebelum menyentuh
 6. **Kredensial development lokal ada di `docker-compose.yml`** — disengaja,
    karena database itu hanya mendengarkan di `127.0.0.1` dan nilainya bukan
    kunci ke mana pun. Nilai yang sama tidak boleh dipakai di produksi.
+7. **Dua daftar dokter sengaja berbeda.** `src/data/doctors.ts` memuat 60 dokter
+   untuk halaman publik (30 spesialisasi); seed dan snapshot database memuat
+   54 dokter dengan 18 spesialisasi. Halaman publik membaca `src/data/` agar
+   tetap tampil tanpa database. Menyatukannya memerlukan migrasi taksonomi
+   spesialisasi, bukan sekadar menyalin nama.
+8. **Rate limit memakai tabel `rate_limit_hits`.** Penghitung tersimpan di
+   database agar berlaku untuk banyak instance. Mode snapshot memakai penghitung
+   in-memory karena tidak ada tulisan yang perlu dilindungi. Logout menaikkan
+   `session_version`, sehingga cookie yang tersalin ikut cabut.

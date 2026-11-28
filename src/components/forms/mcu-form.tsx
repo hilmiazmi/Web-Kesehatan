@@ -236,13 +236,14 @@ export default function McuForm({ slugPaket, namaPaket }: { slugPaket: string; n
             maxLength={160}
             className={`form-control${errors.nama ? " is-invalid" : ""}`}
             aria-invalid={errors.nama ? true : undefined}
+            aria-describedby={errors.nama ? "err-mcu-nama" : undefined}
             value={values.nama}
             onChange={(e) => set("nama", e.target.value)}
             autoComplete="name"
             required
           />
           {errors.nama ? (
-            <div className="invalid-feedback d-block">{errors.nama}</div>
+            <div className="invalid-feedback d-block" id="err-mcu-nama">{errors.nama}</div>
           ) : null}
         </div>
 
@@ -304,12 +305,13 @@ export default function McuForm({ slugPaket, namaPaket }: { slugPaket: string; n
             maxLength={180}
             className={`form-control${errors.perusahaan ? " is-invalid" : ""}`}
             aria-invalid={errors.perusahaan ? true : undefined}
+            aria-describedby={errors.perusahaan ? "err-mcu-perusahaan" : undefined}
             value={values.perusahaan}
             onChange={(e) => set("perusahaan", e.target.value)}
             autoComplete="organization"
           />
           {errors.perusahaan ? (
-            <div className="invalid-feedback d-block">{errors.perusahaan}</div>
+            <div className="invalid-feedback d-block" id="err-mcu-perusahaan">{errors.perusahaan}</div>
           ) : null}
         </div>
 

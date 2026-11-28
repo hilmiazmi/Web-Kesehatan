@@ -151,7 +151,7 @@ h6 {
 }
 
 .btn:focus-visible {
-  outline: 3px solid rgba(var(--rs-accent-rgb), 0.4);
+  outline: 3px solid var(--rs-accent);
   outline-offset: 2px;
 }
 
@@ -335,7 +335,7 @@ h6 {
 }
 
 .quick-action-item:focus-visible {
-  outline: 3px solid rgba(var(--rs-accent-rgb), 0.4);
+  outline: 3px solid var(--rs-accent);
   outline-offset: 2px;
 }
 
@@ -365,7 +365,7 @@ h6 {
 }
 
 .quick-action-fab:focus-visible {
-  outline: 3px solid rgba(var(--rs-accent-rgb), 0.4);
+  outline: 3px solid var(--rs-accent);
   outline-offset: 2px;
 }
 
@@ -422,12 +422,15 @@ code {
   opacity: 0.75;
 }
 
-/* Fokus keyboard yang konsisten untuk aksesibilitas. */
+/* Fokus keyboard yang konsisten untuk aksesibilitas.
+   Outline memakai aksen pekat, bukan rgba 0.4: komposisi 0.4 di atas putih
+   hanya berkontras sekitar 1,7:1, jauh di bawah minimum 3:1 untuk indikator
+   fokus. Warna ini tetap token yang sama dengan aksen situs. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(var(--rs-accent-rgb), 0.4);
+  outline: 3px solid var(--rs-accent);
   outline-offset: 2px;
 }
 

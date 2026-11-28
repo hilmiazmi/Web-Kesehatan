@@ -77,7 +77,12 @@ export default function FormBaris({
                   </span>
                 ) : null}
               </label>
-              <Masukan field={f} nilai={nilai[f.column]} onUbah={(v) => set(f.column, v)} />
+              <Masukan
+                field={f}
+                nilai={nilai[f.column]}
+                galat={galatField[f.column]}
+                onUbah={(v) => set(f.column, v)}
+              />
               {galatField[f.column] ? (
                 <div className="invalid-feedback d-block" id={`admin-err-${f.column}`}>
                   {galatField[f.column]}
@@ -114,10 +119,12 @@ function lebar(kind: string): number {
 function Masukan({
   field,
   nilai,
+  galat,
   onUbah,
 }: {
   field: FieldSummary;
   nilai: string | boolean | undefined;
+  galat?: string;
   onUbah: (v: string | boolean) => void;
 }) {
   const id = `admin-${field.column}`;
@@ -126,7 +133,10 @@ function Masukan({
     id,
     maxLength: field.max_len > 0 ? field.max_len : undefined,
     required: field.required,
-    "aria-describedby": undefined as string | undefined,
+    // Tanpa ini pesan galat tampil merah tetapi pembaca layar tidak tahu field
+    // mana yang salah: elemen galatnya ada, tapi tidak pernah ditautkan.
+    "aria-describedby": galat ? `admin-err-${field.column}` : undefined,
+    "aria-invalid": galat ? true : undefined,
   };
 
   if (field.kind === "boolean") {

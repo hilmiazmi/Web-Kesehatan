@@ -109,6 +109,7 @@ export default async function RiwayatPage({
 
       <div className="admin-table-wrap">
         <table className="table admin-table">
+          <caption className="visually-hidden">Riwayat perubahan data oleh admin</caption>
           <thead>
             <tr>
               <th scope="col">Waktu (UTC)</th>

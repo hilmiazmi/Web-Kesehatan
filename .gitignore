@@ -87,3 +87,9 @@ next-env.d.ts
 # otomatis oleh prebuild/postbuild dan test:e2e; jangan commit.
 .next-build-lock
 .next-e2e-lock
+
+# Demo Hallmark: bukan bagian dari aplikasi, jangan pernah di-commit
+hallmark/
+
+# Log internal skill Hallmark, bukan artefak proyek
+.hallmark/

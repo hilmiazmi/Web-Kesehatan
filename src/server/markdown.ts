@@ -78,6 +78,10 @@ export function safeUrl(raw: string): string | null {
   if (!cleaned) return null;
 
   const lower = cleaned.toLowerCase();
+  // `//host` adalah URL relatif-protokol: ia membuka host luar walaupun
+  // terlihat seperti path internal. Tolak, biar admin tidak bisa menaruh
+  // tautan ke situs lain di halaman rumah sakit.
+  if (lower.startsWith("//")) return null;
   if (lower.startsWith("#") || lower.startsWith("/")) return cleaned;
 
   const skema = /^([a-z][a-z0-9+.-]*):/.exec(lower);
@@ -429,7 +433,9 @@ function renderTable(baris: string[], mulai: number): { html: string; next: numb
   const gaya = (index: number): string =>
     perataan[index] ? ` style="text-align: ${perataan[index]}"` : "";
 
-  const head = kepala.map((sel, idx) => `<th${gaya(idx)}>${inline(sel)}</th>`).join("");
+  const head = kepala
+    .map((sel, idx) => `<th scope="col"${gaya(idx)}>${inline(sel)}</th>`)
+    .join("");
 
   const body = isi
     .map((row) => {

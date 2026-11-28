@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Photo from "@/components/ui/Photo";
 import { ABOUT_SECTIONS } from "@/data/informasi";
 import { GALLERY_PHOTOS, photo } from "@/data/images";
@@ -28,6 +28,13 @@ const SEKSI_FOTO = new Set(["budaya-kerja", "sejarah", "maklumat-pelayanan"]);
 export default function ProfileTabs() {
   const [active, setActive] = useState(0);
   const current = ABOUT_SECTIONS[active];
+  const daftarTab = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const geser = (arah: 1 | -1) => {
+    const berikut = (active + arah + ABOUT_SECTIONS.length) % ABOUT_SECTIONS.length;
+    setActive(berikut);
+    daftarTab.current[berikut]?.focus();
+  };
 
   return (
     <section className="inner-page">
@@ -44,7 +51,22 @@ export default function ProfileTabs() {
                     aria-controls={`profil-panel-${section.slug}`}
                     id={`profil-tab-${section.slug}`}
                     className={`nav-link text-start ${i === active ? "active show" : ""}`}
+                    // Satu tab saja yang masuk urutan Tab; panah berpindah di
+                    // dalam tablist, seperti pola yang sudah dipakai fasilitas.
+                    tabIndex={i === active ? 0 : -1}
+                    ref={(el) => {
+                      daftarTab.current[i] = el;
+                    }}
                     onClick={() => setActive(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        geser(-1);
+                      } else if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        geser(1);
+                      }
+                    }}
                   >
                     {section.title}
                   </button>

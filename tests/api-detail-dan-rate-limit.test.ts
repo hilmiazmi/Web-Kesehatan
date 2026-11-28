@@ -140,7 +140,7 @@ describe("GET /api/v1/tickets/{kind}/{code}", () => {
 
   it("membatasi jumlah permintaan per alamat", async () => {
     // Batasnya `RATE_LIMIT_MAX_REQUESTS` yaitu 3 pada lingkungan uji.
-    vi.mocked(client.dbOrNull).mockReturnValue({} as never);
+    vi.mocked(client.dbOrNull).mockReturnValue({ execute: async () => [] } as never)
 
     const status: number[] = [];
     for (let i = 0; i < 4; i += 1) {
@@ -158,7 +158,7 @@ describe("GET /api/v1/tickets/{kind}/{code}", () => {
   it("memisahkan penghitung per alamat", async () => {
     // Satu penyerang yang salah alamat tidak boleh mengunci orang lain di alamat
     // berbeda.
-    vi.mocked(client.dbOrNull).mockReturnValue({} as never);
+    vi.mocked(client.dbOrNull).mockReturnValue({ execute: async () => [] } as never)
 
     for (let i = 0; i < 3; i += 1) {
       await minta("10.1.1.1", KODE);
@@ -178,7 +178,7 @@ describe("GET /api/v1/tickets/{kind}/{code}", () => {
     //
     // `0` tidak ada di alfabet kode tiket yang sah, jadi tiga permintaan di bawah
     // semuanya ditolak validasi, bukan Pembatas.
-    vi.mocked(client.dbOrNull).mockReturnValue({} as never);
+    vi.mocked(client.dbOrNull).mockReturnValue({ execute: async () => [] } as never)
 
     const statusBuruk: number[] = [];
     for (let i = 0; i < 3; i += 1) {

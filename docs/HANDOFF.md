@@ -18,6 +18,17 @@ menunjuk posisi sekarang; jangan tambahkan catatan panjang di sini.
 
 ---
 
+
+## Status mutakhir (28 November 2026)
+
+Kepala lama di bawah ini adalah arsip per 18 Oktober 2026 dan sengaja tidak
+ditimpa. Keadaan sekarang: `main` di `8a81bd5` setelah PR #55 dan #54 di-merge;
+PR terbuka nol, branch lokal dan remote tinggal `main`. Tiga belas halaman
+panel admin termasuk lima laporan baru. Gerbang terakhir: lint 0, typecheck 0,
+1049 tes di 82 berkas, build exit 0. Rate limit kini memakai tabel
+`rate_limit_hits` (migrasi `0008`) dan logout menaikkan `session_version`.
+Angka lama di bawah mencerminkan tanggal masing-masing, bukan keadaan sekarang.
+
 ## 1. Tahap saat ini
 
 | Tahap | Isi | Status |
@@ -53,7 +64,7 @@ Ringkasan. Bukti lengkap di `docs/STATUS-PROYEK.md` bagian 3.
 | Auth admin (scrypt + HMAC) | Selesai | `timingSafeEqual` dipakai |
 | Sanitasi Markdown | Selesai | `src/server/markdown.ts` |
 | Mode snapshot | Selesai | dikunci test baru |
-| Tujuh header keamanan | Selesai | dikunci test baru |
+| Enam header keamanan | Selesai | dikunci test baru |
 | Form Kritik-Saran, SKM, WBS, MCU | Selesai | mengirim ke server |
 | Daftar Online (poli, dokter, jam) | Selesai | `schedule_id` terisi |
 | Panel admin | Selesai | 7 halaman, 9 kelompok API |

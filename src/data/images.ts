@@ -1,8 +1,9 @@
 /**
  * Foto dummy.
  *
- * SEMUA foto di sini berasal dari Unsplash (foto stock gratis untuk pakai)
- * dan picsum.photos. Tidak ada foto dari situs referensi yang disalin.
+ * SEMUA foto di sini berasal dari Unsplash (foto stok gratis untuk dipakai).
+ * Tidak ada foto dari situs referensi yang disalin. Foto acak picsum sudah
+ * tidak dipakai untuk konten: hasilnya tidak bisa dijelaskan kepada pembaca.
  *
  * Seluruh 20 ID Unsplash di bawah sudah diverifikasi aktif (HTTP 200) pada
  * 2 Oktober 2026, jadi tidak ada risklink rusak.
@@ -20,9 +21,28 @@ export function photo(id: string, width = 800, height = 500): string {
   return `${UNSPLASH}${id}?auto=format&fit=crop&w=${width}&h=${height}&q=80`;
 }
 
-/** Foto generik dari picsum, dipakai untuk penghargaan (yang butuh citra abstrak). */
-export function randomPhoto(seed: string, width = 500, height = 400): string {
-  return `https://picsum.photos/seed/${seed}/${width}/${height}`;
+/**
+ * Foto yang mendekati konteks nama poliklinik.
+ *
+ * Dulu foto klinik diambil dari posisi indeks dalam daftar, jadi "Klinik Mata"
+ * bisa mendapat foto apotek atau MRI. Sekarang nama klinik dipetakan ke foto
+ * yang tersedia; untuk spesialisasi yang tidak punya foto khusus (mata, gigi,
+ * jiwa) dipakai foto klinik umum, bukan foto unit lain yang menyesatkan.
+ */
+export function fotoKlinik(nama: string): string {
+  const n = nama.toLowerCase();
+  if (/jantung|kardio/.test(n)) return PHOTO.jantung;
+  if (/kanker|onkologi|radiasi/.test(n)) return PHOTO.kangker;
+  if (/stroke|saraf|neurolog/.test(n)) return PHOTO.stroke;
+  if (/ginjal|uro|nefro/.test(n)) return PHOTO.uro;
+  if (/anak|kandungan|ibu|maternal|neonat/.test(n)) return PHOTO.maternal;
+  if (/farmasi|apotik/.test(n)) return PHOTO.farmasi;
+  if (/radiologi|pencitraan|mri/.test(n)) return PHOTO.mri;
+  if (/laboratorium|lab|diagnostik/.test(n)) return PHOTO.diagnostic;
+  if (/rehabilitasi|fisioterapi/.test(n)) return PHOTO.rehabilitasi;
+  if (/gawat darurat|igd/.test(n)) return PHOTO.igd;
+  if (/rawat inap|inap/.test(n)) return PHOTO.rawatInap;
+  return PHOTO.klinik;
 }
 
 /** ID foto yang sudah terverifikasi, dikelompokkan per kegunaan. */

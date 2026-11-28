@@ -90,6 +90,7 @@ function Blok({
           {blok.judul ? <h2 className="halaman-sub-kecil">{blok.judul}</h2> : null}
           <div className="halaman-tabel-wrap">
             <table className="table halaman-tabel">
+              <caption className="visually-hidden">{blok.judul ?? "Tabel pada halaman ini"}</caption>
               <thead>
                 <tr>
                   {blok.kolom.map((k) => (

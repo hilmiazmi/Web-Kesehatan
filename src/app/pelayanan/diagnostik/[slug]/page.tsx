@@ -93,12 +93,9 @@ export default async function DiagnosticServicePage({
 
               <div className="detail-body-photo">
                 <Photo
-                  src={photo(
-                    FACILITY_PHOTOS[(index + 2) % FACILITY_PHOTOS.length],
-                    900,
-                    600
-                  )}
-                  alt={service.title}
+                  src={photo(FACILITY_PHOTOS[index % FACILITY_PHOTOS.length], 900, 600)}
+                  // Judul layanan ada di `<h1>`; foto fasilitas bersifat ilustrasi.
+                  alt=""
                   sizes="(max-width: 992px) 100vw, 720px"
                   preload
                   height={280}

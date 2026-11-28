@@ -121,7 +121,9 @@ export function TestimonialsSection() {
                         120,
                         120
                       )}
-                      alt={t.name}
+                      // Nama dan peran testimoni sudah ada di `<figcaption>`.
+                      // Wajah stok tidak boleh mengaku sebagai orang fiktif itu.
+                      alt=""
                       sizes="46px"
                       height={46}
                       radius="circle"

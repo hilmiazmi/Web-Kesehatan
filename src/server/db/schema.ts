@@ -1009,6 +1009,24 @@ export type AksiAudit = (typeof AKSI_AUDIT)[number];
  * - `summary` teks bebas satu baris, dipakai untuk "judul" baris yang diubah
  *   supaya riwayat bisa dibaca tanpa membuka tabel tujuannya.
  */
+/**
+ * Penghitung permintaan bersama untuk rate limit.
+ *
+ * Disimpan di database, bukan di memori proses, supaya batasnya berlaku walau
+ * aplikasi jalan di lebih dari satu instance. Baris lama dibuang setiap kali
+ * jendela lewat oleh kueri yang membaca; tidak perlu Cron terpisah.
+ */
+export const rateLimitHits = pgTable(
+  "rate_limit_hits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Gabungan endpoint dan alamat klien dari header proxy. */
+    kunci: varchar("kunci", { length: 255 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rate_limit_hits_kunci_waktu_idx").on(t.kunci, t.createdAt)],
+);
+
 export const adminAudit = pgTable(
   "admin_audit",
   {

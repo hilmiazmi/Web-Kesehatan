@@ -81,6 +81,35 @@ export default function AdminNav({
         </Butir>
       ))}
 
+      {/* Laporan memakai izin `canEditContent` yang sama dengan halamannya.
+          Datanya berisi nama pasien dan estimasi pendapatan, jadi tautan ini
+          tidak ditampilkan ke peran yang hanya menangani antrean. */}
+      {canEdit ? (
+        <>
+          <div className="admin-nav-group">Laporan</div>
+          <Butir href="/admin/laporan/kunjungan" pathname={pathname}>
+            <i className="bi bi-calendar2-check" aria-hidden="true" />
+            Rekap Kunjungan
+          </Butir>
+          <Butir href="/admin/laporan/bpjs" pathname={pathname}>
+            <i className="bi bi-people" aria-hidden="true" />
+            Riwayat BPJS
+          </Butir>
+          <Butir href="/admin/laporan/dokter" pathname={pathname}>
+            <i className="bi bi-person-badge" aria-hidden="true" />
+            Dokter Terbanyak
+          </Butir>
+          <Butir href="/admin/laporan/pendapatan" pathname={pathname}>
+            <i className="bi bi-cash-coin" aria-hidden="true" />
+            Estimasi Pendapatan
+          </Butir>
+          <Butir href="/admin/laporan/ulasan" pathname={pathname}>
+            <i className="bi bi-star" aria-hidden="true" />
+            Ulasan Pasien
+          </Butir>
+        </>
+      ) : null}
+
       {/* Akun tidak ikut ke daftar tabel konten. Halamannya butuh
           `canManageUsers`, bukan `canEditContent`, jadi tautan ini hanya
           ditampilkan ke peran yang benar-benar boleh mengelola akun. */}

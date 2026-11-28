@@ -97,6 +97,8 @@ function isiForm(ubah: Record<string, unknown> = {}): Record<string, unknown> {
 function dbPalsu(): { db: unknown; nilai: () => Record<string, unknown> | null } {
   let tersimpan: Record<string, unknown> | null = null;
   const db = {
+    // Rate limit kini memakai tabel bersama; test unit tidak perlu database.
+    execute: async () => [],
     insert: () => {
       const builder = {
         values: (v: Record<string, unknown>) => {

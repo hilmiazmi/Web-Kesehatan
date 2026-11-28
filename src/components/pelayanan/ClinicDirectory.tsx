@@ -6,7 +6,7 @@ import {
   ClinicCardGrid,
   type ClinicCard,
 } from "@/components/pelayanan/ClinicCardGrid";
-import { GALLERY_PHOTOS, photo } from "@/data/images";
+import { fotoKlinik, photo } from "@/data/images";
 import {
   cariKlinik,
   type DokterCari,
@@ -201,8 +201,9 @@ export default function ClinicDirectory({
           <div className="row g-4 align-items-start">
             <div className="col-sm-5">
               <Photo
-                src={photo(GALLERY_PHOTOS[aktif % GALLERY_PHOTOS.length], 400, 400)}
-                alt={klinik.name}
+                src={photo(fotoKlinik(klinik.name), 400, 400)}
+                // `<h2>` di samping sudah menyebut nama kliniknya.
+                alt=""
                 sizes="(max-width: 576px) 100vw, 240px"
                 height={180}
                 radius="all"
