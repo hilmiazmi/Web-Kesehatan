@@ -74,7 +74,13 @@ function esc(text: string): string {
  * karakter kontrol dari URL, jadi `java\nscript:` menjadi `javascript:`.
  */
 export function safeUrl(raw: string): string | null {
-  const cleaned = raw.trim().replace(/[\u0000-\u0020\u007f]/g, "");
+  // Browser menormalkan backslash jadi slash pada URL. Tanpa ini,
+  // `/\evil.example` tampak seperti path internal tetapi dibuka sebagai host
+  // luar, mengelabui pemeriksaan `//host` di bawah.
+  const cleaned = raw
+    .trim()
+    .replace(/[\u0000-\u0020\u007f]/g, "")
+    .replace(/\\/g, "/");
   if (!cleaned) return null;
 
   const lower = cleaned.toLowerCase();

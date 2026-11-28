@@ -21,13 +21,14 @@ import { Errors, email as validateEmail, isHoneypotTrap, readJsonBody } from "@/
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   return handle(async () => {
-    const body = await readJsonBody(request);
-
-    // Rate limit dulu, honeypot kemudian, sama seperti `jalankanForm`. Kalau
-    // dibalik, bot yang mengisi field `website` mendapat respons `ok` tanpa
-    // batas, dan limiter bisa dilewati persis oleh lalu lintas yang ingin
-    // disaring.
+    // Rate limit sebelum body dibaca, sama seperti `jalankanForm`. Kalau
+    // dibalik, bot bisa mengirim body besar berulang kali tanpa kena batas
+    // sebelum pembatasan ukuran pernah dijalankan.
     await limitRequest(request.headers, "login");
+
+    // Honeypot tetap diperiksa setelah rate limit, supaya bot yang mengisi
+    // field `website` tidak mendapat respons `ok` tanpa batas.
+    const body = await readJsonBody(request);
 
     if (isHoneypotTrap(String(body.website ?? ""))) {
       return ok({ status: "received" });

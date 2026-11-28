@@ -357,9 +357,25 @@ export async function readJsonBody(request: Request): Promise<Record<string, unk
     throw ApiError.payloadTooLarge();
   }
 
-  const teks = await request.text();
-  if (new TextEncoder().encode(teks).length > batas) {
-    throw ApiError.payloadTooLarge();
+  // `content-length` bisa tidak ada (chunked) atau berbohong. Karena itu
+  // hitung byte dari stream saat membaca, dan berhenti begitu batas terlampaui.
+  // Memakai `request.text()` akan men-buffer seluruh body sebelum ukurannya
+  // dicek, sehingga batasnya tidak melindungi dari body besar.
+  let teks = "";
+  if (request.body !== null) {
+    const pembaca = request.body.getReader();
+    let jumlah = 0;
+    for (;;) {
+      const { done, value } = await pembaca.read();
+      if (done) break;
+      jumlah += value.byteLength;
+      if (jumlah > batas) {
+        await pembaca.cancel();
+        throw ApiError.payloadTooLarge();
+      }
+      teks += new TextDecoder().decode(value, { stream: true });
+    }
+    teks += new TextDecoder().decode();
   }
 
   if (teks.trim() === "") return {};
