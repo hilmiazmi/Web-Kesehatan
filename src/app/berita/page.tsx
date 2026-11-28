@@ -51,6 +51,9 @@ export default async function NewsIndexPage() {
                         src={foto.src}
                         alt={a.title}
                         sizes="(max-width: 768px) 100vw, 300px"
+                        // Kartu pertama berada di atas lipatan dan menyandang
+                        // LCP di halaman ini. Kartu sisanya tetap dimuat malas.
+                        preload={i === 0}
                         height={165}
                         radius="top"
                         unoptimized={foto.unoptimized}

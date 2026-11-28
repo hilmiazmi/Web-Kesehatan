@@ -205,6 +205,9 @@ export default function ClinicDirectory({
                 // `<h2>` di samping sudah menyebut nama kliniknya.
                 alt=""
                 sizes="(max-width: 576px) 100vw, 240px"
+                // Hanya satu panel yang dirender, jadi foto ini yang muncul
+                // di atas lipatan saat halaman dibuka.
+                preload
                 height={180}
                 radius="all"
               />

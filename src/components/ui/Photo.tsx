@@ -80,6 +80,11 @@ export default function Photo({
         sizes={sizes}
         preload={preload}
         fetchPriority={preload ? "high" : undefined}
+        // `preload` menulis <link rel="preload">, tetapi <img>-nya tetap
+        // lazy. Tanpa ini Next.js menandai foto LCP di atas lipatan sebagai
+        // "lazy" dan mengingatkan untuk memakai eager. Hanya foto yang
+        // memang di-preload yang berubah; sisanya tetap malas dimuat.
+        loading={preload ? "eager" : undefined}
         unoptimized={unoptimized}
         // Kedua atribut dipasang bersama: `role` mengeluarkan gambar dari
         // urutan pembacaan, `aria-hidden` memastikan ia tidak tersisa di
