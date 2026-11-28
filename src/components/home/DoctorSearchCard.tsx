@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { hrefDaftarOnline } from "@/lib/daftar-online";
+import { disabledSaatHidrasi } from "@/lib/hidrasi";
 import { NAMA_HARI, hariPraktik, isoHariIni, tanggalDekat } from "@/lib/jadwal";
 
 /** Bentuk satu baris dari `GET /api/v1/doctors`. */
@@ -20,6 +21,11 @@ type Muat<T> = { status: "memuat" | "siap" | "gagal"; data: T };
 
 /** Keadaan awal sebelum pembacaan pertama selesai. */
 const kosong = <T,>(): Muat<T[]> => ({ status: "memuat", data: [] });
+
+/** `useSyncExternalStore` tidak perlu berlangganan: nilainya murni penanda waktu. */
+const tanpaLangganan = () => () => {};
+const diKlien = () => true;
+const diServer = () => false;
 
 async function ambil<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: { accept: "application/json" } });
@@ -54,6 +60,13 @@ export default function DoctorSearchCard() {
   const [spesialitas, setSpesialitas] = useState("");
   const [pilihDokter, setPilihDokter] = useState("");
   const [pilihHari, setPilihHari] = useState(0);
+
+  // Server dan render klien pertama sama-sama melihat `false`, jadi ketiga
+  // `<select>` memakai nilai `disabled` yang identik. Setelah hidrasi baru
+  // status data sungguhan yang menentukan. Tanpa ini, React bisa menemukan
+  // `disabled` di satu sisi dan tidak di sisi lain saat data sudah lebih awal
+  // tersedia di klien (misalnya setelah navigasi halaman).
+  const sudahHidrasi = useSyncExternalStore(tanpaLangganan, diKlien, diServer);
 
   useEffect(() => {
     let hidup = true;
@@ -164,7 +177,7 @@ export default function DoctorSearchCard() {
                         className="form-select"
                         value={spesialitas}
                         onChange={(e) => setSpesialitas(e.target.value)}
-                        disabled={dokter.status !== "siap"}
+                        disabled={disabledSaatHidrasi(sudahHidrasi, dokter.status !== "siap")}
                       >
                         <option value="">Pilih Spesialis</option>
                         {daftarSpesialitas.map((s) => (
@@ -185,7 +198,10 @@ export default function DoctorSearchCard() {
                         className="form-select"
                         value={pilihDokter}
                         onChange={(e) => setPilihDokter(e.target.value)}
-                        disabled={!spesialitas || belumAda || dokter.status !== "siap"}
+                        disabled={disabledSaatHidrasi(
+                          sudahHidrasi,
+                          !spesialitas || belumAda || dokter.status !== "siap",
+                        )}
                       >
                         <option value="">
                           {!spesialitas
@@ -212,7 +228,10 @@ export default function DoctorSearchCard() {
                         className="form-select"
                         value={pilihHari}
                         onChange={(e) => setPilihHari(Number(e.target.value))}
-                        disabled={!pilihDokter || jadwalDipakai.status !== "siap"}
+                        disabled={disabledSaatHidrasi(
+                          sudahHidrasi,
+                          !pilihDokter || jadwalDipakai.status !== "siap",
+                        )}
                       >
                         <option value="">
                           {jadwalDipakai.status === "memuat"
