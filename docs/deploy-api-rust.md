@@ -1,3 +1,14 @@
+> **Catatan pembaruan 29 November 2026.** Ini dokumen arsip untuk backend Rust
+> yang sudah dipindahkan ke `archive/rust-api/`. Backend aktif adalah Route
+> Handler di `src/app/api/v1/` dengan Drizzle dan PostgreSQL. Bagian cara
+> menjalankan Rust di produksi **sudah tidak berlaku**. Pola Traefik di bawah
+> juga bersifat historis: rilis sekarang memakai image GHCR
+> `ghcr.io/hilmiazmi/web-kesehatan`, bukan layanan `rsud-api`. Sumber kebenaran
+> skema saat ini adalah `drizzle/000*.sql` dan `src/server/db/schema.ts`, bukan
+> `migrations/*.sql` dari arsip.
+
+---
+
 # Deploy backend Rust (arsip)
 
 Backend Rust sudah diarsipkan ke `archive/rust-api/` pada 3 Oktober 2026.

@@ -19,14 +19,17 @@ menunjuk posisi sekarang; jangan tambahkan catatan panjang di sini.
 ---
 
 
-## Status mutakhir (28 November 2026)
+## Status mutakhir (29 November 2026)
 
 Kepala lama di bawah ini adalah arsip per 18 Oktober 2026 dan sengaja tidak
-ditimpa. Keadaan sekarang: `main` setelah PR #55 dan #54 di-merge, dilanjutkan perbaikan paritas dan matriks jadwal;
-PR terbuka nol, branch lokal dan remote tinggal `main`. Tiga belas halaman
-panel admin termasuk lima laporan baru. Gerbang terakhir: lint 0, typecheck 0,
-1054 tes di 84 berkas, build exit 0 (175 halaman statis). Rate limit kini memakai tabel
-`rate_limit_hits` (migrasi `0008`) dan logout menaikkan `session_version`.
+ditimpa. Keadaan sekarang: `main` tanpa PR terbuka, tanpa branch lokal/remote
+selain `main`. Tiga belas halaman panel admin termasuk lima laporan, dua fitur
+publik baru — pencarian situs di header dan halaman `/cek-tiket` — serta
+perbaikan teks PPID, validasi formulir, aksesibilitas, dan pembatasan body API.
+Gerbang terakhir: lint 0, typecheck 0, **1061 tes di 86 berkas**, build exit 0,
+`audit:teks` BERSIH 390 berkas, `cek:tautan` 163 halaman/163 tautan/162 entri
+sitemap, `cek:konten` konsisten. Rate limit memakai tabel `rate_limit_hits`
+(migrasi `0008`) dan logout menaikkan `session_version`.
 Angka lama di bawah mencerminkan tanggal masing-masing, bukan keadaan sekarang.
 
 ## 1. Tahap saat ini

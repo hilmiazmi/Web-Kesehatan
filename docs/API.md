@@ -75,7 +75,7 @@ Rute di luar yang terdaftar dibalas **404** oleh catcher `[...path]/route.ts`
 | `/api/v1/tickets/[kind]/[code]` | GET | publik | rate limit |
 | `/api/v1/wbs-reports` | POST | publik | form: rate limit + honeypot + tulis DB |
 
-Jumlah berkas `route.ts`: 45.
+Jumlah berkas `route.ts`: 47. Ditetapkan 29 November 2026 dengan `find src/app/api/v1 -name route.ts | wc -l`.
 <!-- END:endpoint-otomatis -->
 
 Arti kolom **Akses**:
@@ -151,9 +151,11 @@ Klien sungguhan harus mengirim `website` kosong atau tidak mengirimnya.
 
 ### Mode snapshot
 
-Pada `API_MODE=snapshot` endpoint baca menjawab dari `snapshot/*.json`
-(filter dan paginasi diabaikan; lihat `ARCHITECTURE.md` bagian 3), sementara
-endpoint tulis dan `auth/login` menjawab `503 READ_ONLY_MODE`.
+Pada `API_MODE=snapshot` endpoint baca menjawab dari `snapshot/*.json`.
+Filter dan paginasi **didukung** untuk `/doctors`, `/articles`, dan
+`/mcu/packages` lewat `src/server/api/snapshot-query.ts`; yang tidak bisa
+dijawab snapshot adalah jadwal per tanggal dan kapasitas bed yang akurat.
+Endpoint tulis dan `auth/login` menjawab `503 READ_ONLY_MODE`.
 
 ---
 
@@ -168,11 +170,11 @@ Semua `GET`, tanpa sesi, berbasis `denganSnapshot` kecuali dicatat lain.
 | `/pages/{slug}` | - | Halaman konten |
 | `/doctors` | `specialty` | Daftar dokter |
 | `/doctors/{id}/schedules` | - | Jadwal satu dokter |
-| `/schedules` | `doctor` (UUID), `date` (tanggal) | Slot jadwal; tanpa snapshot (`dbOrNull`) |
+| `/schedules` | `doctor` **wajib** (UUID), `date` (tanggal) | Slot jadwal; tanpa snapshot (`dbOrNull`) |
 | `/specialties`, `/polyclinics` | - | Referensi |
 | `/services`, `/services/{slug}` | `type`, `section` | Layanan |
 | `/mcu/packages`, `/mcu/packages/{slug}` | `category` | Paket MCU |
-| `/articles`, `/articles/{slug}` | `category` | Berita |
+| `/articles`, `/articles/{slug}` | `category`, `page`, `limit` | Berita; respons memuat `page`, `page_size`, `pages` |
 | `/documents`, `/documents/{slug}` | `category` | Dokumen PPID |
 | `/jobs`, `/jobs/{slug}` | - | Lowongan |
 | `/beds` | - | Kapasitas bed |
@@ -182,6 +184,8 @@ Semua `GET`, tanpa sesi, berbasis `denganSnapshot` kecuali dicatat lain.
 
 `kind` pada tiket adalah salah satu slug inbox: `appointments`, `admissions`,
 `mcu-registrations`, `feedbacks`, `wbs-reports`, `survey-responses`.
+`code` wajib memakai tanda hubung, misalnya `KS-AB3K7M2P`; bentuk tanpa tanda
+hubung ditolak `422`. Halaman pengunjung ada di `/cek-tiket`.
 
 ---
 

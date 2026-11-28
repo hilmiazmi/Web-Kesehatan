@@ -1,3 +1,12 @@
+> **Catatan pembaruan 29 November 2026.** Berkas ini adalah contoh PRD generik
+> untuk sistem inventaris gudang, **bukan PRD Web-Kesehatan**. PRD proyek yang
+> berlaku ada di [`prd-web-rumah-sakit.md`](prd-web-rumah-sakit.md). Berkas ini
+> sengaja tidak dihapus karena dikecualikan dari audit teks oleh
+> `scripts/audit-teks.ts` dan pengecualian itu dikunci `tests/audit-docs.test.ts`.
+> Isi di bawah dipertahankan apa adanya sebagai arsip.
+
+---
+
 # PRD — Project Requirements Document
 
 ## 1. Overview

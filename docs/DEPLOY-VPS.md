@@ -17,7 +17,7 @@ sertifikat.
 Image ini sudah dibangun dari awal sampai akhir di VPS 2 GB pada 2026-10-09
 (1,31 GB), dijalankan mode `API_MODE=snapshot`, dan lolos pemeriksaan:
 homepage 200, API paket 200, health Docker healthy. Perintah di bawah tetap
-berlaku; urutan yang disarankan sama: build dulu, jalankan, uji, baru pasang.
+berlaku; urutan yang disarankan: tarik image, jalankan, uji, baru pasang.
 
 Catatan keterbatasan yang ditemukan saat verifikasi: VPS kecil kehabisan
 sumber daya saat generate halaman statis (7 worker + Turbopack) sampai SSH
@@ -53,10 +53,10 @@ Kegagalan itu sekarang terlihat di run Actions, bukan di VPS.
 
 ## 2. Siapkan berkas variabel lingkungan
 
-Buat berkas yang **tidak** dikomit, misalnya `/srv/web-kesehatan/.env`:
+Buat berkas yang **tidak** dikomit, misalnya `~/web-kesehatan/.env`:
 
 ```bash
-touch /srv/web-kesehatan/.env && chmod 600 /srv/web-kesehatan/.env
+touch ~/web-kesehatan/.env && chmod 600 ~/web-kesehatan/.env
 ```
 
 Isinya:
@@ -88,7 +88,7 @@ non-loopback. `NEXT_PUBLIC_SITE_URL` dibeku saat build; `sitemap.xml` dan
 docker run -d \
   --name web-kesehatan \
   --restart unless-stopped \
-  --env-file /srv/web-kesehatan/.env \
+  --env-file ~/web-kesehatan/.env \
   -p 127.0.0.1:3000:3000 \
   ghcr.io/hilmiazmi/web-kesehatan:stabil
 ```
@@ -188,12 +188,12 @@ Rollback aplikasi, kalau rilis baru bermasalah:
 ```bash
 docker stop web-kesehatan && docker rm web-kesehatan
 docker run -d --name web-kesehatan --restart unless-stopped \
-  --env-file /srv/web-kesehatan/.env \
+  --env-file ~/web-kesehatan/.env \
   -p 127.0.0.1:3000:3000 \
-  web-kesehatan:<versi-sebelumnya>
+  ghcr.io/hilmiazmi/web-kesehatan:sha-<sha-versi-sebelumnya>
 ```
 
-Rollback aplikasi cepat karena image lama masih ada di mesin. **Rollback skema
+Rollback memakai tag `sha-*` di GHCR, yang ditarik dengan `docker pull` sebelum menjalankan container. **Rollback skema
 database tidak otomatis:** `drizzle/000*.sql` tidak punya berkas turunan
 `down`, jadi kalau migrasi mengubah struktur tabel, mengganti image lama tidak
 mengembalikan struktur tabel. Untuk kasus itu, pulihkan dari dump:
@@ -214,7 +214,7 @@ tidak cocok untuk jadwal: nama berkasnya tidak bisa diurut, tidak berputar, dan
 tidak ada yang membuktikan berkasnya terisi sampai ada yang memulihkannya.
 
 ```bash
-BACKUP_DIR=/srv/web-kesehatan/backup bun run db:backup
+BACKUP_DIR=~/web-kesehatan/backup bun run db:backup
 SIMPAN_HARI=30 bun run db:backup
 ```
 
@@ -228,7 +228,7 @@ Cara memasang jadwal harian, sebagai user yang punya akses `.env`:
 ```bash
 sudo tee /etc/cron.d/web-kesehatan-backup > /dev/null <<'CRON'
 # Backup harian pukul 01.00 WIB. Jalankan sebagai user mesin, bukan root.
-0 1 * * * <user> cd /srv/web-kesehatan && BACKUP_DIR=/srv/web-kesehatan/backup bun run db:backup >> /var/log/web-kesehatan-backup.log 2>&1
+0 1 * * * <user> cd ~/web-kesehatan && BACKUP_DIR=~/web-kesehatan/backup bun run db:backup >> /var/log/web-kesehatan-backup.log 2>&1
 CRON
 ```
 
@@ -238,7 +238,7 @@ kadung sesekali untuk membuktikan:
 ```bash
 createdb -h 127.0.0.1 -U <user> rsud_pulih
 pg_restore -h 127.0.0.1 -p <port> -U <user> -d rsud_pulih \
-  --clean --if-exists /srv/web-kesehatan/backup/<berkas>.dump
+  --clean --if-exists ~/web-kesehatan/backup/<berkas>.dump
 psql -h 127.0.0.1 -U <user> -d rsud_pulih -c "SELECT count(*) FROM doctors;"
 ```
 

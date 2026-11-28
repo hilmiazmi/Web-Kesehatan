@@ -26,7 +26,7 @@ Jangan taruh nilai asli di `vercel.json` atau di berkas yang dikomit.
 | `DATABASE_URL` | kosongkan | isi | Pratinjau tidak menyentuh database |
 | `AUTH_SECRET` | boleh kosong* | isi | *mode snapshot menolak login 503 sebelum token terbit, jadi kosong tidak berbahaya |
 | `NEXT_PUBLIC_SITE_URL` | URL pratinjau | URL produksi | Dipakai `metadataBase`: dasar URL absolut Open Graph dan sitemap |
-| `ADMIN_ORIGIN` | URL pratinjau | URL produksi | Kalau diawali `https://`, cookie sesi diberi atribut `Secure` |
+| `ADMIN_ORIGIN` | URL pratinjau | URL produksi | Wajib `https://` di host publik. Atribut `Secure` pada cookie diambil dari `x-forwarded-proto` (`src/lib/koneksi-aman.ts`), jadi tetap aman di belakang proksi TLS |
 
 Variabel lain boleh dibiarkan bawaan: `DB_MAX_CONNECTIONS` (10),
 `DB_ACQUIRE_TIMEOUT_SECONDS` (8), `SESSION_MAX_AGE_SECONDS` (28800),

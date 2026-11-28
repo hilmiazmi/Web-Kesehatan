@@ -101,7 +101,7 @@ menentukan mode, bukan isi `DATABASE_URL`.**
 | `DATABASE_URL` | Wajib. Kosong → server berhenti dengan `ConfigError` | Boleh kosong |
 | `AUTH_SECRET` | Wajib, minimal 32 karakter | Tidak ditegakkan |
 | Endpoint baca publik | Kueri ke PostgreSQL | Baca `snapshot/*.json` |
-| Endpoint tulis (formulir, admin) | Jalan | Ditolak `503 READ_ONLY_MODE` |
+| Endpoint tulis (formulir, admin) | Jalan | Ditolak `503 READ_ONLY_MODE`; endpoint admin tanpa sesi menjawab `401` lebih dulu |
 | Login admin | Jalan | Ditolak 503, jadi tidak ada token sesi yang bisa terbit |
 | `GET /api/v1/health` | Cek koneksi DB | Tetap 200 dengan `database: "tidak terhubung"` |
 | Dipakai untuk | VPS produksi, pengembangan lokal dengan Docker | Pratinjau Vercel, CI, build tanpa database |
@@ -120,14 +120,19 @@ di mode snapshot, dan setiap pemanggil **wajib** menangani cabang `null`
 - `snapshot/manifest.json` memetakan path API ke nama berkas; satu berkas per path,
   `/` diganti `__` (mis. `doctors__<uuid>__schedules.json`).
 - `denganSnapshot()` di `src/server/api/snapshot.ts` memilih: DB tersedia → kueri,
-  DB `null` → baca berkas. Bentuk isi berkas sama dengan balasan API (amplop `data`).
+  DB `null` → baca berkas. Isi berkas tidak seragam: `snapshot/doctors.json`
+  berupa array polos, `snapshot/articles.json` berupa `{items, ...}` tanpa
+  amplop `data`.
+- `src/server/api/snapshot-query.ts` menyediakan `saring()` dan `satuHalaman()`,
+  jadi filter dan halaman kedua tetap bekerja di mode snapshot untuk tiga
+  endpoint yang memakai callback itu.
 - `next.config.ts` memuat `outputFileTracingIncludes` untuk `/api/v1/**` supaya
   `snapshot/**` ikut ke hasil build. Tanpa itu, mode snapshot di Vercel diam-diam menjawab 404.
 - Dibuat ulang dengan `bun run db:snapshot` (butuh database hidup). Diff-nya
   besar karena beberapa field berubah tiap pembuatan; lihat `snapshot/README.md`.
-- Snapshot tidak bisa menjawab filter (`?specialty=`, `?category=`, `?type=`),
-  halaman kedua, jadwal per tanggal, dan kapasitas bed yang akurat. Karena itu
-  mode snapshot hanya untuk menampilkan, bukan menerima kiriman.
+- Snapshot tidak bisa menjawab jadwal per tanggal dan kapasitas bed yang akurat,
+  serta menolak semua permintaan yang mengubah data. Karena itu mode snapshot
+  hanya untuk menampilkan, bukan menerima kiriman.
 
 ---
 
