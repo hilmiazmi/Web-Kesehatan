@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { hrefDaftarOnline } from "@/lib/daftar-online";
 import { disabledSaatHidrasi } from "@/lib/hidrasi";
@@ -23,10 +23,6 @@ type Muat<T> = { status: "memuat" | "siap" | "gagal"; data: T };
 const kosong = <T,>(): Muat<T[]> => ({ status: "memuat", data: [] });
 
 /** `useSyncExternalStore` tidak perlu berlangganan: nilainya murni penanda waktu. */
-const tanpaLangganan = () => () => {};
-const diKlien = () => true;
-const diServer = () => false;
-
 async function ambil<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -61,12 +57,18 @@ export default function DoctorSearchCard() {
   const [pilihDokter, setPilihDokter] = useState("");
   const [pilihHari, setPilihHari] = useState(0);
 
-  // Server dan render klien pertama sama-sama melihat `false`, jadi ketiga
-  // `<select>` memakai nilai `disabled` yang identik. Setelah hidrasi baru
-  // status data sungguhan yang menentukan. Tanpa ini, React bisa menemukan
-  // `disabled` di satu sisi dan tidak di sisi lain saat data sudah lebih awal
-  // tersedia di klien (misalnya setelah navigasi halaman).
-  const sudahHidrasi = useSyncExternalStore(tanpaLangganan, diKlien, diServer);
+  // Penanda ini harus `false` baik di server maupun di render klien pertama.
+  // `useSyncExternalStore` tidak bisa dipakai di sini: pada hidrasi React 19
+  // memanggil snapshot klien, sehingga nilai `true` bisa muncul lebih awal
+  // saat respons API sudah tiba sebelum hidrasi selesai.
+  const [sudahHidrasi, setSudahHidrasi] = useState(false);
+
+  useEffect(() => {
+    // Ubah penanda setelah render pertama, lewat timeout agar tidak menjadi
+    // setState sinkron di dalam effect dan React sempat menyelesaikan hidrasi.
+    const penanda = setTimeout(() => setSudahHidrasi(true), 0);
+    return () => clearTimeout(penanda);
+  }, []);
 
   useEffect(() => {
     let hidup = true;
