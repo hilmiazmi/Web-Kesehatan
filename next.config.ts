@@ -43,6 +43,9 @@ export function cspHeader(izinEval: boolean): string {
 }
 
 const nextConfig: NextConfig = {
+  // Hanya untuk `next dev`: browser yang membuka lewat 127.0.0.1 boleh
+  // memakai resource HMR. Tidak berlaku di produksi dan tidak melonggarkan CSP.
+  allowedDevOrigins: ["127.0.0.1"],
   /**
    * Bungkam peringatan deprecation Sass.
    *
