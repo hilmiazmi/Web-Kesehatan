@@ -177,7 +177,7 @@ dan 149 entri sitemap itu memang disengaja: yang tidak masuk sitemap adalah
 halaman 404 bawaan Next.js. Halaman `/admin` tidak masuk hitungan sama sekali,
 karena semuanya dihitung sebagai dinamis di balik gate server.
 
-`bun run build` mencetak `Generating static pages (168/168)`. Angka itu lebih
+`bun run build` mencetak `Generating static pages (175/175)` (28 Nov 2026). Angka itu lebih
 besar karena route berparameter (`[slug]`, `[kind]`, `[table]`) dihitung satu kali
 per kombinasi parameter, dan `[...slug]` menghidrasi semua rute generik.
 
@@ -265,7 +265,7 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1050 test di 81 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+**1054 test di 84 berkas** memakai Vitest. Sebagian besar menguji logika murni:
 bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
 sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
 penolakan mode snapshot atas permintaan yang mengubah data. Dua berkas

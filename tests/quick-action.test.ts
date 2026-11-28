@@ -58,14 +58,22 @@ function bacaCss(selector: string): string {
 }
 
 describe("isi bilah aksi cepat", () => {
-  it("mengambil dua tombol header dan satu WhatsApp", () => {
-    expect(QUICK_ACTIONS).toHaveLength(HEADER_CTAS.length + 1);
+  it("mengambil dua tombol header, dua tautan tambahan, dan satu WhatsApp", () => {
+    // Situs acuan punya empat butir di bilah aksi. Dua butir pertama tetap
+    // diambil dari CTA header; "Jadwal Dokter" dan "Kritik dan Saran" mengisi
+    // dua posisi berikutnya, lalu WhatsApp di ujung.
+    expect(QUICK_ACTIONS).toHaveLength(HEADER_CTAS.length + 3);
 
     for (const [i, cta] of HEADER_CTAS.entries()) {
       expect(QUICK_ACTIONS[i].label).toBe(cta.label);
       expect(QUICK_ACTIONS[i].href).toBe(cta.href);
       expect(QUICK_ACTIONS[i].external).toBe(false);
     }
+
+    expect(QUICK_ACTIONS[2].label).toBe("Jadwal Dokter");
+    expect(QUICK_ACTIONS[2].href).toBe("/jadwal-dokter");
+    expect(QUICK_ACTIONS[3].label).toBe("Kritik dan Saran");
+    expect(QUICK_ACTIONS[3].href).toBe("/kontak");
 
     const wa = QUICK_ACTIONS[QUICK_ACTIONS.length - 1];
     expect(wa.label).toBe("WhatsApp");

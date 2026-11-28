@@ -70,7 +70,7 @@
   background-color: var(--rs-accent);
   /* `transition: all` apa adanya di sumbernya ikut ditulis, supaya angka lama
      tetap bisa dibandingkan kalau aturan ini nanti ditinjau ulang. */
-  transition: all 0.4s;
+  transition: opacity 0.4s ease, background-color 0.4s ease, visibility 0.4s;
 }
 
 .scroll-top i {

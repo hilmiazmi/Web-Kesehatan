@@ -60,7 +60,7 @@ export const SPECIALTIES = [
 
 /**
  * 6 layanan unggulan (section 3: "Layanan Unggulan & Prioritas").
- * Jumlah dan urutan mengikuti situs referensi yang sudah diverifikasi.
+ * Delapan kartu mengikuti susunan layanan prioritas situs acuan.
  */
 export const PRIORITY_SERVICES = [
   {
@@ -98,6 +98,18 @@ export const PRIORITY_SERVICES = [
     title: "Maternal Center",
     description:
       "Pelayanan ibu dan anak terpadu, dari pemeriksaan kehamilan sampai perawatan bayi baru lahir. Kelas ibu hamil dibuka berkala untuk calon orang tua.",
+  },
+  {
+    slug: "trauma-center",
+    title: "Trauma Center",
+    description:
+      "Penanganan cedera dan keadaan darurat dengan tim bedah, anestesi, dan perawatan intensif yang siaga setiap hari.",
+  },
+  {
+    slug: "respiratory-center",
+    title: "Respiratory Center",
+    description:
+      "Pemeriksaan dan terapi gangguan pernapasan, termasuk spirometry dan pendampingan penggunaan alat bantu napas.",
   },
 ];
 
@@ -342,8 +354,6 @@ export const GALLERY = [
   "Poli Mata",
   "Rehabilitasi Medik",
   "Instalasi Gawat Darurat",
-  "Ruang Perawatan",
-  "Laboratorium",
 ];
 
 /** 9 FAQ (section 13). Ditulis ulang dengan jawaban sesuai data fiktif. */

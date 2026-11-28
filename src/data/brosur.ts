@@ -174,7 +174,7 @@ export const BROSURS: Brosur[] = [{
       {
         heading: "Asupan Sehari-hari",
         points: [
-          "Makan empat kali sehari dengan sumber karbohidrat yang varied",
+          "Makan empat kali sehari dengan sumber karbohidrat yang beragam",
           "Minum air putih secukupnya",
           "Konsumsi tablet tambah darah sesuai anjuran",
           "Hindari alkohol dan rokok",
@@ -557,7 +557,7 @@ export const BROSURS: Brosur[] = [{
         heading: "Tanda dan Gejala",
         points: [
           "Penglihatan kabur",
-          "Warna dull",
+          "Warna kusam",
         ],
       },
       {

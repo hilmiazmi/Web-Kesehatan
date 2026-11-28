@@ -22,7 +22,7 @@ Tautan terkait: arsitektur di [`ARCHITECTURE.md`](ARCHITECTURE.md), CI di
 | Konsistensi snapshot vs route | "semua berkas snapshot konsisten" | `bun run cek:konten` |
 | Audit teks rusak | "BERSIH (324 berkas)" | `bun run audit:teks` |
 | `bun audit` | 2 advisory tersisa: `braces` (tinggi) dan `esbuild` (sedang), keduanya di rantai pengembangan; `swiper` dan `sweetalert2` sudah dinaikkan | `bun audit` |
-| Build produksi + typecheck | 169/169 halaman, exit 0 (diukur 10 Okt 2026, lihat catatan di bawah) | `bun run build` |
+| Build produksi + typecheck | 175/175 halaman, exit 0 (diukur 28 Nov 2026); 169/169 adalah angka 10 Okt 2026 | `bun run build` |
 | E2E Playwright | 13 lulus, 3 dilewati (alur-db butuh kredensial DB) | `bun run test:e2e` |
 | Kontrol tautan + sitemap | 150 halaman / 150 tautan / 149 sitemap, nihil mati | `bun run cek:tautan` |
 

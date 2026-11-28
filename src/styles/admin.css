@@ -157,14 +157,14 @@ body:has(#admin-halaman) > #main-content {
   line-height: 21px;
   text-decoration: none;
   /* Geser halus saat hover, supaya tautan terasa bisa diklik, bukan teks. */
-  transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .admin-nav-link:hover,
 .admin-nav-link:focus {
   background: rgba(255, 255, 255, 0.08);
   color: var(--rs-white);
-  padding-left: 24px;
+  transform: translateX(4px);
 }
 
 /* Ikon dalam tile: kotak 30px berlapis putih tipis. Tanpa tile, 17 ikon

@@ -7,6 +7,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
 import { HERO_SLIDES } from "@/data/home";
+import { useGerakDikurangi } from "@/lib/gerak-dikurangi";
 import { HERO_PHOTOS, photo } from "@/data/images";
 
 /**
@@ -19,13 +20,20 @@ import { HERO_PHOTOS, photo } from "@/data/images";
  * foto stok Unsplash yang relevan dengan isi tiap slide.
  */
 export default function HeroSlider() {
+  const kurangiGerak = useGerakDikurangi();
+
   return (
     <section className="section p-0" aria-label="Promosi layanan">
       <Swiper
         modules={[A11y, Autoplay, Pagination]}
         slidesPerView={1}
         loop
-        autoplay={{ delay: 5000, disableOnInteraction: false }}
+        speed={600}
+        autoplay={
+          kurangiGerak
+            ? false
+            : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }
+        }
         pagination={{ clickable: true }}
         className="swiperslider"
         a11y={{ enabled: true }}

@@ -42,7 +42,7 @@
      weight 400). Keduanya font komersial berlisensi sehingga TIDAK boleh
      disalin ke repo ini. Poppins dipilih karena paling dekat secara visual:
      sama-sama geometris dan membulat.
-     src/components/providers/FontProvider.tsx memuat font ini. */
+     src/app/layout.tsx:30 memuat font ini. */
   --rs-font-heading: var(--font-poppins), system-ui, sans-serif;
   --rs-font-body: var(--font-poppins), system-ui, sans-serif;
   /* Angka tabular untuk tabel dan kartu dasbor. Inter punya digit lebar seragam
@@ -442,6 +442,8 @@ select:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

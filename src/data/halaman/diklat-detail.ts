@@ -37,7 +37,7 @@ export const DIKLAT_DETAIL: Record<string, IsiHalaman> = {
         jenis: "galeri",
         foto: GALLERY_PHOTOS.slice(0, 4).map((id) => ({
           src: photo(id, 1200, 800),
-          alt: "Foto ilustratif kegiatan pendidikan",
+          alt: "Foto ilustratif fasilitas rumah sakit",
         })),
       },
     ],

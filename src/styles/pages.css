@@ -944,7 +944,7 @@ a.halaman-kartu-ringkas:focus-visible .halaman-kartu-panah {
 
 .detail-video-box i {
   font-size: 3rem;
-  color: var(--rs-gray-300);
+  color: var(--rs-text-lembut);
 }
 
 .detail-video figcaption {
@@ -1161,7 +1161,7 @@ a.halaman-kartu-ringkas:focus-visible .halaman-kartu-panah {
 }
 
 .tanggal-kalender-nav:disabled {
-  color: var(--rs-gray-400);
+  color: var(--rs-text-lembut);
   cursor: not-allowed;
 }
 
@@ -1198,7 +1198,7 @@ a.halaman-kartu-ringkas:focus-visible .halaman-kartu-panah {
 /* Tanggal di luar bulan ini tetap terlihat supaya posisi tanggal tidak
  * bergeser, tapi tidak bisa dipilih. */
 .tanggal-kalender-sel.di-luar-bulan {
-  color: var(--rs-gray-400);
+  color: var(--rs-text-lembut);
 }
 
 /* Hari praktik dokter boleh dipilih, berwarna aksen. */

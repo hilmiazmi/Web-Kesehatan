@@ -403,6 +403,12 @@
   text-align: left;
 }
 
+/* `text-align` pada h2 memiliki spesifisitas yang sama dengan blok di atas,
+   jadi atur tersendiri supaya aturan ini benar-benar menang. */
+.departments .section-title h2 {
+  text-align: left;
+}
+
 .departments .section-title h2::before {
   left: 120px;
   right: 0;
@@ -510,7 +516,27 @@
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0;
+}
+
+.gallery-grid .galeri-pemicu {
+  border: 3px solid var(--rs-white);
+  border-radius: 0;
+}
+
+.gallery-grid .galeri-pemicu:hover,
+.gallery-grid .galeri-pemicu:focus-visible {
+  border-color: var(--rs-accent);
+  transform: none;
+}
+
+.gallery-grid .photo-box img {
+  transition: transform 0.4s ease-in-out;
+}
+
+.gallery-grid .galeri-pemicu:hover .photo-box img,
+.gallery-grid .galeri-pemicu:focus-visible .photo-box img {
+  transform: scale(1.1);
 }
 
 @media (min-width: 992px) {
@@ -673,6 +699,7 @@ a.registrasi-card:hover {
 }
 
 .testimonial-body blockquote {
+  font-style: italic;
   margin: 0.5rem 0 1rem;
   font-size: 0.92rem;
   color: var(--rs-text-body);
@@ -683,6 +710,33 @@ a.registrasi-card:hover {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+.testimonial-avatar {
+  display: block;
+  width: 90px;
+  height: 90px;
+  flex: 0 0 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--rs-section-light);
+}
+
+.testimonial-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.testimonial-person .testimonial-bintang {
+  color: #ffc107;
+}
+
+.testimonial-bintang {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #ffc107;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
 }
 
 .testimonial-person strong {
@@ -730,15 +784,15 @@ a.registrasi-card:hover {
 
 /* ---------- Section 13: FAQ ---------- */
 .faq-list {
-  max-width: 900px;
+  max-width: 950px;
   margin: 0 auto;
 }
 
 .faq-item {
   background-color: var(--rs-white);
-  border: 1px solid var(--rs-gray-300);
-  border-radius: var(--rs-radius-card);
-  margin-bottom: 0.6rem;
+  border: 1px solid rgba(25, 119, 204, 0.25);
+  border-radius: 5px;
+  margin-bottom: 15px;
   overflow: hidden;
 }
 
@@ -747,7 +801,7 @@ a.registrasi-card:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: 20px;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.95rem;
@@ -766,7 +820,7 @@ a.registrasi-card:hover {
 }
 
 .faq-item[open] summary i {
-  transform: rotate(45deg);
+  transform: rotate(90deg);
 }
 
 .faq-item summary:focus-visible {

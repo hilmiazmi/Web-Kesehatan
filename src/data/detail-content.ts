@@ -45,7 +45,7 @@ export const DETAIL_CONTENT: Record<string, DetailContent> = {
       "Pemeriksaan darah",
       "Rontgen toraks",
       "Pemeriksaan mata",
-      "Pempendengaran",
+      "Pemeriksaan pendengaran",
       "Konsultasi dokter",
       "Laporan hasil tertulis",
     ],
@@ -78,6 +78,26 @@ export const DETAIL_CONTENT: Record<string, DetailContent> = {
       "Perawatan nifas",
       "Pemeriksaan bayi baru lahir",
       "Kelas ibu hamil",
+    ],
+  },
+  "trauma-center": {
+    points: [
+      "Penerimaan pasien cedera",
+      "Pemeriksaan awal dan triase",
+      "Tindakan stabilisasi",
+      "Pembedahan bila diperlukan",
+      "Perawatan intensif",
+      "Kontrol pasca rawat",
+    ],
+  },
+  "respiratory-center": {
+    points: [
+      "Konsultasi gangguan pernapasan",
+      "Spirometry",
+      "Pemeriksaan penunjang",
+      "Terapi napas",
+      "Pendampingan alat bantu napas",
+      "Kontrol berkala",
     ],
   },
   "instalasi-gawat-darurat": {

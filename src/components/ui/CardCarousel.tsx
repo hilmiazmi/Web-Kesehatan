@@ -5,6 +5,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import { useGerakDikurangi } from "@/lib/gerak-dikurangi";
 
 /**
  * Carousel kartu untuk section beranda.
@@ -36,6 +37,7 @@ export default function CardCarousel({
   slidesPerView,
   autoplay = false,
   showNavigation = true,
+  speed = 300,
 }: {
   children: React.ReactNode;
   label: string;
@@ -46,8 +48,11 @@ export default function CardCarousel({
   autoplay?: boolean;
   /** Testimoni di situs referensi tidak memakai tombol navigasi. */
   showNavigation?: boolean;
+  /** Kecepatan geser; testimoni acuan memakai 600ms. */
+  speed?: number;
 }) {
   const slides = Array.isArray(children) ? children : [children];
+  const kurangiGerak = useGerakDikurangi();
 
   const modules = [A11y, Pagination];
   if (showNavigation) modules.push(Navigation);
@@ -60,11 +65,16 @@ export default function CardCarousel({
         // watchOverflow menyembunyikan tombol dan bullet sendiri kalau semua
         // slide sudah muat, jadi section dengan kartu sedikit tetap rapi.
         watchOverflow
+        speed={speed}
         spaceBetween={25}
         slidesPerView={slidesPerView ?? 1}
         navigation={showNavigation}
         pagination={{ clickable: true }}
-        autoplay={autoplay ? { delay: 5000, disableOnInteraction: false } : false}
+        autoplay={
+          autoplay && !kurangiGerak
+            ? { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }
+            : false
+        }
         breakpoints={
           slidesPerView
             ? undefined

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { HEADER_CTAS, NAV_ITEMS, SITE, type NavChild, type NavItem } from "@/data/navigation";
+import { useLayarSempit } from "@/lib/layar-sempit";
 
 /**
  * Navbar multi-level.
  *
  * Di desktop dropdown terbuka dengan hover, di mobile berubah jadi accordion
- * yang dikendalikan state `open`. Struktur menu (11 item level-1, dropdown
- * sampai 3 tingkat) mengikuti DOM situs referensi yang sudah diverifikasi.
+ * yang dikendalikan state `open`. Struktur menu (8 item level-1 + 2 CTA mobile,
+ * dropdown sampai 3 tingkat) mengikuti DOM situs referensi.
  *
  * Panel off-canvas di mobile punya tiga cara menutup, dan ketiganya dipakai
  * karena tidak ada satu pun yang cukup sendiri. Panelnya 340px dari kanan,
@@ -24,10 +25,9 @@ import { HEADER_CTAS, NAV_ITEMS, SITE, type NavChild, type NavItem } from "@/dat
  * - Tombol Escape.
  *
  * Tata letak desktop tampil penuh tanpa hamburger: delapan butir nav selalu
- * terlihat; dua CTA header terlihat di 1520px ke atas dan dalam pita kompak
- * 1360-1519px. Semua aturan panel hanya ada di dalam
- * `@media (max-width: 1199.98px)`; aturan dua baris dan kompak bersarang di
- * dalam blok desktop `@media (min-width: 1200px)`.
+ * terlihat dan dua CTA tetap ada. Karena lebar yang dibutuhkan satu baris
+ * 1703px, header memakai dua baris untuk semua lebar `>= 1200px`. Semua aturan
+ * panel hanya ada di dalam `@media (max-width: 1199.98px)`.
  *
  * Komponen ini client karena butuh interaksi; sisanya tetap Server Component.
  */
@@ -297,14 +297,10 @@ function NavListItem({
   onNavigasiMulai: () => void;
 }) {
   const pathname = usePathname();
+  const layarSempit = useLayarSempit();
   const hasChildren = Boolean(item.children?.length);
   const [expanded, setExpanded] = useState(false);
   const isActive = pathname === item.href;
-
-  // Submenu ditulis sebagai <ul> di dalam <li>; tanpa class="dropdown" pada
-  // level pertama, CSS decides hover vs accordion.
-  const childListClass =
-    depth === 0 ? undefined : depth === 1 ? "sub-three" : "sub-three";
 
   if (!hasChildren) {
     return (
@@ -332,8 +328,12 @@ function NavListItem({
         href={item.href}
         className={isActive ? "active" : ""}
         aria-current={isActive ? "page" : undefined}
-        aria-expanded={expanded}
-        aria-controls={`submenu-${String(item.label).replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}-${depth}`}
+        aria-expanded={layarSempit ? expanded : undefined}
+        aria-controls={
+          layarSempit
+            ? `submenu-${String(item.label).replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}-${depth}`
+            : undefined
+        }
         onClick={(e) => {
           // Desktop: biarkan tautan dinavigasi (submenu sudah terbuka via hover).
           if (isDesktopNav()) {
@@ -355,7 +355,7 @@ function NavListItem({
 
       <ul
         id={`submenu-${String(item.label).replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()}-${depth}`}
-        className={`${childListClass ?? ""} ${expanded ? "show" : ""}`.trim()}
+        className={expanded ? "show" : undefined}
       >
         {item.children!.map((child) => (
           <NavListItem

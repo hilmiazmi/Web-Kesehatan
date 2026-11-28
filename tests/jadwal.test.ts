@@ -24,7 +24,7 @@ judulBulan,
 * menyimpan `1` untuk Senin sampai `7` untuk Minggu, sementara
 * `Date.prototype.getUTCDay()` mengembalikan `0` untuk Minggu. Salah satu angka
 * saja yang bergeser membuat hari praktik dokter terbaca sebagai hari yang
-* salah, dan pengguna baru tahu setelahlator menekan "Daftar Online".
+* salah, dan pengguna baru tahu setelah laporan menekan "Daftar Online".
 */
 
 afterEach(() => {

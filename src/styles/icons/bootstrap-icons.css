@@ -1,6 +1,6 @@
 /* DIHASILKAN OLEH scripts/subset-ikon.ts. Jangan disunting manual. */
 /* Sumber: node_modules/bootstrap-icons/font/bootstrap-icons.css */
-/* Isi 104 ikon yang dipakai dari 2078 yang tersedia. */
+/* Isi 105 ikon yang dipakai dari 2078 yang tersedia. */
 
 @font-face {
   font-display: block;
@@ -115,6 +115,7 @@
 .bi-soundwave::before { content: "\f57c"; }
 .bi-speedometer2::before { content: "\f580"; }
 .bi-star::before { content: "\f588"; }
+.bi-star-fill::before { content: "\f586"; }
 .bi-stop-fill::before { content: "\f592"; }
 .bi-table::before { content: "\f5aa"; }
 .bi-tag::before { content: "\f5b0"; }

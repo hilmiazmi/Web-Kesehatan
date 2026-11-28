@@ -47,6 +47,20 @@ export const QUICK_ACTIONS: QuickAction[] = [
     className: c.className,
   })),
   {
+    label: "Jadwal Dokter",
+    href: "/jadwal-dokter",
+    icon: "bi-clock",
+    external: false,
+    className: "quick-action-tambahan",
+  },
+  {
+    label: "Kritik dan Saran",
+    href: "/kontak",
+    icon: "bi-chat-square-text",
+    external: false,
+    className: "quick-action-tambahan",
+  },
+  {
     label: "WhatsApp",
     href: CONTACT.whatsappHref,
     icon: IKON["WhatsApp"],

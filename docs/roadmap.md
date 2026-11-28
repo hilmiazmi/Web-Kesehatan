@@ -18,7 +18,7 @@ bukan sebagai perkiraan.
 | Halaman ter-prerender | 150 | `bun run cek:tautan`, berkas `.html` di `.next/server/app` tanpa dua halaman cadangan Next.js. Diukur 10 Oktober 2026; naik 2 dari 148 karena halaman unit `rawat-jalan` dan `rawat-inap` (8 Oktober 2026) |
 | Pola rute dinamis | 11 | `dynamicRoutes` di `.next/prerender-manifest.json` |
 | Berkas tes | 77 | `bun run test`. Diukur 18 Oktober 2026 |
-| Jumlah tes | 1018 | Arsip 18 Okt 2026. Mutakhir: 1049 tes di 82 berkas (28 Nov 2026) |
+| Jumlah tes | 1018 | Arsip 18 Okt 2026. Mutakhir: 1054 tes di 84 berkas (28 Nov 2026) |
 | Rute internal dari catch-all | 27 | `collectNavPaths()` di `src/lib/nav-path.ts`, diukur 18 Oktober 2026 |
 | Tabel terkelola di panel admin | 17 | `src/server/admin/registry.ts` |
 | Tabel di skema database | 29 | `pgTable` di `src/server/db/schema.ts`, diukur 18 Oktober 2026 (plus 11 `pgEnum`) |

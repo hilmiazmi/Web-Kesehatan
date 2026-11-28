@@ -101,7 +101,7 @@ export default function ProfileTabs() {
                     <div className="col-6 col-md-3" key={id}>
                       <Photo
                         src={photo(id, 600, 400)}
-                        alt={`Dokumentasi ${current.title} di RSUD Contoh Sehat`}
+                        alt="Foto ilustratif fasilitas rumah sakit"
                         sizes="(max-width: 768px) 50vw, 200px"
                         height={140}
                         radius="all"

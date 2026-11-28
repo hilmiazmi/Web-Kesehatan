@@ -44,6 +44,7 @@ export default function GalleryLightbox({
   height = 150,
   sizes = "(max-width: 768px) 50vw, 25vw",
   className = "halaman-galeri",
+  sembunyikanCaption = false,
 }: {
   foto: readonly Foto[];
   /** Tinggi thumbnail dalam piksel. */
@@ -51,6 +52,8 @@ export default function GalleryLightbox({
   sizes?: string;
   /** Kelas pada wadah grid. Beranda memakai `gallery-grid`. */
   className?: string;
+  /** Beranda menyembunyikan caption karena acuan tidak menampilkannya. */
+  sembunyikanCaption?: boolean;
 }) {
   /** Index foto yang dibuka, atau `null` saat lightbox tertutup. */
   const [aktif, setAktif] = useState<number | null>(null);
@@ -161,7 +164,9 @@ export default function GalleryLightbox({
               sizes={sizes}
             />
             {f.caption ? (
-              <span className="galeri-keterangan">{f.caption}</span>
+              <span className={sembunyikanCaption ? "galeri-keterangan visually-hidden" : "galeri-keterangan"}>
+                {f.caption}
+              </span>
             ) : null}
           </button>
         ))}

@@ -51,6 +51,8 @@ export const NAV_ITEMS: NavItem[] = [
           { label: "Stroke Terpadu", href: "/pelayanan/prioritas/stroke-terpadu" },
           { label: "Uro Nefrologi", href: "/pelayanan/prioritas/uro-nefrologi" },
           { label: "Maternal Center", href: "/pelayanan/prioritas/maternal-center" },
+          { label: "Trauma Center", href: "/pelayanan/prioritas/trauma-center" },
+          { label: "Respiratory Center", href: "/pelayanan/prioritas/respiratory-center" },
         ],
       },
       {

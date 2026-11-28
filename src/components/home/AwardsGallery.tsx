@@ -67,11 +67,12 @@ export function GallerySection() {
         <GalleryLightbox
           className="gallery-grid"
           height={215}
+          sembunyikanCaption
           sizes="(max-width: 992px) 50vw, 25vw"
           foto={GALLERY.map((g, i) => ({
             src: photo(GALLERY_PHOTOS[i % GALLERY_PHOTOS.length], 400, 400),
-            // Nama unit sudah tertulis di `caption` tepat di bawah foto, jadi
-            // `alt` dikosongkan agar tidak dibacakan dua kali.
+            // Nama unit ada di caption (tersembunyi secara visual di grid
+            // beranda), jadi `alt` dikosongkan agar tidak dibacakan dua kali.
             alt: "",
             caption: g,
           }))}

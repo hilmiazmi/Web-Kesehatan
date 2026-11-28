@@ -51,7 +51,7 @@ export default function GlobalError({
           </p>
 
           {error.digest ? (
-            <p style={{ fontSize: "0.85rem", color: "#6b7280" }}>
+            <p style={{ fontSize: "0.85rem", color: "#676e7b" }}>
               Kode kesalahan: <code>{error.digest}</code>
             </p>
           ) : null}

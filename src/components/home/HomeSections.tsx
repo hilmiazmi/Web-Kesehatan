@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Photo from "@/components/ui/Photo";
+import AnimeAvatar from "@/components/ui/AnimeAvatar";
 import CardCarousel from "@/components/ui/CardCarousel";
 import { SOCIALS } from "@/data/navigation";
 import {
@@ -8,7 +8,6 @@ import {
   REGISTRATION_OPTIONS,
   TESTIMONIALS,
 } from "@/data/home";
-import { TESTIMONIAL_PHOTOS, photo } from "@/data/images";
 
 /** Section 9 — "Pendaftaran": tiga tombol JAKSEHAT, JKN, E-Pasien. */
 export function RegistrationSection() {
@@ -106,6 +105,7 @@ export function TestimonialsSection() {
               className="testimonial-carousel"
               slidesPerView={1}
               autoplay
+              speed={600}
               showNavigation={false}
             >
               {TESTIMONIALS.map((t, i) => (
@@ -115,20 +115,15 @@ export function TestimonialsSection() {
                     <blockquote>{t.quote}</blockquote>
                   </div>
                   <figcaption className="testimonial-person">
-                    <Photo
-                      src={photo(
-                        TESTIMONIAL_PHOTOS[i % TESTIMONIAL_PHOTOS.length],
-                        120,
-                        120
-                      )}
-                      // Nama dan peran testimoni sudah ada di `<figcaption>`.
-                      // Wajah stok tidak boleh mengaku sebagai orang fiktif itu.
-                      alt=""
-                      sizes="46px"
-                      height={46}
-                      radius="circle"
-                    />
+                    <span className="testimonial-avatar" aria-hidden="true">
+                      <AnimeAvatar variant={i} />
+                    </span>
                     <div>
+                      <span className="testimonial-bintang" aria-label="Lima dari lima bintang">
+                        {[0, 1, 2, 3, 4].map((n) => (
+                          <i key={n} className="bi bi-star-fill" aria-hidden="true" />
+                        ))}
+                      </span>
                       <strong>{t.name}</strong>
                       <span>{t.role}</span>
                     </div>

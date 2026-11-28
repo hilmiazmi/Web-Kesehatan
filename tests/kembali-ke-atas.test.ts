@@ -102,7 +102,11 @@ describe("tombol kembali ke atas — angka terverifikasi", () => {
     expect(nilai(".scroll-top", "height")).toBe("40px");
     expect(nilai(".scroll-top", "bottom")).toBe("15px");
     expect(nilai(".scroll-top", "border-radius")).toBe("4px");
-    expect(nilai(".scroll-top", "transition")).toBe("all 0.4s");
+    // `all` dipersempit menjadi tiga properti yang memang berubah pada
+    // komponen ini. Visualnya identik, tetapi tidak menyentuh layout.
+    expect(nilai(".scroll-top", "transition")).toBe(
+      "opacity 0.4s ease, background-color 0.4s ease, visibility 0.4s",
+    );
     expect(nilai(".scroll-top", "position")).toBe("fixed");
   });
 

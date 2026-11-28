@@ -22,10 +22,10 @@ menunjuk posisi sekarang; jangan tambahkan catatan panjang di sini.
 ## Status mutakhir (28 November 2026)
 
 Kepala lama di bawah ini adalah arsip per 18 Oktober 2026 dan sengaja tidak
-ditimpa. Keadaan sekarang: `main` di `8a81bd5` setelah PR #55 dan #54 di-merge;
+ditimpa. Keadaan sekarang: `main` setelah PR #55 dan #54 di-merge, dilanjutkan perbaikan paritas dan matriks jadwal;
 PR terbuka nol, branch lokal dan remote tinggal `main`. Tiga belas halaman
 panel admin termasuk lima laporan baru. Gerbang terakhir: lint 0, typecheck 0,
-1049 tes di 82 berkas, build exit 0. Rate limit kini memakai tabel
+1054 tes di 84 berkas, build exit 0 (175 halaman statis). Rate limit kini memakai tabel
 `rate_limit_hits` (migrasi `0008`) dan logout menaikkan `session_version`.
 Angka lama di bawah mencerminkan tanggal masing-masing, bukan keadaan sekarang.
 

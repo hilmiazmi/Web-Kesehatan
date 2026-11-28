@@ -6,7 +6,7 @@
  * tidak dipakai untuk konten: hasilnya tidak bisa dijelaskan kepada pembaca.
  *
  * Seluruh 20 ID Unsplash di bawah sudah diverifikasi aktif (HTTP 200) pada
- * 2 Oktober 2026, jadi tidak ada risklink rusak.
+ * 2 Oktober 2026, jadi tidak ada risiko tautan rusak.
  *
  * Ganti ke aset milik sendiri kapan saja: cukup ubah nilai `PHOTO.*`.
  */
@@ -67,7 +67,7 @@ export const PHOTO = {
   berita3: "photo-1666214280557-f1b5022eb634",
   berita4: "photo-1471864190281-a93a3070b6de",
   berita5: "photo-1651008376811-b90baee60c1f",
-  berita6: "photo-1505751172876-fa1923c5c528",
+  berita6: "photo-1512678080530-7760d81faba6",
   farmasi: "photo-1587854692152-cbe660dbde88",
   rehabilitasi: "photo-1576091160399-112ba8d25d1d",
 } as const;
@@ -118,11 +118,9 @@ export const NEWS_PHOTOS: string[] = [
 /** Foto galeri (6). */
 export const GALLERY_PHOTOS: string[] = [
   PHOTO.farmasi,
-  PHOTO.mri,
+  PHOTO.klinik,
   PHOTO.rehabilitasi,
   PHOTO.igd,
-  PHOTO.rawatInap,
-  PHOTO.diagnostic,
 ];
 
 /** Foto avatar testimoni (4). */
