@@ -236,10 +236,10 @@ export default function DoctorSearchCard() {
                         )}
                       >
                         <option value="">
-                          {jadwalDipakai.status === "memuat"
-                            ? "Memuat..."
-                            : !pilihDokter
-                              ? "Pilih dokter dahulu"
+                          {!pilihDokter
+                            ? "Pilih dokter dahulu"
+                            : jadwalDipakai.status === "memuat"
+                              ? "Memuat..."
                               : hariTersedia.length === 0
                                 ? "Dokter ini tidak punya jadwal"
                                 : "Pilih Hari"}

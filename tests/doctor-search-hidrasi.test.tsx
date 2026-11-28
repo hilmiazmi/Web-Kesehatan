@@ -59,4 +59,22 @@ describe("DoctorSearchCard saat hidrasi", () => {
     });
     expect(spesialis).toBeEnabled();
   });
+
+  it("tidak menulis Memuat pada pilihan hari sebelum dokter dipilih", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: dokterContoh }),
+    })));
+
+    render(<DoctorSearchCard />);
+    await act(async () => {});
+
+    // Keadaan awal jadwal memang "memuat", tetapi belum ada dokter dipilih.
+    // Sebelum perbaikan, urutan pengecekan membuat pesannya jadi "Memuat...",
+    // padahal halaman /jadwal-dokter memakai "Pilih dokter dahulu".
+    const hari = screen.getByLabelText("Pilihan Hari");
+    expect(hari).toHaveTextContent("Pilih dokter dahulu");
+    expect(hari).not.toHaveTextContent("Memuat...");
+  });
 });
