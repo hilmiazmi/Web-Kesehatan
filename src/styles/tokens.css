@@ -34,6 +34,11 @@
   --rs-gray-100: #f4f4f4;
   --rs-gray-300: #c9c8cd;
   --rs-whatsapp: #25d366;
+  /* Warna merek untuk ikon sosial; bukan warna antarmuka situs. */
+  --brand-facebook: #1877f2;
+  --brand-x: #111111;
+  --brand-instagram: #e4405f;
+  --brand-youtube: #ff0000;
 
   --rs-accent-rgb: 25, 119, 204;
 

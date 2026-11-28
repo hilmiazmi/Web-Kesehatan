@@ -224,10 +224,10 @@ export const CONTACT = {
 
 /** Tautan sosial media. */
 export const SOCIALS = [
-  { icon: "bi-facebook", href: "https://facebook.com", label: "Facebook" },
-  { icon: "bi-twitter", href: "https://x.com", label: "X" },
-  { icon: "bi-instagram", href: "https://instagram.com", label: "Instagram" },
-  { icon: "bi-youtube", href: "https://youtube.com", label: "YouTube" },
+  { icon: "bi-facebook", href: "https://facebook.com", label: "Facebook", kelas: "social-facebook" },
+  { icon: "bi-twitter-x", href: "https://x.com", label: "X", kelas: "social-x" },
+  { icon: "bi-instagram", href: "https://instagram.com", label: "Instagram", kelas: "social-instagram" },
+  { icon: "bi-youtube", href: "https://youtube.com", label: "YouTube", kelas: "social-youtube" },
 ];
 
 /** Identitas situs. Nama fiktif, bisa diubah nanti lewat konfigurasi. */

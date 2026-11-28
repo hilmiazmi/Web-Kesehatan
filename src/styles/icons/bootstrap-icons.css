@@ -121,7 +121,7 @@
 .bi-tag::before { content: "\f5b0"; }
 .bi-telephone::before { content: "\f5c1"; }
 .bi-trophy::before { content: "\f5e7"; }
-.bi-twitter::before { content: "\f5ef"; }
+.bi-twitter-x::before { content: "\f8db"; }
 .bi-ui-checks::before { content: "\f5f9"; }
 .bi-volume-up::before { content: "\f611"; }
 .bi-volume-up-fill::before { content: "\f610"; }

@@ -63,7 +63,7 @@ export function SocialMediaSection() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="social-card"
+                className={`social-card ${s.kelas}`}
               >
                 <i className={`bi ${s.icon}`} aria-hidden="true" />
                 <span>{s.label}</span>

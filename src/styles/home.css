@@ -634,10 +634,15 @@ a.registrasi-card:hover {
   border-color: var(--rs-accent);
 }
 
+/* Warna resmi tiap merek, bukan aksen situs yang dipaksakan ke semua ikon. */
 .social-card i {
   font-size: 2.25rem;
-  color: var(--rs-accent);
 }
+
+.social-facebook i { color: var(--brand-facebook); }
+.social-x i { color: var(--brand-x); }
+.social-instagram i { color: var(--brand-instagram); }
+.social-youtube i { color: var(--brand-youtube); }
 
 .social-card span {
   font-weight: 700;
