@@ -36,7 +36,11 @@ export async function handle(fn: () => Promise<NextResponse>): Promise<NextRespo
     const apiError = toApiError(err);
 
     if (apiError.status >= 500) {
-      console.error(`[api] ${apiError.code}:`, err);
+      // Jangan cetak objek galat mentah: Drizzle menyertakan seluruh SQL dan
+      // parameter di `message`-nya. Yang dibutuhkan operator adalah kode dan
+      // ringkasan, bukan salinan kueri yang sudah ada di sumber kode.
+      const detail = err instanceof Error ? err.name : String(err);
+      console.error(`[api] ${apiError.code}: ${detail}`);
     } else {
       console.debug(`[api] ditolak ${apiError.code}: ${apiError.message}`);
     }

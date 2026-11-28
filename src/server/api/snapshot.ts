@@ -43,24 +43,28 @@ export async function denganSnapshot<T>(
   sesuaikan?: (muatan: unknown) => T,
 ): Promise<T> {
   const kunci = snapshotKey(ruteApi);
-  const db = dbOrNull();
 
   // Callback ini hanya menyentuh muatan snapshot, bukan hasil kueri. Hasil
   // kueri sudah disaring dan dipotong oleh SQL-nya sendiri.
   const terapkan = (muatan: unknown): T =>
     sesuaikan ? sesuaikan(muatan) : (muatan as T);
 
-  // Mode snapshot tidak punya database sama sekali. Membaca lewat jalur
-  // database hanya akan menghasilkan koneksi yang ditolak.
-  if (db === null) {
-    const dariSnapshot = await baca(kunci);
-    if (dariSnapshot === null) {
-      throw ApiError.notFound("data");
-    }
-    return terapkan(dariSnapshot);
-  }
-
   try {
+    // `dbOrNull()` juga bisa melempar, misalnya saat pool gagal dibuat karena
+    // alamat database salah. Ia harus berada di dalam try supaya kegagalan
+    // koneksi tetap jatuh ke snapshot seperti kegagalan kueri.
+    const db = dbOrNull();
+
+    // Mode snapshot tidak punya database sama sekali. Membaca lewat jalur
+    // database hanya akan menghasilkan koneksi yang ditolak.
+    if (db === null) {
+      const dariSnapshot = await baca(kunci);
+      if (dariSnapshot === null) {
+        throw ApiError.notFound("data");
+      }
+      return terapkan(dariSnapshot);
+    }
+
     return await sumber(db);
   } catch (err) {
     if (config().apiMode !== "live") throw err;
@@ -79,10 +83,8 @@ export async function denganSnapshot<T>(
 
     // Dicatat sebagai peringatan, bukan galat: pengguna tetap mendapat
     // jawaban, dan yang perlu diperbaiki adalah database-nya.
-    console.warn(
-      `[api] database tidak menjawab, snapshot dipakai untuk "${kunci}"`,
-      err instanceof Error ? err.message : err,
-    );
+    const kode = dbErrorCode(err) ?? "kueri ditolak";
+    console.warn(`[api] database tidak menjawab, snapshot dipakai untuk "${kunci}" (${kode})`);
 
     return terapkan(dariSnapshot);
   }

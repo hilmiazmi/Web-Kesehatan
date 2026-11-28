@@ -430,21 +430,28 @@ function koneksiKonten(): Db | null {
   try {
     return dbOrNull();
   } catch (err) {
-    console.warn(
-      `[konten] database dilewati: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
-    );
+    console.warn(`[konten] database dilewati (${ringkasGalatDb(err)})`);
     return null;
   }
+}
+
+/** Ringkasan galat tanpa SQL dan parameter, supaya log tetap bisa dibaca. */
+export function ringkasGalatDb(err: unknown): string {
+  if (err === null || typeof err !== "object") return String(err);
+  let saatIni: { code?: unknown; message?: unknown; cause?: unknown; name?: unknown } = err as never;
+  let ditolak = false;
+  for (let dalam = 0; dalam < 4 && saatIni; dalam += 1) {
+    if (typeof saatIni.code === "string") return saatIni.code;
+    if (typeof saatIni.message === "string" && saatIni.message.startsWith("Failed query")) ditolak = true;
+    saatIni = (saatIni.cause ?? {}) as typeof saatIni;
+  }
+  return ditolak ? "kueri ditolak database" : String(saatIni.name ?? "galat database");
 }
 
 /** Format pesan peringatan yang seragam untuk seluruh pemanggilan repo. */
 function peringatkan(konteks: string, err: unknown): void {
   console.warn(
-    `[konten] kueri ${konteks} gagal, kembali ke data statis: ${
-      err instanceof Error ? err.message : String(err)
-    }`,
+    `[konten] kueri ${konteks} gagal, data statis dipakai (${ringkasGalatDb(err)})`,
   );
 }
 
