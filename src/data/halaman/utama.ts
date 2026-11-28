@@ -25,6 +25,16 @@ const PETA_SITUS = collectSitemapPaths()
 
 /** Halaman "Kontak" dan "Peta Situs". */
 export const UTAMA: Record<string, IsiHalaman> = {
+  "cek-tiket": {
+    ringkas: "Pantau status kritik, saran, atau pengaduan yang sudah Anda kirim.",
+    blok: [
+      {
+        jenis: "paragraf",
+        teks: "Setiap pesan yang terkirim mendapat kode tiket. Masukkan kode itu di bawah untuk melihat apakah pesan Anda masih menunggu, sedang diproses, sudah selesai, atau ditolak. Pemeriksaan tidak meminta data pribadi.",
+      },
+    ],
+  },
+
   kontak: {
     ringkas: "Alamat dan kanal kontak.",
     blok: [

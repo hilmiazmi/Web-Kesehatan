@@ -178,6 +178,7 @@ const OWN_ROUTE_SUBTREES = new Set([
   "/kapasitas-bed",
   "/jadwal-dokter",
   "/kontak",
+  "/cek-tiket",
   "/pelayanan/poliklinik",
   "/ppid",
   "/rawat-jalan",

@@ -33,6 +33,7 @@ const PUNYA_ROUTE_SENDIRI = new Set([
   "/kapasitas-bed",
   "/jadwal-dokter",
   "/kontak",
+  "/cek-tiket",
   "/pelayanan/poliklinik",
   "/ppid",
   "/tentang-kami/manajemen",
@@ -50,7 +51,7 @@ const pathGenerik = pathDariNav.filter((p) => !PUNYA_ROUTE_SENDIRI.has(`/${p}`))
  * di `HALAMAN`. Kalau isi seperti ini ikut dipindahkan ke berkas halamannya,
  * ada dua sumber untuk alamat yang sama dan keduanya bisa berbeda.
  */
-const ISI_YANG_BOLEH_DIPAKAI_ROUTE_SENDIRI = new Set(["kontak", "informasi-publik/skm"]);
+const ISI_YANG_BOLEH_DIPAKAI_ROUTE_SENDIRI = new Set(["kontak", "cek-tiket", "informasi-publik/skm"]);
 
 describe("cakupan isi halaman", () => {
   it("setiap path generik dari navigasi punya isi", () => {
