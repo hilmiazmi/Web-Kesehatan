@@ -53,7 +53,7 @@
   /* Angka tabular untuk tabel dan kartu dasbor. Inter punya digit lebar seragam
      dan pada lebar lebih sempit daripada Poppins, jadi kolom angka yang rapi
      tidak memaksa tabel menjadi lebar. Hanya dipakai di panel admin. */
-  --rs-font-angka: var(--font-inter), var(--font-poppins), system-ui, sans-serif;
+  --rs-font-angka: var(--font-inter, var(--font-poppins)), var(--font-poppins), system-ui, sans-serif;
 
   /* --- Ukuran tipografi (hasil pengukuran) --- */
   --rs-fs-body: 16px; /* line-height 24px */

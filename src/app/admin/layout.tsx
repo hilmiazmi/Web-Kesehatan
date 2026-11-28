@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "@/styles/admin.css";
 import "@/styles/laporan.css";
 
@@ -34,10 +35,26 @@ import "@/styles/laporan.css";
  * Aturan robots juga tidak bisa dipakai karena akan memblokir `/administrasi`
  * sekalian. Aturan itu mencocokkan awalan, bukan segmen utuh.
  */
+/**
+ * Inter hanya dipakai untuk angka tabular di tabel admin. Dideklarasikan di
+ * layout admin supaya halaman publik tidak mengunduh ~48 KB font yang tidak
+ * pernah dipakai.
+ */
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return <div id="admin-halaman">{children}</div>;
+  return (
+    <div className={inter.variable}>
+      <div id="admin-halaman">{children}</div>
+    </div>
+  );
 }
