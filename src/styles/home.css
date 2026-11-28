@@ -781,6 +781,12 @@ a.registrasi-card:hover {
   color: var(--rs-accent);
 }
 
+.insurance-mark-gambar {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
 .insurance-item span {
   font-size: 0.82rem;
   font-weight: 600;

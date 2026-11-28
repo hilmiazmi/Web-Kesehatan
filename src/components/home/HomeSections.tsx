@@ -2,6 +2,7 @@ import Link from "next/link";
 import AnimeAvatar from "@/components/ui/AnimeAvatar";
 import CardCarousel from "@/components/ui/CardCarousel";
 import { SOCIALS } from "@/data/navigation";
+import InsuranceMark from "@/components/home/InsuranceMark";
 import {
   FAQS,
   INSURANCES,
@@ -147,14 +148,14 @@ export function InsuranceSection() {
       </div>
 
       <CardCarousel label="Mitra asuransi yang dilayani">
-        {INSURANCES.map((name) => (
+        {INSURANCES.map((name, i) => (
           <div
             className="insurance-item"
             role="img"
             aria-label={`Mitra ${name}`}
             key={name}
           >
-            <i className="bi bi-shield-plus" aria-hidden="true" />
+            <InsuranceMark indeks={i} />
             <span>{name}</span>
           </div>
         ))}
