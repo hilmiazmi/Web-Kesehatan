@@ -120,7 +120,7 @@ export function TestimonialsSection() {
                       <AnimeAvatar variant={i} />
                     </span>
                     <div>
-                      <span className="testimonial-bintang" aria-label="Lima dari lima bintang">
+                      <span className="testimonial-bintang" role="img" aria-label="Lima dari lima bintang">
                         {[0, 1, 2, 3, 4].map((n) => (
                           <i key={n} className="bi bi-star-fill" aria-hidden="true" />
                         ))}

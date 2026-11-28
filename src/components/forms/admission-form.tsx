@@ -1,6 +1,6 @@
 "use client";
 
-import { teleponFormValid } from "@/lib/validasi-umum";
+import { surelValid, teleponFormValid } from "@/lib/validasi-umum";
 import { useState, type FormEvent } from "react";
 import type { SweetAlertOptions } from "sweetalert2";
 import DatePicker from "@/components/ui/DatePicker";
@@ -28,7 +28,7 @@ async function beriTahu(pilihan: SweetAlertOptions): Promise<void> {
 
 /** Kelas perawatan beserta perkiraan biaya per malam, dari API. */
 const KELAS = [
-  { nilai: "intensive", label: "Intensive Care", ket: "Pemantauan terus-menerus, untuk pasien yang butuh instability tinggi." },
+  { nilai: "intensive", label: "Intensive Care", ket: "Pemantauan terus-menerus, untuk pasien yang butuh pemantauan intensitas tinggi." },
   { nilai: "intermediate", label: "Intermediate Care", ket: "Perawatan setengah, antara perawatan biasa dan intensive." },
   { nilai: "regular", label: "Perawatan Reguler", ket: "Kamar biasa dengan kunjungan dokter harian." },
   { nilai: "private", label: "Kelas Privat", ket: "Satu kamar satu pasien, dengan fasilitas tambahan." },
@@ -139,6 +139,16 @@ export default function AdmissionForm() {
     if (!/^\d{16}$/.test(values.nik)) next.nik = "NIK harus 16 digit angka.";
     if (!teleponFormValid(values.telepon)) {
       next.telepon = "Nomor telepon tidak valid.";
+    }
+    const surel = values.email.trim();
+    if (surel !== "" && !surelValid(surel)) {
+      next.email = "Format email tidak valid.";
+    }
+    if (values.alamat.trim().length > 500) {
+      next.alamat = "Alamat maksimal 500 karakter.";
+    }
+    if (values.rujukan.trim().length > 160) {
+      next.rujukan = "Asal rujukan maksimal 160 karakter.";
     }
     if (!values.kelas) next.kelas = "Pilih kelas perawatan.";
     if (!values.tanggal || values.tanggal < hariIni) {
@@ -365,10 +375,14 @@ export default function AdmissionForm() {
           <input
             id="inap-email"
             type="email"
-            className="form-control"
+            className={`form-control${errors.email ? " is-invalid" : ""}`}
             value={values.email}
+            maxLength={160}
             onChange={(e) => set("email", e.target.value)}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "err-inap-email" : undefined}
           />
+          {err("email")}
         </div>
 
         <div className="col-md-6">
@@ -379,10 +393,14 @@ export default function AdmissionForm() {
             id="inap-rujukan"
             type="text"
             placeholder="Poliklinik, IGD, atau rujukan luar"
-            className="form-control"
+            className={`form-control${errors.rujukan ? " is-invalid" : ""}`}
             value={values.rujukan}
+            maxLength={160}
             onChange={(e) => set("rujukan", e.target.value)}
+            aria-invalid={errors.rujukan ? true : undefined}
+            aria-describedby={errors.rujukan ? "err-inap-rujukan" : undefined}
           />
+          {err("rujukan")}
         </div>
 
         <div className="col-12">
@@ -392,10 +410,14 @@ export default function AdmissionForm() {
           <input
             id="inap-alamat"
             type="text"
-            className="form-control"
+            className={`form-control${errors.alamat ? " is-invalid" : ""}`}
             value={values.alamat}
+            maxLength={500}
             onChange={(e) => set("alamat", e.target.value)}
+            aria-invalid={errors.alamat ? true : undefined}
+            aria-describedby={errors.alamat ? "err-inap-alamat" : undefined}
           />
+          {err("alamat")}
         </div>
 
         <div className="col-12">

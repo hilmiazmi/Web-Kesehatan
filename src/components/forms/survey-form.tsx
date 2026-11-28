@@ -100,7 +100,7 @@ export function petakanKolomServer(
  *
  * Yang wajib hanyalah satu: minimal satu pertanyaan dinilai. Server menerima
  * satu jawaban sampai tiga puluh, jadi memblokir orang yang hanya sempat menilai
- * satu hal akan membuat mereka berhentiimpan penilaian yang mereka punya.
+ * satu hal akan membuat mereka berhenti menyimpan penilaian yang mereka punya.
  */
 export function validate(v: Fields): Partial<Record<keyof Fields, string>> {
   const e: Partial<Record<keyof Fields, string>> = {};
@@ -122,7 +122,7 @@ export function validate(v: Fields): Partial<Record<keyof Fields, string>> {
 /**
  * Bentuk request yang dikirim ke `POST /api/v1/survey-responses`.
  *
- * `jawaban` dikirim sebagai objek terpisah, bukanattendeejo diserialkan jadi
+ * `jawaban` dikirim sebagai objek terpisah, bukan diserialkan jadi
  * teks, karena server memvalidasinya sebagai objek angka. Pertanyaan yang
  * belum dinilai tidak dikirim sama sekali: server menghitung skor dari kunci
  * yang ada, dan mengirim `0` akan membuat satu pertanyaan bernilai nol ikut
@@ -232,7 +232,7 @@ export default function SurveyForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="row g-3">
-        {PERTANYAAN.map((p) => {
+        {PERTANYAAN.map((p, indeks) => {
           const nilai = values.jawaban[p.kunci] ?? 0;
           const id = `skm-${p.kunci}`;
           return (
@@ -251,8 +251,11 @@ export default function SurveyForm() {
                   role="radiogroup"
                   aria-labelledby={`${id}-label`}
                   aria-invalid={errors.jawaban ? true : undefined}
+                  // Pesan galatnya tunggal di bawah daftar. Kalau semua
+                  // radiogroup merujuk ke sana, pembaca layar mengulangnya
+                  // lima kali. Hanya pertanyaan pertama yang merujuk.
                   aria-describedby={
-                    errors.jawaban
+                    errors.jawaban && indeks === 0
                       ? "err-jawaban"
                       : p.petunjuk
                         ? `${id}-petunjuk`
@@ -269,10 +272,7 @@ export default function SurveyForm() {
                         value={n}
                         checked={nilai === n}
                         onChange={() =>
-                          setValues((prev) => ({
-                            ...prev,
-                            jawaban: { ...prev.jawaban, [p.kunci]: n },
-                          }))
+                          set("jawaban", { ...values.jawaban, [p.kunci]: n })
                         }
                         disabled={kirim}
                         aria-label={`${p.teks}: ${LABEL_NILAI[n]}`}

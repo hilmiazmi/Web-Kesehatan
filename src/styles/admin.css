@@ -35,7 +35,9 @@
 body:has(#admin-halaman) > .skip-link,
 body:has(#admin-halaman) > .topbar,
 body:has(#admin-halaman) > .branding,
-body:has(#admin-halaman) > .footer {
+body:has(#admin-halaman) > .footer,
+body:has(#admin-halaman) > .quick-action,
+body:has(#admin-halaman) > .scroll-top {
   display: none !important;
 }
 
