@@ -112,6 +112,14 @@ export function validate(v: Fields): Partial<Record<keyof Fields, string>> {
   if (subjek.length > 220) e.subjek = "Subjek maksimal 220 karakter.";
   if (kronologi.length < 20) e.kronologi = "Uraikan kejadian minimal 20 karakter.";
   if (kronologi.length > 10000) e.kronologi = "Uraian maksimal 10000 karakter.";
+  const bukti = v.bukti.trim();
+  const gabungan =
+    bukti === ""
+      ? kronologi
+      : `${kronologi}\n\nBukti atau keterangan:\n${bukti}`;
+  if (gabungan.length > 10000) {
+    e.bukti = "Uraian dan bukti bersamaan maksimal 10000 karakter.";
+  }
 
   if (!v.anonim) {
     if (surel !== "" && !surelValid(surel)) {
@@ -487,11 +495,18 @@ export default function WbsForm() {
             name="wbs-bukti"
             rows={3}
             maxLength={2000}
-            className="form-control"
+            className={`form-control${errors.bukti ? " is-invalid" : ""}`}
             value={values.bukti}
             onChange={(e) => set("bukti", e.target.value)}
-            placeholder="Dokumen, foto, atau nama saksi. Keterangan ini ikut dibaca petugas lewat kolom kronologi."
+            aria-invalid={errors.bukti ? true : undefined}
+            aria-describedby={errors.bukti ? "err-bukti" : undefined}
+            placeholder="Tuliskan keterangan tertulis dari dokumen, foto, atau nama saksi."
           />
+          {errors.bukti ? (
+            <div className="invalid-feedback d-block" id="err-bukti">
+              {errors.bukti}
+            </div>
+          ) : null}
           <div className="form-text">
             Isian ini digabungkan ke uraian kejadian saat laporan dikirim,
             karena endpoint menyimpan satu kolom uraian.

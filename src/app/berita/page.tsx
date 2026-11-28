@@ -39,7 +39,7 @@ export default async function NewsIndexPage() {
 
       <section className="section">
         <div className="container">
-          <div className="row gy-4 gx-4">
+          <div className="row gy-4 gx-4 berita-list">
             {articles.map((a, i) => {
               const foto = fotoBerita(a, i, 600, 400);
 

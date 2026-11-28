@@ -767,6 +767,8 @@ useEffect(() => {
             id="tanggal"
             nilai={values.tanggal}
             hariBoleh={hariBoleh}
+            invalid={Boolean(errors.tanggal)}
+            deskripsiAria={errors.tanggal ? "err-tanggal" : undefined}
             onUbah={(iso) => {
               // Slot milik tanggal lama tidak berlaku lagi, jadi ikut
               // dikosongkan supaya tidak pernah terkirim ke server.

@@ -64,6 +64,7 @@ export default function DatePicker({
   const [buka, setBuka] = useState(false);
   const [kursor, setKursor] = useState({ tahun: dasar.getUTCFullYear(), bulan: dasar.getUTCMonth() + 1 });
   const akarRef = useRef<HTMLDivElement>(null);
+  const tombolRef = useRef<HTMLButtonElement>(null);
 
   /** Buka kalender pada bulan tanggal yang sedang dipilih. */
   const bukaKe = (iso: string) => {
@@ -123,6 +124,7 @@ export default function DatePicker({
   return (
     <div className="tanggal-pilih" ref={akarRef}>
       <button
+        ref={tombolRef}
         type="button"
         id={id}
         className="tanggal-pilih-kotak"
@@ -131,7 +133,7 @@ export default function DatePicker({
           setBuka((v) => !v);
         }}
         aria-expanded={buka}
-        aria-controls={`${id}-kalender`}
+        aria-controls={buka ? `${id}-kalender` : undefined}
         aria-describedby={deskripsiAria}
         data-invalid={invalid || undefined}
       >
@@ -192,6 +194,7 @@ export default function DatePicker({
                   onClick={() => {
                     onUbah(sel.iso);
                     setBuka(false);
+                    tombolRef.current?.focus();
                   }}
                 >
                   {sel.tanggal}

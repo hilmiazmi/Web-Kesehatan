@@ -1639,3 +1639,39 @@
   color: #555;
   font-size: 0.8125rem;
 }
+
+
+/* Tombol yang tampak nonaktif tetapi tetap bisa dibaca. Bootstrap menurunkan
+   opacity sampai teks putihnya hanya berkontras 2,24:1 di atas latar putih. */
+.btn.btn-primary.disabled {
+  opacity: 1;
+  background-color: var(--rs-gray-300);
+  border-color: var(--rs-gray-300);
+  color: #222;
+}
+
+/* Target sentuh hamburger memenuhi 44px tanpa menggeser ikonnya. */
+.mobile-nav-toggle {
+  min-height: 44px;
+}
+
+/* Kartu berita dalam satu baris sama tingginya, sehingga tautan "Baca
+   Selengkapnya" sejajar walaupun panjang ringkasannya berbeda. */
+.berita-list > [class*="col-"] {
+  display: flex;
+}
+
+.berita-list .card {
+  width: 100%;
+  height: 100%;
+}
+
+.berita-list .card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.berita-list .link-more {
+  margin-top: auto;
+}
