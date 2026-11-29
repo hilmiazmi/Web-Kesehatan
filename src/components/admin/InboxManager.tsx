@@ -258,6 +258,7 @@ export default function InboxManager({
           className="btn btn-outline-secondary"
           onClick={() => unduhCsv(`inbox-${slug}`, keCsv(kolomEkspor, items, JUDUL_KOLOM))}
           disabled={items.length === 0}
+          title={items.length === 0 ? "Tidak ada data untuk diekspor." : undefined}
         >
           <i className="bi bi-download" aria-hidden="true" /> Ekspor CSV
         </button>
@@ -350,7 +351,7 @@ export default function InboxManager({
               <tr>
                 <td colSpan={kolom.length + (hasStatus ? 4 : 3)} className="admin-empty">
                   {kataKunci === "" && status === ""
-                    ? "Belum ada pengajuan."
+                    ? (slug === "feedbacks" ? "Belum ada kritik dan saran." : "Belum ada pengajuan.")
                     : "Tidak ada yang cocok dengan saringan."}
                 </td>
               </tr>

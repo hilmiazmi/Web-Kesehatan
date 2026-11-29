@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { TableSummary } from "@/components/admin/types";
 import type { Role } from "@/server/auth/session";
@@ -31,9 +32,18 @@ export default function AdminNav({
   canManageUsers: boolean;
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Di layar sempit daftar nav berada dalam kotak gulir 168px. Tanpa ini,
+  // halaman yang dibuka bisa aktif di luar area yang terlihat, sehingga
+  // pengguna tidak tahu sedang berada di menu mana.
+  useEffect(() => {
+    const aktif = navRef.current?.querySelector('[aria-current="page"]');
+    if (aktif instanceof HTMLElement) aktif.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   return (
-    <nav className="admin-nav" aria-label="Menu panel admin">
+    <nav ref={navRef} className="admin-nav" aria-label="Menu panel admin">
       <Butir href="/admin" pathname={pathname} exactly>
         <i className="bi bi-speedometer2" aria-hidden="true" />
         Dasbor

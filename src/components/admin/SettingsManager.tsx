@@ -400,7 +400,7 @@ export default function SettingsManager() {
         ) : (
           sosial.map((s, i) => (
             <div className="admin-form-grid mb-2" key={`sosial-${i}`}>
-              <Kolom id={`sosial-${i}-network`} label="Jaringan" petunjuk="Misalnya instagram." wajib={false}>
+              <Kolom id={`sosial-${i}-network`} label="Jaringan" petunjuk="Nama jaringan, misalnya instagram." wajib={false}>
                 <input
                   className="form-control"
                   type="text"
@@ -433,6 +433,7 @@ export default function SettingsManager() {
                   className="btn btn-outline-danger btn-sm"
                   type="button"
                   disabled={sibuk}
+                  aria-label={`Hapus tautan ${s.network || `ke-${i + 1}`}`}
                   onClick={() =>
                     setSosial((sebelumnya) => sebelumnya.filter((_, j) => j !== i))
                   }
