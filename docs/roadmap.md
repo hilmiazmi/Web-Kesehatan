@@ -15,9 +15,9 @@ bukan sebagai perkiraan.
 
 > **Pembaruan 29 November 2026.** Angka mutakhir: `cek:tautan` melaporkan
 > 163 halaman, 163 tautan unik, 162 entri sitemap, tanpa tautan mati; Vitest
-> 1066 tes di 87 berkas; build exit 0; `audit:teks` BERSIH 393 berkas.
+> 1061 tes di 86 berkas; build exit 0; `audit:teks` BERSIH 390 berkas.
 > Panel admin punya 13 halaman termasuk lima laporan, ditambah dua fitur publik
-> baru: pencarian situs di header dan `/cek-tiket`. Tabel di bawah dan
+> baru: halaman `/cek-tiket`. Tabel di bawah dan
 > penjelasan sesudahnya adalah arsip per tanggal yang disebutkan di setiap
 > baris, bukan keadaan sekarang.
 

@@ -24,10 +24,10 @@ menunjuk posisi sekarang; jangan tambahkan catatan panjang di sini.
 Kepala lama di bawah ini adalah arsip per 18 Oktober 2026 dan sengaja tidak
 ditimpa. Keadaan sekarang: `main` tanpa PR terbuka, tanpa branch lokal/remote
 selain `main`. Tiga belas halaman panel admin termasuk lima laporan, dua fitur
-publik baru — pencarian situs di header dan halaman `/cek-tiket` — serta
+publik baru — halaman `/cek-tiket` — serta
 perbaikan teks PPID, validasi formulir, aksesibilitas, dan pembatasan body API.
-Gerbang terakhir: lint 0, typecheck 0, **1066 tes di 87 berkas**, build exit 0,
-`audit:teks` BERSIH 393 berkas, `cek:tautan` 163 halaman/163 tautan/162 entri
+Gerbang terakhir: lint 0, typecheck 0, **1061 tes di 86 berkas**, build exit 0,
+`audit:teks` BERSIH 390 berkas, `cek:tautan` 163 halaman/163 tautan/162 entri
 sitemap, `cek:konten` konsisten. Rate limit memakai tabel `rate_limit_hits`
 (migrasi `0008`) dan logout menaikkan `session_version`.
 Angka lama di bawah mencerminkan tanggal masing-masing, bukan keadaan sekarang.

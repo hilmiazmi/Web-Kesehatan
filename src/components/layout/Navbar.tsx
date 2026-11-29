@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import PencarianSitus from "@/components/layout/PencarianSitus";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { HEADER_CTAS, NAV_ITEMS, SITE, type NavChild, type NavItem } from "@/data/navigation";
@@ -152,9 +151,6 @@ export default function Navbar() {
       )}
 
       <div className="container-fluid position-relative d-flex align-items-center justify-content-between header-nav-menu">
-        {/* Tombol absolut: tidak ikut flex flow, jadi lebar nav terukur tidak berubah. */}
-        <PencarianSitus />
-
         <Link href="/" className="logo d-flex align-items-center me-auto">
           {/* Nama aksesibilitas diturunkan dari isi: teks terlihat di innerText
               memiliki pemisah baris antara nama dan tagline, sehingga
