@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { handle, ok } from "@/server/api/respond";
+import { handle, ok, metodeTakDidukung } from "@/server/api/respond";
 import { ApiError } from "@/server/api/error";
 import { requireSession } from "@/server/auth/session";
 import { dbOrNull } from "@/server/db/client";
@@ -62,3 +62,10 @@ export async function POST(request: NextRequest, context: Konteks): Promise<Next
     return ok({ updated });
   });
 }
+
+// Metode yang tidak dipakai tetap diekspor supaya Next.js tidak menjawab
+// 405 dengan body kosong. Lihat `metodeTakDidukung()` di `src/server/api/respond.ts`.
+export const GET = metodeTakDidukung;
+export const PUT = metodeTakDidukung;
+export const PATCH = metodeTakDidukung;
+export const DELETE = metodeTakDidukung;

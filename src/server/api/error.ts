@@ -16,6 +16,7 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "RATE_LIMITED"
   | "PAYLOAD_TOO_LARGE"
+  | "METHOD_NOT_ALLOWED"
   | "READ_ONLY_MODE"
   | "DATABASE_ERROR"
   | "CONFIG_ERROR"
@@ -83,6 +84,11 @@ export class ApiError extends Error {
 
   static payloadTooLarge(): ApiError {
     return new ApiError("PAYLOAD_TOO_LARGE", 413, "Data yang dikirim terlalu besar.");
+  }
+
+  /** Metode HTTP yang tidak disediakan endpoint ini. */
+  static methodNotAllowed(): ApiError {
+    return new ApiError("METHOD_NOT_ALLOWED", 405, "Metode ini tidak didukung endpoint ini.");
   }
 
   /**

@@ -146,6 +146,22 @@ const DOCTOR_SELECT = {
   specialty_slug: specialties.slug,
 };
 
+/**
+ * Apakah dokter dengan id itu aktif dan bisa ditampilkan.
+ *
+ * Dipakai endpoint jadwal supaya dokter yang tidak ada dibedakan dari dokter
+ * yang memang belum punya jadwal. Tanpa ini keduanya menjawab 200 dengan array
+ * kosong dan klien tidak bisa memberi pesan yang benar.
+ */
+export async function doctorExists(db: Db, id: string): Promise<boolean> {
+  const baris = await db
+    .select({ id: doctors.id })
+    .from(doctors)
+    .where(and(eq(doctors.id, id), eq(doctors.isActive, true)))
+    .limit(1);
+  return baris.length > 0;
+}
+
 export async function listDoctors(
   db: Db,
   filter: { specialty?: string | null } = {},

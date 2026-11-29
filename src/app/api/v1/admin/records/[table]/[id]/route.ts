@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { handle, ok } from "@/server/api/respond";
+import { handle, ok, metodeTakDidukung } from "@/server/api/respond";
 import { ApiError } from "@/server/api/error";
 import { uuid } from "@/server/api/params";
 import { canEditContent, canManageUsers, requireSession } from "@/server/auth/session";
@@ -86,3 +86,8 @@ export async function DELETE(_request: NextRequest, context: Konteks): Promise<N
     return ok({ deleted: true });
   });
 }
+
+// Metode yang tidak dipakai tetap diekspor supaya Next.js tidak menjawab
+// 405 dengan body kosong. Lihat `metodeTakDidukung()` di `src/server/api/respond.ts`.
+export const POST = metodeTakDidukung;
+export const PUT = metodeTakDidukung;

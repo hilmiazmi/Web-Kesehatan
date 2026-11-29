@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { handle, ok } from "@/server/api/respond";
+import { handle, ok, metodeTakDidukung } from "@/server/api/respond";
 import { clearedSessionCookie, readSession } from "@/server/auth/session";
 import { dbOrNull } from "@/server/db/client";
 import { koneksiTerenskripsi } from "@/lib/koneksi-aman";
@@ -41,3 +41,10 @@ export async function POST(_request: NextRequest): Promise<NextResponse> {
     return respons;
   });
 }
+
+// Metode yang tidak dipakai tetap diekspor supaya Next.js tidak menjawab
+// 405 dengan body kosong. Lihat `metodeTakDidukung()` di `src/server/api/respond.ts`.
+export const GET = metodeTakDidukung;
+export const PUT = metodeTakDidukung;
+export const PATCH = metodeTakDidukung;
+export const DELETE = metodeTakDidukung;

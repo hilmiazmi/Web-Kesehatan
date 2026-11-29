@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { toApiError } from "./error";
+import { ApiError, toApiError } from "./error";
 
 /**
  * Bentuk respons yang selalu sama: `{ "data": ... }` untuk sukses dan
@@ -19,6 +19,22 @@ export function ok<T>(data: T, init?: ResponseInit): NextResponse {
  */
 export function created<T>(data: T): NextResponse {
   return NextResponse.json({ data }, { status: 201 });
+}
+
+/**
+ * Balasan 405 yang mengikuti amplop error yang sama dengan endpoint lain.
+ *
+ * Next.js menjawab 405 dengan body kosong kalau sebuah route tidak
+ * mengekspor metode yang diminta. Klien yang memanggil `response.json()`
+ * lalu gagal parse, jadi setiap route mengekspor metode yang tidak dipakai
+ * lewat helper ini.
+ */
+export function metodeTakDidukung(): NextResponse {
+  const galat = ApiError.methodNotAllowed();
+  return NextResponse.json(
+    { error: { code: galat.code, message: galat.message } },
+    { status: galat.status },
+  );
 }
 
 /**

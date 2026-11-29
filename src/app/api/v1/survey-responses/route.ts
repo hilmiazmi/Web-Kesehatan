@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { created, handle } from "@/server/api/respond";
+import { created, handle, metodeTakDidukung } from "@/server/api/respond";
 import { angka, isi, jalankanForm, selesaikan } from "@/server/api/form";
 import { Errors, email, integerRange, textOptional } from "@/server/validation";
 import { insertSurveyResponse } from "@/server/db/repo/submissions";
@@ -141,3 +141,10 @@ function rataDariJawaban(jawaban: Record<string, number>): number | null {
   const jumlah = nilai.reduce((a, b) => a + b, 0);
   return Math.round(jumlah / nilai.length);
 }
+
+// Metode yang tidak dipakai tetap diekspor supaya Next.js tidak menjawab
+// 405 dengan body kosong. Lihat `metodeTakDidukung()` di `src/server/api/respond.ts`.
+export const GET = metodeTakDidukung;
+export const PUT = metodeTakDidukung;
+export const PATCH = metodeTakDidukung;
+export const DELETE = metodeTakDidukung;
