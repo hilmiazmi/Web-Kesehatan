@@ -75,7 +75,7 @@ Rute di luar yang terdaftar dibalas **404** oleh catcher `[...path]/route.ts`
 | `/api/v1/tickets/[kind]/[code]` | GET | publik | rate limit |
 | `/api/v1/wbs-reports` | POST | publik | form: rate limit + honeypot + tulis DB |
 
-Jumlah berkas `route.ts`: 47. Ditetapkan 29 November 2026 dengan `find src/app/api/v1 -name route.ts | wc -l`.
+Jumlah berkas `route.ts`: 48 (47 di bawah `/api/v1/*` ditambah satu catch-all `/api/v1/[...path]`). Ditetapkan 29 November 2026 dengan `find src/app/api/v1 -name route.ts | wc -l`.
 <!-- END:endpoint-otomatis -->
 
 Arti kolom **Akses**:
@@ -127,6 +127,7 @@ Sumber: `src/server/api/error.ts`.
 | `PAYLOAD_TOO_LARGE` | 413 | Body melebihi `BODY_LIMIT_BYTES` (bawaan 262144) |
 | `RATE_LIMITED` | 429 | Melewati batas; header `Retry-After` berisi detik |
 | `READ_ONLY_MODE` | 503 | `API_MODE=snapshot` (tulis dan login ditolak) |
+| `METHOD_NOT_ALLOWED` | 405 | Metode HTTP tidak disediakan endpoint ini |
 | `INTERNAL_ERROR` | 500 | Galat tak terduga |
 | `DATABASE_ERROR` | 500 | Pelanggaran constraint/format dari PostgreSQL yang dipetakan generik (detail tidak dikirim ke klien) |
 | `CONFIG_ERROR` | - | Ada di enum `ApiErrorCode` tetapi tidak dipakai pemetaan mana pun (diverifikasi dengan pencarian di `src/server/api/`) |

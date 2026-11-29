@@ -131,7 +131,7 @@ Perilaku yang sudah diukur terhadap database sungguhan:
 
 | Perubahan | Sesi lama | Cara kerja |
 | --- | --- | --- |
-| `POST /auth/logout` | **tetap sah** | hanya menghapus cookie di peramban |
+| `POST /auth/logout` | dicabut, 401 | `session_version` naik satu dan cookie dihapus |
 | Ganti password | dicabut, 401 | `session_version` naik satu |
 | Reset password `super_admin` | dicabut, 401 | `session_version` naik satu |
 | Ganti `role` atau `is_active` | dicabut, 401 | `session_version` naik satu, tapi tidak boleh pada akun sendiri |
@@ -139,9 +139,9 @@ Perilaku yang sudah diukur terhadap database sungguhan:
 
 Tiga hal yang tetap perlu diketahui:
 
-- **Keluar dari panel tidak membatalkan salinan token.** `POST /auth/logout`
-  hanya menghapus cookie. Salinan yang sudah tersalin tetap sah sampai
-  kedaluwarsa, karena logout tidak menyentuh `session_version`.
+- **Keluar dari panel membatalkan salinan token.** `POST /auth/logout` menaikkan
+  `session_version` sebelum menghapus cookie, jadi salinan token yang tersalin
+  sebelumnya tidak lagi sah saat dipakai kembali.
 - **Jendelanya adalah delapan jam.** `SESSION_MAX_AGE_SECONDS` bawaannya
   `8 * 3600`. Menyingkatnya memperpendek masa token tanpa mengubah kode.
 - **Penyalahgunaan tidak kelihatan sebagai kegagalan.** Satu cookie yang

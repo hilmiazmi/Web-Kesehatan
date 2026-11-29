@@ -15,7 +15,7 @@ bukan sebagai perkiraan.
 
 > **Pembaruan 29 November 2026.** Angka mutakhir: `cek:tautan` melaporkan
 > 163 halaman, 163 tautan unik, 162 entri sitemap, tanpa tautan mati; Vitest
-> 1061 tes di 86 berkas; build exit 0; `audit:teks` BERSIH 390 berkas.
+> 1066 tes di 87 berkas; build exit 0; `audit:teks` BERSIH 393 berkas.
 > Panel admin punya 13 halaman termasuk lima laporan, ditambah dua fitur publik
 > baru: pencarian situs di header dan `/cek-tiket`. Tabel di bawah dan
 > penjelasan sesudahnya adalah arsip per tanggal yang disebutkan di setiap
@@ -34,7 +34,7 @@ bukan sebagai perkiraan.
 | Butir navigasi tingkat atas | 8 | `NAV_ITEMS` |
 | Halaman panel admin | 8 | `src/app/admin/**/page.tsx`: 1 login + 7 di dalam `(panel)` (dasbor, akun, beds, inbox, pengaturan, records, riwayat). Ketujuhnya dinamis karena butuh sesi |
 | Halaman publik yang membaca database | 4 | `getPublicArticles()` di `src/lib/content-loader.ts`: `/berita`, `/berita/[slug]`, `/`, dan `sitemap.xml` |
-| Migration terpasang di database uji | 8 | `bun run db:migrate`, terakhir `0007_perbaiki_teks_rusak.sql`. Diukur 18 Oktober 2026 dari folder `drizzle/` |
+| Migration terpasang di database uji | 9 | `bun run db:migrate`, terakhir `0007_perbaiki_teks_rusak.sql`. Diukur 18 Oktober 2026 dari folder `drizzle/` |
 
 Jumlah "halaman ter-prerender" pernah ditulis 160, lalu 154, lalu 150. Dua-duanya
 salah, dan sekarang alasannya jelas.
