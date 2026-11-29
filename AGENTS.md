@@ -306,10 +306,17 @@ sebelum menyentuh kredensial apa pun. Ringkasnya:
 
 ## Git
 
-`origin` adalah fork `neiaki/Web-Kesehatan`, `upstream` adalah repo asli
-`hilmiazmi/Web-Kesehatan`. Collaborator access tersedia di repo asli, jadi
-**push langsung ke `upstream` tidak memerlukan fork**; `origin` dipakai sebagai
-cadangan. Jangan pernah commit langsung ke `main` tanpa diminta - buat branch.
+Satu-satunya folder proyek adalah root repo ini,
+`/home/neki/Code/Web-Kesehatan`. Salinan lama di `/home/neki/Web-Kesehatan`
+sudah dipindahkan ke `/tmp/opencode/Web-Kesehatan-lama`, jadi jangan membuat
+ulang folder itu.
+
+`origin` dan `upstream` sama-sama menunjuk ke `hilmiazmi/Web-Kesehatan` lewat
+SSH (`git@github.com:hilmiazmi/Web-Kesehatan.git`). HTTPS tidak dipakai karena
+credential helper-nya memanggil `gh`, yang tidak terpasang di mesin ini. Push
+langsung ke `main` tanpa PR dilakukan atas permintaan pemilik repo; untuk
+pekerjaan yang butuh iterasi, buat branch seperti biasa. Kerjaan visual lama
+yang sengaja tidak masuk `main` disimpan di branch `arsip/workspace-lama`.
 
 ## Catatan alat
 
