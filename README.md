@@ -208,10 +208,6 @@ dasbor, `settings` lewat `/admin/pengaturan`, `audit` lewat `/admin/riwayat`.
 
 ### Halaman
 
-### Home — 13 section
-
-### Home — 13 section
-
 Urutan **terverifikasi dari DOM situs referensi**, bukan dari PRD:
 
 | # | Section | ID |
@@ -378,5 +374,5 @@ harus dilakukan kalau kredensial terlanjur bocor. **Baca sebelum menyentuh
    kiriman berhasil — reset seperti itu membuka bypass bagi pengirim spam.
    Batas bawaan 20 permintaan per 60 detik per alamat per endpoint memberi
     ruang bagi jaringan bersama.
-   karena tidak ada tulisan yang perlu dilindungi. Logout menaikkan
+   Logout menaikkan
    `session_version`, sehingga cookie yang tersalin ikut cabut.
