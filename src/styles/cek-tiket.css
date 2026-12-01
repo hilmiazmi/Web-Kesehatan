@@ -1,0 +1,457 @@
+/* ==========================================================================
+   Halaman cek tiket (/cek-tiket).
+
+   Semua aturan dikunci di bawah `.cek-tiket-halaman` supaya CSS ini tidak
+   menimpa aturan halaman lain saat ikut termuat bersama berkas global.
+   Warna memakai token di `tokens.css`. Satu-satunya warna lokal adalah merah
+   galat: token repo tidak punya warna untuk pesan kesalahan, dan merah muda
+   Bootstrap (.text-danger) tidak cukup kontras untuk teks kecil di atas putih.
+   ========================================================================== */
+
+.cek-tiket-halaman {
+  --ct-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ct-galat: #9a2b22;
+
+  padding-top: clamp(20px, 2.5vw, 32px);
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+.cek-tiket-halaman .ct-wrap {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 24px);
+}
+
+.cek-tiket-halaman .ct-judul {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 5.4vw, 3.6rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.cek-tiket-halaman .ct-lede {
+  max-width: 52ch;
+  margin: 20px 0 0;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--rs-text-body);
+}
+
+.cek-tiket-halaman .ct-keterangan {
+  max-width: 58ch;
+  margin-top: 18px;
+  font-size: 0.94rem;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-keterangan .halaman-teks {
+  margin: 0;
+  color: inherit;
+  line-height: 1.7;
+}
+
+.cek-tiket-halaman .ct-garis {
+  width: 100%;
+  height: 1px;
+  margin: clamp(32px, 5vw, 52px) 0 28px;
+  background-color: var(--rs-gray-300);
+}
+
+/* ---------- Kolom kode ---------- */
+
+.cek-tiket-halaman .ct-form {
+  margin: 0;
+}
+
+.cek-tiket-halaman .ct-lookup {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cek-tiket-halaman .ct-field {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cek-tiket-halaman .ct-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rs-text-body);
+}
+
+.cek-tiket-halaman .ct-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--rs-gray-300);
+  border-radius: var(--rs-radius-btn);
+  background-color: var(--rs-white);
+  color: var(--rs-text-heading);
+  font-family: var(--ct-mono);
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cek-tiket-halaman .ct-input::placeholder {
+  /* Tanpa opacity: placeholder memuat contoh format kode, jadi harus tetap
+     memenuhi 4,5:1 di atas latar putih. */
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-input:focus-visible {
+  border-color: var(--rs-accent);
+}
+
+.cek-tiket-halaman .ct-field--galat .ct-input {
+  border-color: var(--ct-galat);
+}
+
+.cek-tiket-halaman .ct-galat {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ct-galat);
+}
+
+.cek-tiket-halaman .ct-galat:empty {
+  display: none;
+}
+
+.cek-tiket-halaman .ct-kirim {
+  min-height: 56px;
+  padding: 0 26px;
+}
+
+.cek-tiket-halaman .ct-hint {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-hint code {
+  font-family: var(--ct-mono);
+  font-size: 0.9em;
+  color: var(--rs-text-heading);
+}
+
+/* ---------- Hasil pengecekan sungguhan ---------- */
+
+.cek-tiket-halaman .ct-hasil {
+  margin-top: clamp(28px, 4vw, 40px);
+}
+
+.cek-tiket-halaman .ct-memuat {
+  font-size: 0.92rem;
+  color: var(--rs-text-lembut);
+}
+
+/* Satu animasi masuk yang sama dipakai hasil sungguhan maupun contoh. */
+@keyframes ct-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cek-tiket-halaman .ct-masuk {
+  animation: ct-masuk 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Keadaan akhir harus sama untuk pembaca yang mengurangi gerak dan untuk
+   hasil cetak: tidak ada satu pun frame transparan. */
+@media (prefers-reduced-motion: reduce) {
+  .cek-tiket-halaman .ct-masuk {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .cek-tiket-halaman .ct-masuk {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cek-tiket-halaman .ct-panel {
+  min-height: 220px;
+  padding: clamp(20px, 3.5vw, 34px);
+  border: 1px solid var(--rs-gray-300);
+  border-radius: var(--rs-radius-card);
+  background-color: var(--rs-section-light);
+}
+
+.cek-tiket-halaman .ct-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 3px 10px;
+  border: 1px solid var(--rs-gray-300);
+  border-radius: var(--rs-radius-pill);
+  background-color: var(--rs-white);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--rs-text-heading);
+}
+
+.cek-tiket-halaman .ct-titik {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--rs-accent);
+}
+
+.cek-tiket-halaman .ct-titik--hilang {
+  background-color: var(--ct-galat);
+}
+
+.cek-tiket-halaman .ct-titik--db {
+  background-color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-kode {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+}
+
+.cek-tiket-halaman .ct-kode b {
+  font-family: var(--ct-mono);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rs-accent-teks);
+  overflow-wrap: anywhere;
+}
+
+.cek-tiket-halaman .ct-kode small {
+  font-family: var(--ct-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-jejak {
+  list-style: none;
+  max-width: 56ch;
+  margin: 0;
+  padding: 0;
+}
+
+.cek-tiket-halaman .ct-jejak li {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rs-gray-300);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-jejak li.ct-selesai {
+  color: var(--rs-text-body);
+}
+
+.cek-tiket-halaman .ct-waktu {
+  font-family: var(--ct-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cek-tiket-halaman .ct-tanda {
+  font-weight: 700;
+  color: var(--rs-accent-teks);
+}
+
+.cek-tiket-halaman .ct-hasil-judul {
+  max-width: 24ch;
+  margin: 0 0 10px;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cek-tiket-halaman .ct-isi {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--rs-text-body);
+}
+
+.cek-tiket-halaman .ct-pulih {
+  list-style: none;
+  max-width: 58ch;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.cek-tiket-halaman .ct-pulih li {
+  position: relative;
+  padding: 10px 0 10px 18px;
+  border-top: 1px solid var(--rs-gray-300);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--rs-text-body);
+}
+
+.cek-tiket-halaman .ct-pulih li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--ct-galat);
+}
+
+.cek-tiket-halaman .ct-pulih code,
+.cek-tiket-halaman .ct-catatan-db code {
+  font-family: var(--ct-mono);
+  font-size: 0.85em;
+  color: var(--rs-text-heading);
+}
+
+.cek-tiket-halaman .ct-catatan-db {
+  /* Panel hasil sudah berborder dan berlatar. Catatan ini sengaja tidak
+     membuat permukaan ketiga; cukup dipisah dengan garis atas. */
+  max-width: 62ch;
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rs-gray-300);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-catatan-kaki {
+  max-width: 62ch;
+  margin: 24px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-catatan-kaki a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-weight: 600;
+  color: var(--rs-accent-teks);
+}
+
+/* ---------- Contoh tampilan, terpisah dari hasil fetch ---------- */
+
+.cek-tiket-halaman .ct-contoh {
+  margin-top: clamp(36px, 6vw, 64px);
+  padding-top: 20px;
+  border-top: 1px solid var(--rs-gray-300);
+}
+
+.cek-tiket-halaman .ct-contoh-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cek-tiket-halaman .ct-contoh-label {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--rs-text-lembut);
+}
+
+.cek-tiket-halaman .ct-pilih {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cek-tiket-halaman .ct-chip {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--rs-gray-300);
+  border-radius: var(--rs-radius-pill);
+  background-color: transparent;
+  color: var(--rs-text-lembut);
+  font-family: var(--rs-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cek-tiket-halaman .ct-chip:hover {
+  border-color: var(--rs-accent);
+  color: var(--rs-text-heading);
+}
+
+.cek-tiket-halaman .ct-chip[aria-pressed="true"] {
+  border-color: var(--rs-accent);
+  background-color: var(--rs-accent);
+  color: var(--rs-white);
+}
+
+.cek-tiket-halaman .ct-contoh .ct-panel {
+  min-height: 0;
+  margin-top: 18px;
+}
+
+@media (max-width: 560px) {
+  /* FAB aksi cepat melayang di kanan bawah; beri ruang supaya tidak menutup
+     tombol "Periksa kode" di lipatan. */
+  .cek-tiket-halaman .ct-lookup {
+    padding-right: 56px;
+  }
+
+  .cek-tiket-halaman .ct-lookup .ct-kirim {
+    width: 100%;
+  }
+
+  .cek-tiket-halaman .ct-jejak li {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .cek-tiket-halaman .ct-panel {
+    padding: 20px 18px;
+  }
+}

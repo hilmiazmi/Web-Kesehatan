@@ -9,22 +9,14 @@ vi.mock("@/server/db/client", () => ({ dbOrNull: vi.fn() }));
 const dbClient = await import("@/server/db/client");
 
 /**
- * Penghitung rate limit sesudah formulir tersimpan.
+ * Rate limit pada endpoint formulir tidak boleh dikosongkan oleh kiriman yang
+ * berhasil. Sebelumnya `resetLimit` dipanggil setelah setiap tulis sukses,
+ * dengan alasan jaringan bersama. Itu membuka bypass: pengirim spam cukup
+ * mengirim data valid agar haknya dikembalikan, lalu mengirim lagi tanpa batas.
  *
- * `resetLimit` sudah ada di modul rate limit, dan komentar di sana sudah
- * menjelaskan bahwa pemanggilnya Hendaknya ada. Tapi tidak ada satu pun
- * berkas yang memanggilnya, jadi batas lima permintaan per menit berlaku
- * juga untuk orang yang sudah berhasil mendaftar.
- *
- * Ini bukan kasus yang jarang di Indonesia: kantor, kampus, dan jaringan
- * seluler berbagi satu alamat IP publik. Lima orang yang mendaftar dari
- * satu jaringan membuat orang berikutnya terkunci tanpa pernah melakukan
- * kesalahan.
- *
- * Yang diuji di sini bukan `resetLimit` itu sendiri, tapi kapan
- * `jalankanForm` memanggilnya. Reset yang terlalu longgar lebih berbahaya
- * daripada tidak ada reset sama sekali: kalau dipanggil pada permintaan
- * yang gagal, penyerang dapat mencoba tanpa batas.
+ * Yang diuji di sini adalah batas tetap berlaku untuk semua jalur — sukses,
+ * gagal validasi, maupun honeypot. Batas bawaan sudah dinaikkan supaya jaringan
+ * kantor/kampus tetap terlayani tanpa perlu pengecualian.
  */
 
 const LINGKUNGAN = {
@@ -69,7 +61,7 @@ afterEach(() => {
 });
 
 describe("jalankanForm dan rate limit", () => {
-  it("mengosongkan penghitung setelah pendaftaran tersimpan", async () => {
+  it("tidak mengosongkan penghitung setelah pendaftaran berhasil", async () => {
     const alamat = "10.1.1.1";
 
     for (let i = 0; i < 3; i += 1) {
@@ -81,23 +73,23 @@ describe("jalankanForm dan rate limit", () => {
       );
     }
 
-    // Empat pendaftaran berturut-turut dari satu alamat. Kalau penghitung
-    // tidak dikosongkan, permintaan keempat sudah terlampaui.
-    const hasil = await jalankanForm(
-      permintaan(alamat, { nama: "Sah" }),
-      ENDPOINT,
-      "appointment",
-      async () => ({ ok: true }),
-    );
+    // Kalau kiriman sukses mengosongkan penghitung, permintaan keempat ini
+    // masih lolos. Itu bypass yang harus ditutup.
+    await expect(
+      jalankanForm(
+        permintaan(alamat, { nama: "Sah" }),
+        ENDPOINT,
+        "appointment",
+        async () => ({ ok: true }),
+      ),
+    ).rejects.toBeInstanceOf(ApiError);
 
-    expect(hasil).toEqual({ ok: true });
-    expect(penghitung(alamat, ENDPOINT)).toBe(0);
+    expect(penghitung(alamat, ENDPOINT)).toBe(3);
   });
 
-  it("tidak mengosongkan penghitung saat pendaftaran ditolak", async () => {
+  it("permintaan yang gagal validasi tetap memakai haknya", async () => {
     const alamat = "10.2.2.2";
 
-    // Satu yang berhasil: haknya dikembalikan, penghitung kosong lagi.
     await jalankanForm(
       permintaan(alamat, { nama: "Awal" }),
       ENDPOINT,
@@ -105,7 +97,6 @@ describe("jalankanForm dan rate limit", () => {
       async () => ({ ok: true }),
     );
 
-    // Dua yang ditolak: keduanya memakai haknya dan tidak dikembalikan.
     for (let i = 0; i < 2; i += 1) {
       await expect(
         jalankanForm(permintaan(alamat, { nama: "Salah" }), ENDPOINT, "appointment", async () => {
@@ -114,11 +105,16 @@ describe("jalankanForm dan rate limit", () => {
       ).rejects.toBeInstanceOf(ApiError);
     }
 
-    // Kalau penolakan ikut mengembalikan hak, angka ini akan nol.
-    expect(penghitung(alamat, ENDPOINT)).toBe(2);
+    // Tiga permintaan sudah memakai hak, berhasil maupun gagal.
+    expect(penghitung(alamat, ENDPOINT)).toBe(3);
+    await expect(
+      jalankanForm(permintaan(alamat, { nama: "Sah" }), ENDPOINT, "appointment", async () => ({
+        ok: true,
+      })),
+    ).rejects.toBeInstanceOf(ApiError);
   });
 
-  it("tidak mengosongkan penghitung untuk permintaan honeypot", async () => {
+  it("permintaan honeypot tetap memakai haknya", async () => {
     const alamat = "10.3.3.3";
     let dipanggil = 0;
 
@@ -132,29 +128,30 @@ describe("jalankanForm dan rate limit", () => {
       },
     );
 
-    // Honeypot dijawab tanpa menyentuh database, jadi tidak ada yang
-    // tersimpan dan tidak ada hak yang dikembalikan.
+    // Honeypot dijawab tanpa menyentuh database, tetapi tetap satu permintaan.
     expect(dipanggil).toBe(0);
     expect(penghitung(alamat, ENDPOINT)).toBe(1);
   });
 
-  it("tetap menahan penyalahgunaan yang tidak pernah berhasil", async () => {
+  it("aleran kiriman valid tidak bisa melewati batas", async () => {
     const alamat = "10.4.4.4";
+    let berhasil = 0;
 
-    for (let i = 0; i < 3; i += 1) {
-      await jalankanForm(permintaan(alamat, { website: "x" }), ENDPOINT, "appointment", async () => ({
-        ok: true,
-      })).catch(() => undefined);
+    for (let i = 0; i < 10; i += 1) {
+      await jalankanForm(
+        permintaan(alamat, { nama: "Sah" }),
+        ENDPOINT,
+        "appointment",
+        async () => {
+          berhasil += 1;
+          return { ok: true };
+        },
+      ).catch(() => null);
     }
 
-    await expect(
-      jalankanForm(permintaan(alamat, { website: "x" }), ENDPOINT, "appointment", async () => ({
-        ok: true,
-      })),
-    ).rejects.toBeInstanceOf(ApiError);
-
-    // Batas tetap berlaku untuk penyerang yang tidak pernah berhasil
-    // menyimpan apa pun, jadi mengosongkan penghitung setelah berhasil
-    // tidak membuka jalan percobaan tanpa batas.
+    // Tiga pertama tersimpan, tujuh berikutnya ditolak. Tidak ada reset yang
+    // membuat kiriman keempat sampai kesepuluh tetap berhasil.
+    expect(penghitung(alamat, ENDPOINT)).toBe(3);
+    expect(berhasil).toBe(3);
   });
 });

@@ -11,6 +11,7 @@ import Footer from "@/components/layout/Footer";
 import BackToTop from "@/components/layout/BackToTop";
 import QuickActionBar from "@/components/layout/QuickActionBar";
 import { siteUrl } from "@/lib/site-url";
+import { SITE } from "@/data/navigation";
 
 /**
  * Poppins dipakai sebagai pengganti Gotham/Gotham Rounded.
@@ -37,12 +38,11 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "RSUD Contoh Sehat | Rumah Sehat Untuk Semua",
+    default: `${SITE.name} | ${SITE.tagline}`,
     // Pola judul mengikuti situs referensi: "<Judul> | <Nama RS> - <Tagline>"
-    template: "%s | RSUD Contoh Sehat",
+    template: `%s | ${SITE.name}`,
   },
-  description:
-    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang menyelenggarakan layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
+  description: SITE.description,
   keywords: [
     "rumah sakit",
     "RSUD",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "RSUD Contoh Sehat",
+    siteName: SITE.name,
   },
   robots: { index: true, follow: true },
 };

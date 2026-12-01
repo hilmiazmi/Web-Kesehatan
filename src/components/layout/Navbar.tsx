@@ -151,7 +151,7 @@ export default function Navbar() {
       )}
 
       <div className="container-fluid position-relative d-flex align-items-center justify-content-between header-nav-menu">
-        <Link href="/" className="logo d-flex align-items-center me-auto">
+        <Link prefetch={false} href="/" className="logo d-flex align-items-center me-auto">
           {/* Nama aksesibilitas diturunkan dari isi: teks terlihat di innerText
               memiliki pemisah baris antara nama dan tagline, sehingga
               aria-label yang dirangkai dengan spasi dinilai tidak cocok oleh
@@ -217,7 +217,7 @@ export default function Navbar() {
                 sebagai tombol di kanan header. */}
             {HEADER_CTAS.map((cta) => (
               <li key={cta.label} className="nav-mobile">
-                <Link href={cta.href}>{cta.label}</Link>
+                <Link prefetch={false} href={cta.href}>{cta.label}</Link>
               </li>
             ))}
           </ul>
@@ -240,6 +240,7 @@ export default function Navbar() {
         <div className="header-ctas d-none d-sm-flex">
           {HEADER_CTAS.map((cta) => (
             <Link
+              prefetch={false}
               key={cta.label}
               href={cta.href}
               className={`cta-btn btn ${cta.className}`}
@@ -306,6 +307,7 @@ function NavListItem({
     return (
       <li>
         <Link
+              prefetch={false}
           href={item.href}
           className={isActive ? "active" : ""}
           aria-current={isActive ? "page" : undefined}
@@ -325,6 +327,7 @@ function NavListItem({
           dinavigasi ke halaman induk. Di mobile tidak ada hover, sehingga klik
           akan mengubah state accordion. */}
       <Link
+              prefetch={false}
         href={item.href}
         className={isActive ? "active" : ""}
         aria-current={isActive ? "page" : undefined}

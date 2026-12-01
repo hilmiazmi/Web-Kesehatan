@@ -198,6 +198,13 @@ h6 {
   padding: var(--rs-padding-section);
 }
 
+/* Halaman yang sudah memuat kepala besar di dalam badan halaman tidak perlu
+   lagi 60px ruang atas `.section`; tanpa varian ini pernyataan pertama muncul
+   terlalu jauh di bawah breadcrumb. */
+.section--kepala {
+  padding-top: 24px;
+}
+
 /* Judul section dan garis dekoratif di bawahnya.
 
    Empat angka dekorasi diambil apa adanya dari `.section-title h2:before` dan

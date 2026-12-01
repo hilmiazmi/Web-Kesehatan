@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
@@ -53,6 +55,17 @@ export default function CardCarousel({
 }) {
   const slides = Array.isArray(children) ? children : [children];
   const kurangiGerak = useGerakDikurangi();
+  const swiperRef = useRef<SwiperInstance | null>(null);
+
+  // Preferensi reduced-motion baru diketahui setelah hidrasi. Mengubah prop
+  // tidak menghentikan instance yang sudah berjalan, jadi autoplay-nya diatur
+  // lewat instance yang disimpan onSwiper.
+  useEffect(() => {
+    const autoplay = swiperRef.current?.autoplay;
+    if (!autoplay) return;
+    if (kurangiGerak) autoplay.stop();
+    else autoplay.start();
+  }, [kurangiGerak]);
 
   const modules = [A11y, Pagination];
   if (showNavigation) modules.push(Navigation);
@@ -69,7 +82,6 @@ export default function CardCarousel({
         spaceBetween={25}
         slidesPerView={slidesPerView ?? 1}
         navigation={showNavigation}
-        pagination={{ clickable: true }}
         autoplay={
           autoplay && !kurangiGerak
             ? { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }
@@ -80,8 +92,30 @@ export default function CardCarousel({
             ? undefined
             : { 576: { slidesPerView: 2 }, 992: { slidesPerView: 4 } }
         }
+        pagination={{ clickable: false }}
         role="region"
         aria-label={label}
+        onSwiper={(swiper) => {
+          swiperRef.current = swiper;
+          const paginasi = swiper.el.querySelector<HTMLElement>(".swiper-pagination");
+          paginasi?.addEventListener("click", (acara) => {
+            const bullet = (acara.target as HTMLElement).closest<HTMLElement>(
+              ".swiper-pagination-bullet",
+            );
+            if (!bullet) return;
+            const indeks = [...paginasi.children].indexOf(bullet);
+            if (indeks >= 0) {
+              if (swiper.params.loop) swiper.slideToLoop(indeks);
+              else swiper.slideTo(indeks);
+            }
+          });
+        }}
+        a11y={{
+          enabled: true,
+          prevSlideMessage: "Slide sebelumnya",
+          nextSlideMessage: "Slide berikutnya",
+          paginationBulletMessage: "Ke slide {{index}}",
+        }}
       >
         {slides.map((slide, i) => (
           <SwiperSlide key={i}>{slide}</SwiperSlide>

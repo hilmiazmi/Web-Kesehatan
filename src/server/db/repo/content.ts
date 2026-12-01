@@ -23,6 +23,7 @@ import {
   testimonials,
 } from "../schema";
 import { render, truncateWords } from "../../markdown";
+import { IDENTITAS, alamatSatuBaris } from "../../../data/identitas";
 import { isoWeekday } from "./appointments";
 import { parseIsoDate } from "../../validation";
 import { ApiError } from "../../api/error";
@@ -975,21 +976,27 @@ export type SettingBundle = {
   footer_note: string;
 };
 
-/** Nilai bawaan setiap pengaturan, dipakai kalau barisnya belum ada. */
+/**
+ * Nilai bawaan setiap pengaturan, dipakai kalau barisnya belum ada.
+ *
+ * Sebelumnya nilai ini berbeda dari yang tampil di halaman publik: alamat,
+ * telepon, WhatsApp, dan emailnya adalah versi fiktif lain. Sekarang keduanya
+ * membaca `identitas.ts`, supaya panel admin dan situs tidak menampilkan dua
+ * identitas yang berbeda.
+ */
 export const SETTING_DEFAULTS = {
-  hospital_name: "RSUD Contoh Sehat",
-  tagline: "Rumah Sehat Untuk Semua",
-  hospital_type: "Rumah Sakit Umum Daerah Tipe B",
-  address: "Jalan Contoh Sehat Nomor 1, Jakarta Selatan",
-  phone: "(021) 5000 0000",
-  whatsapp: "+6280000000000",
-  email: "info@contoh-sehat.test",
-  outpatient_hours: "Senin sampai Jumat, 07.30 sampai 14.00",
-  emergency_note: "Instalasi gawat darurat 24 jam",
+  hospital_name: IDENTITAS.nama,
+  tagline: IDENTITAS.tagline,
+  hospital_type: IDENTITAS.jenis,
+  address: alamatSatuBaris(),
+  phone: IDENTITAS.telepon,
+  whatsapp: IDENTITAS.whatsapp,
+  email: IDENTITAS.email,
+  outpatient_hours: IDENTITAS.jamRawatJalan,
+  emergency_note: IDENTITAS.catatanIgd,
   map_embed_url: null as string | null,
   social_links: [] as SocialLink[],
-  footer_note:
-    "Situs demo untuk keperluan portofolio. Nama, kontak, dan seluruh isi bersifat fiktif.",
+  footer_note: IDENTITAS.catatanFooter,
 } as const;
 
 /** Key yang boleh ditulis lewat `PUT /admin/settings`. */

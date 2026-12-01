@@ -27,12 +27,12 @@ export const dynamic = "force-dynamic";
  *
  * Batasnya sama dengan endpoint formulir, jadi orang yang sedang memeriksa
  * status tiket-tiket yang berbeda tidak akan ikut terkunci oleh satu penyerang
- * lain di alamat yang sama: satu alamat bisa lima permintaan per menit untuk
- * endpoint ini.
+ * lain di alamat yang sama: satu alamat bisa dua puluh permintaan per menit
+ * untuk endpoint ini.
  *
- * `resetLimit` sengaja tidak dipanggil, berbeda dari endpoint tulis. Permintaan
- * baca tidak mengubah apa pun, jadi tidak ada alasan untuk menghapus jejaknya
- * hanya karena jawabannya 404.
+ * Penghitung tidak dikosongkan, seperti pada endpoint tulis. Reset setelah
+ * sukses membuka bypass, dan permintaan baca tidak mengubah apa pun sehingga
+ * tidak ada alasan untuk menghapus jejaknya hanya karena jawabannya 404.
  */
 export async function GET(
   request: NextRequest,

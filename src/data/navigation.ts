@@ -10,6 +10,7 @@
  */
 
 import { NAV_PPID_CHILDREN } from "./ppid-nav";
+import { IDENTITAS } from "./identitas";
 
 export type NavChild = {
   label: string;
@@ -185,17 +186,10 @@ export const FOOTER_LINKS = [
 ];
 
 /**
- * Alamat yang tampil di footer.
- *
- * Dipisah dari komponen supaya tidak ada alamat yang ditulis langsung di
- * markup. Isinya fiktif, bukan alamat rumah sakit nyata.
+ * Alamat yang tampil di footer. Diambil dari `identitas.ts`, satu-satunya tempat
+ * yang perlu disunting saat data asli sudah tersedia.
  */
-export const FOOTER_ADDRESS = [
-  "Jl. Contoh No. 123",
-  "Ragunan, Pasar Minggu",
-  "Jakarta Selatan, DKI Jakarta",
-  "Indonesia 12560",
-];
+export const FOOTER_ADDRESS: string[] = [...IDENTITAS.alamat];
 
 /**
  * Isi blok "Link Terkait" di footer.
@@ -214,27 +208,26 @@ export const FOOTER_RELATED = [
   { label: "Tentang Kami", href: "/tentang-kami" },
 ];
 
-/** Kontak di topbar. Fiktif, bukan data asli. */
+/** Kontak di topbar. Sumbernya `identitas.ts`, bukan literal di sini. */
 export const CONTACT = {
-  phone: "021 0000 0000",
-  phoneHref: "tel:+622100000000",
-  whatsapp: "+62 000 0000 0000",
-  whatsappHref: "https://wa.me/620000000000",
-  email: "info@rsudcontoh.go.id",
+  phone: IDENTITAS.telepon,
+  phoneHref: IDENTITAS.teleponHref,
+  whatsapp: IDENTITAS.whatsapp,
+  whatsappHref: IDENTITAS.whatsappHref,
+  email: IDENTITAS.email,
 };
 
-/** Tautan sosial media. */
-export const SOCIALS = [
-  { icon: "bi-facebook", href: "https://facebook.com", label: "Facebook", kelas: "social-facebook" },
-  { icon: "bi-twitter-x", href: "https://x.com", label: "X", kelas: "social-x" },
-  { icon: "bi-instagram", href: "https://instagram.com", label: "Instagram", kelas: "social-instagram" },
-  { icon: "bi-youtube", href: "https://youtube.com", label: "YouTube", kelas: "social-youtube" },
-];
+/** Tautan sosial media, mengikuti identitas yang sama. */
+export const SOCIALS: readonly {
+  icon: string;
+  href: string;
+  label: string;
+  kelas: string;
+}[] = IDENTITAS.sosial;
 
-/** Identitas situs. Nama fiktif, bisa diubah nanti lewat konfigurasi. */
+/** Identitas situs. Nama fiktif sebelum diganti di `identitas.ts`. */
 export const SITE = {
-  name: "RSUD Contoh Sehat",
-  tagline: "Rumah Sehat Untuk Semua",
-  description:
-    "RSUD Contoh Sehat merupakan rumah sakit pemerintah daerah tipe B yang menyelenggarakan layanan kesehatan primer dan rujukan bagi warga Jabodetabek.",
+  name: IDENTITAS.nama,
+  tagline: IDENTITAS.tagline,
+  description: IDENTITAS.deskripsi,
 };

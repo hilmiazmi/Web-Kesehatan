@@ -1,4 +1,5 @@
 import { CONTACT, FOOTER_ADDRESS } from "@/data/navigation";
+import { IDENTITAS } from "@/data/identitas";
 import { humanize, resolveTrail } from "@/lib/nav-path";
 import { collectSitemapPaths } from "@/lib/sitemap";
 import type { IsiHalaman } from "./types";
@@ -55,7 +56,7 @@ export const UTAMA: Record<string, IsiHalaman> = {
         baris: [
           ["Telepon", CONTACT.phone],
           ["Surel", CONTACT.email],
-          ["Rawat jalan", "Senin sampai Jumat, 07.30 sampai 14.00"],
+          ["Rawat jalan", IDENTITAS.jamRawatJalan],
           ["Gawat darurat", "Buka 24 jam"],
         ],
       },

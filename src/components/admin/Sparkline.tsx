@@ -28,6 +28,27 @@ const H = 34;
 const PAD = 3;
 
 /**
+ * Warna garis saat arahnya turun. Panel admin tidak mengikuti situs acuan di
+ * sini, jadi nilainya dipilih untuk kontras yang cukup di atas kartu putih,
+ * bukan hasil pengukuran token beranda.
+ */
+const WARNA_TURUN = "#b4521a";
+
+/**
+ * Id gradien yang unik untuk setiap deret. Dulu id-nya hanya memakai jumlah
+ * titik dan tanggal pertama, sehingga dua grafik bulanan dengan rentang sama
+ * bertabrakan dan area keduanya memakai definisi yang sama.
+ */
+function idGradien(label: string, data: readonly TitikSparkline[]): string {
+  const sumber = `${label}|${data.map((d) => `${d.date}:${d.total}`).join(",")}`;
+  let h = 0;
+  for (let i = 0; i < sumber.length; i += 1) {
+    h = (Math.imul(h, 31) + sumber.charCodeAt(i)) | 0;
+  }
+  return `spark-${(h >>> 0).toString(36)}`;
+}
+
+/**
  * Susun titik-titik garis dari data harian.
  *
  * Rentang Y selalu dari nol ke nilai terbesar, bukan dari minimum ke maksimum.
@@ -77,8 +98,10 @@ export default function Sparkline({
   const akhir = titik[titik.length - 1].y;
   const naik = akhir < awal;
   const arah = naik ? "cenderung naik" : "cenderung turun";
+  const warna = naik ? "var(--rs-accent)" : WARNA_TURUN;
+  const terakhir = data[data.length - 1];
 
-  const gradien = `spark-${data.length}-${data[0].date}`;
+  const gradien = idGradien(label, data);
 
   return (
     <svg
@@ -87,15 +110,15 @@ export default function Sparkline({
       width={W}
       height={H}
       role="img"
-      aria-label={`${label}: ${arah}. ${data.map((d) => `${d.date} ${d.total}`).join(", ")}`}
+      aria-label={`${label}: ${arah}. Titik terakhir ${terakhir.date}, ${terakhir.total}.`}
       focusable="false"
     >
       <defs>
         {/* Area memakai gradien turun ke transparan, supaya garisnya yang
             jadi cerita utama dan isinya hanya pemberat. */}
         <linearGradient id={gradien} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--rs-accent)" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="var(--rs-accent)" stopOpacity="0" />
+          <stop offset="0%" stopColor={warna} stopOpacity="0.28" />
+          <stop offset="100%" stopColor={warna} stopOpacity="0" />
         </linearGradient>
       </defs>
 
@@ -104,7 +127,7 @@ export default function Sparkline({
       <polyline
         points={pathTitik(titik)}
         fill="none"
-        stroke="var(--rs-accent)"
+        stroke={warna}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -115,7 +138,7 @@ export default function Sparkline({
         cx={titik[titik.length - 1].x}
         cy={titik[titik.length - 1].y}
         r="3"
-        fill="var(--rs-accent)"
+        fill={warna}
         stroke="#fff"
         strokeWidth="1.5"
       />

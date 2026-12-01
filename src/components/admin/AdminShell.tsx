@@ -1,6 +1,8 @@
 import type { Role, SessionClaims } from "@/server/auth/session";
 import { canEditContent, canManageUsers } from "@/server/auth/session";
 import AdminNav from "@/components/admin/AdminNav";
+import AdminBreadcrumb from "@/components/admin/AdminBreadcrumb";
+import AdminMenuButton from "@/components/admin/AdminMenuButton";
 import LogoutButton from "@/components/admin/LogoutButton";
 import type { TableSummary } from "@/components/admin/types";
 
@@ -28,7 +30,7 @@ export default function AdminShell({
 }) {
   return (
     <div className="admin-shell">
-      <aside className="admin-side">
+      <aside className="admin-side" id="admin-sidebar">
         <div className="admin-brand">
           <strong>Panel Admin</strong>
           <span>RSUD Contoh Sehat</span>
@@ -56,6 +58,7 @@ export default function AdminShell({
             sampai ke isi halaman. */}
         <a className="admin-skip" href="#admin-isi">Lewati menu ke isi</a>
         <div className="admin-top">
+          <AdminMenuButton />
           <strong>Panel Admin</strong>
           <div className="admin-user">
             {/* Inisial nama sebagai avatar. Dibuat di server dari huruf
@@ -69,7 +72,10 @@ export default function AdminShell({
           </div>
         </div>
 
-        <div className="admin-body" id="admin-isi">{children}</div>
+        <div className="admin-body" id="admin-isi">
+          <AdminBreadcrumb tables={tables} inboxKinds={inboxKinds} />
+          {children}
+        </div>
       </div>
     </div>
   );

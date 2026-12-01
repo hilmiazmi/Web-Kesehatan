@@ -1,5 +1,6 @@
 import { ApiError } from "./api/error";
 import { config } from "./config";
+import { isoHariIni } from "../lib/jadwal";
 import { surelValid, teleponServerValid } from "../lib/validasi-umum";
 
 /**
@@ -226,8 +227,11 @@ export function dateIso(
 /**
  * Pastikan tanggal berada di antara `minDays` dan `maxDays` dari hari ini.
  *
- * Perbandingan dilakukan di server memakai tanggal UTC, jadi hasilnya tidak
- * bergantung pada zona waktu server yang kebetulan berubah.
+ * "Hari ini" adalah hari di WIB, bukan hari UTC mesin. Klien menghitung tanggal
+ * minimum dengan offset UTC+7 yang sama (`isoHariIni()` di `src/lib/jadwal.ts`).
+ * Kalau server memakai UTC, antara pukul 00.00 dan 06.59 WIB server mengira hari
+ * ini masih kemarin, sehingga tanggal yang valid di klien ditolak 422. Memakai
+ * satu definisi yang sama di kedua sisi menutup jendela tujuh jam itu.
  */
 export function dateWithinDays(
   errors: Errors,
@@ -240,10 +244,8 @@ export function dateWithinDays(
   const min = minDays ?? minLeadDays;
   const max = maxDays ?? maxLeadDays;
 
-  const today = new Date();
-  const awal = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
-  );
+  const [tahun, bulan, hari] = isoHariIni().split("-").map(Number);
+  const awal = new Date(Date.UTC(tahun!, bulan! - 1, hari!));
 
   const hariIni = awal.getTime() / 86_400_000;
   const hariDipilih = date.getTime() / 86_400_000;

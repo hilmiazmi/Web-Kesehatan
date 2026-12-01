@@ -51,6 +51,7 @@ import {
   type EntriRuteDinamis,
 } from "../src/lib/nav-path";
 import { getPublicArticles } from "../src/lib/content-loader";
+import { IDENTITAS } from "../src/data/identitas";
 
 /** Akar HTML hasil prerender. Hanya `.html` statis, bukan `.rsc` atau `.meta`. */
 const AKAR = path.join(process.cwd(), ".next", "server", "app");
@@ -125,12 +126,11 @@ const EKSTENSI_ASET = /\.(?:ico|png|jpe?g|svg|webp|avif|gif|txt|xml|webmanifest|
  * ketidakbergantungannya itu yang membuatnya masih bisa dipakai saat modul
  * data sedang rusak.
  *
- * Konsekuensinya ada yang harus diingat: kalau nama rumah sakit diubah,
- * nilai di `src/app/layout.tsx` dan nilai di sini harus berubah bersama. Kalau
- * hanya salah satu, setiap halaman akan dilaporkan punya judul dobel, dan itu
- * lebih mudah daripada diam-diam kehilangan pemeriksaan.
+ * Konsekuensinya ada yang harus diingat: kalau nama rumah sakit diubah, cukup
+ * sunting `src/data/identitas.ts`. `layout.tsx` dan skrip ini sama-sama membaca
+ * dari situ, jadi tidak ada dua nilai yang bisa melenceng.
  */
-const NAMA_RS = "RSUD Contoh Sehat";
+const NAMA_RS = IDENTITAS.nama;
 
 /**
  * Halaman yang `<title>`-nya memang menyebut nama rumah sakit lebih dari sekali.

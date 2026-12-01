@@ -23,6 +23,7 @@ import * as schema from "@/server/db/schema";
 import { hashPassword } from "@/server/auth/password";
 import { Errors, email as validateEmail } from "@/server/validation";
 import { TABEL_SEED, VERSI_SEED, kembalikanWaktu, namaSql, type IsiSeed } from "./seed-data";
+import { IDENTITAS, alamatSatuBaris } from "../src/data/identitas";
 
 const BERKAS = "scripts/seed-data.json";
 
@@ -36,6 +37,67 @@ const BERKAS = "scripts/seed-data.json";
 const BATCH = 50;
 
 type Baris = Record<string, unknown>;
+
+/**
+ * Baris `site_settings` yang nilainya mengikuti `identitas.ts`.
+ *
+ * Berkas seed menyimpan salinan nilai agar bisa dibaca tanpa menjalankan kode,
+ * tetapi salinan itu bisa melenceng dari modul identitas. Menyatukannya saat
+ * seed dijalankan membuat database baru selalu memakai data yang sama dengan
+ * halaman publik.
+ *
+ * `ON CONFLICT DO NOTHING` tetap berlaku: baris yang sudah ada tidak ditimpa.
+ * Itu disengaja, supaya pengaturan yang diedit admin tidak hilang saat seed
+ * dijalankan ulang.
+ */
+const NILAI_IDENTITAS: Record<string, string> = {
+  hospital_name: IDENTITAS.nama,
+  tagline: IDENTITAS.tagline,
+  hospital_type: IDENTITAS.jenis,
+  address: alamatSatuBaris(),
+  phone: IDENTITAS.telepon,
+  whatsapp: IDENTITAS.whatsapp,
+  email: IDENTITAS.email,
+  outpatient_hours: IDENTITAS.jamRawatJalan,
+  emergency_note: IDENTITAS.catatanIgd,
+  footer_note: IDENTITAS.catatanFooter,
+};
+
+function samakanIdentitas(baris: Baris[]): Baris[] {
+  return baris.map((satu) => {
+    const kunci = satu.key;
+    if (typeof kunci !== "string") return satu;
+    const nilai = NILAI_IDENTITAS[kunci];
+    return nilai === undefined ? satu : { ...satu, value: nilai };
+  });
+}
+
+/**
+ * Halaman kontak di database juga menyimpan alamat dan telepon, kali ini di
+ * dalam Markdown. Dibangun ulang dari identitas yang sama supaya halaman itu
+ * tidak menampilkan data lama setelah identitas diganti.
+ */
+function samakanHalaman(baris: Baris[]): Baris[] {
+  return baris.map((satu) =>
+    satu.slug === "kontak" ? { ...satu, bodyMarkdown: markdownKontak() } : satu,
+  );
+}
+
+function markdownKontak(): string {
+  return [
+    "## Alamat",
+    "",
+    `${alamatSatuBaris()}.`,
+    "",
+    "## Telepon",
+    "",
+    IDENTITAS.telepon,
+    "",
+    "## Jam layanan",
+    "",
+    "Senin sampai Jumat untuk rawat jalan, 24 jam untuk gawat darurat.",
+  ].join("\n");
+}
 
 function gagal(pesan: string): never {
   console.error(`\nGAGAL: ${pesan}`);
@@ -137,7 +199,13 @@ async function main(): Promise<void> {
       console.warn(`PERINGATAN tabel ${namaSql(nama)} tidak ada di berkas seed.`);
       continue;
     }
-    await isiTabel(db!, nama, baris);
+    const disamakan =
+      nama === "siteSettings"
+        ? samakanIdentitas(baris)
+        : nama === "pages"
+          ? samakanHalaman(baris)
+          : baris;
+    await isiTabel(db!, nama, disamakan);
   }
 
   await closeDb();

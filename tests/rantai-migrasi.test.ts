@@ -91,6 +91,19 @@ describe("jurnal migrasi", () => {
     }
   });
 
+  it("setiap berkas SQL terdaftar di jurnal", () => {
+    // Kebalikan dari tes di atas, dan justru yang paling sering terlewat.
+    // `0009_admissions_updated_at.sql` pernah ada di repo tanpa entri jurnal,
+    // sehingga `bun run db:migrate` tidak pernah memasang trigger-nya di
+    // produksi. Berkas yang tidak terdaftar tidak punya jalan untuk dijalankan.
+    const terdaftar = new Set(jurnal.entries.map((e) => `${e.tag}.sql`));
+    const berkasSql = readdirSync(path.join(AKAR, "drizzle")).filter((f) =>
+      f.endsWith(".sql"),
+    );
+    const yatim = berkasSql.filter((f) => !terdaftar.has(f));
+    expect(yatim, "berkas SQL yang tidak terdaftar di _journal.json").toEqual([]);
+  });
+
   it("entri terakhir punya snapshot, sebab generate membandingkan dari situ", () => {
     // Bukan "setiap entri": migrasi `--custom` (trigger, fungsi) sengaja tidak
     // menghasilkan snapshot, dan itu perilaku drizzle-kit yang benar. Yang wajib

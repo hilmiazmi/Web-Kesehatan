@@ -337,7 +337,9 @@ describe("getPublicArticle", () => {
     const hasil = await getPublicArticle(ARTICLES[0].slug);
 
     expect(hasil?.slug).toBe(ARTICLES[0].slug);
-    expect(hasil?.bodyHtml).toBeUndefined();
+    // Artikel statis kini memuat dua heading supaya daftar isi bekerja juga
+    // di mode snapshot. Paragraf tetap disediakan sebagai cadangan.
+    expect(hasil?.bodyHtml).toContain("<h2>");
     expect(hasil?.paragraphs?.length).toBeGreaterThan(0);
   });
 

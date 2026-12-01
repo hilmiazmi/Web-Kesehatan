@@ -93,3 +93,7 @@ hallmark/
 
 # Log internal skill Hallmark, bukan artefak proyek
 .hallmark/
+
+# Showcase Impeccable: eksperimen desain lokal, bukan bagian dari aplikasi.
+# Jangan sampai ikut ter-commit atau ter-push ke GitHub.
+/redesign/

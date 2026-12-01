@@ -6,7 +6,7 @@ import { DetailLayout, JUDUL_LAYANAN } from "@/components/pelayanan/DetailLayout
 import DoctorCard from "@/components/pelayanan/DoctorCard";
 import { CLINIC_DETAILS, type ClinicDetail } from "@/data/clinics";
 import { gabungTeks } from "@/data/halaman";
-import { DOCTORS } from "@/data/doctors";
+import { type Doctor } from "@/data/doctors";
 import { doctorsForClinic } from "@/lib/poliklinik";
 import { fotoKlinik, photo } from "@/data/images";
 
@@ -22,17 +22,19 @@ import { fotoKlinik, photo } from "@/data/images";
  */
 export function ClinicDetailBody({
   detail,
+  semuaDokter = [],
 }: {
   detail: ClinicDetail & { clinicSlug: string; clinicName: string };
+  semuaDokter?: Doctor[];
 }) {
   // Foto dipilih dari nama klinik, bukan dari posisinya di daftar: posisi tidak
   // tahu isi klinik dan bisa memberi Klinik Mata foto apotek atau MRI.
   const foto = fotoKlinik(detail.name);
 
-  // Dibaca di server, jadi DOCTORS tidak ikut masuk bundel browser. Daftar
-  // dokter hanya ada pada klinik yang menandai spesialisasinya; klinik lain
-  // tetap punya halaman detailnya tanpa blok ini.
-  const doctors = doctorsForClinic(detail, DOCTORS);
+  // Daftar dokter datang dari halaman server yang sudah memakai sumber tunggal
+  // `getPublicDoctors()`, bukan dari modul statis. Klinik yang tidak menandai
+  // spesialisasinya tetap punya halaman detail tanpa blok ini.
+  const doctors = doctorsForClinic(detail, semuaDokter);
 
   // Teks baca-nyaring hanya isi deskriptif yang statis: deskripsi, judul
   // bagian, daftar layanan, dan jam praktik. Kartu dokter tidak ikut karena

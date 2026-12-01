@@ -10,6 +10,7 @@ import {
 import { ARTICLES, MCU_PACKAGES, MCU_HOLIDAY_PACKAGES } from "@/data/home";
 import { DOCTORS, type Doctor, type Day } from "@/data/doctors";
 import { articleBody } from "@/data/article-body";
+import { render } from "@/server/markdown";
 import { NEWS_PHOTOS, photo } from "@/data/images";
 import { COVER_BERITA } from "@/data/cover-berita";
 
@@ -98,7 +99,7 @@ type BarisArtikelDetail = BarisArtikel & {
 const BATAS_BERITA = 200;
 
 /** Pemetaan hari ISO-8601 (1 = Senin) ke format hari bahasa Indonesia. */
-const HARI_MAP: Record<number, Day> = {
+export const HARI_MAP: Record<number, Day> = {
   1: "Senin",
   2: "Selasa",
   3: "Rabu",
@@ -199,11 +200,12 @@ export async function getPublicArticle(
 /**
  * Ambil daftar dokter dan jadwal praktiknya untuk halaman publik `/jadwal-dokter`.
  *
- * Menggabungkan dokter dari database dengan data statis `DOCTORS` bawaan.
- * Jika admin menambah atau mengubah dokter di database, data tersebut langsung
- * tersedia di halaman publik. Dokter statis tetap dipertahankan sebagai fallback
- * jika belum ada di database, sehingga seluruh poliklinik dan spesialisasi tetap
- * memiliki jadwal lengkap.
+ * Database (atau snapshotnya) adalah satu-satunya sumber saat mode live. Dulu
+ * hasilnya digabung dengan `DOCTORS` statis, tetapi slug keduanya tidak pernah
+ * cocok — slug DB dibuat dari `full_name`, slug statis dari gelar dan spesialis —
+ * sehingga semua 60 dokter statis ikut dan halaman menampilkan 114 dokter.
+ * Data statis tetap dipakai sebagai fallback bila database tidak terjangkau atau
+ * kosong, supaya situs tidak kehilangan seluruh daftar dokter.
  */
 export async function getPublicDoctors(): Promise<Doctor[]> {
   const db = koneksiKonten();
@@ -246,14 +248,7 @@ export async function getPublicDoctors(): Promise<Doctor[]> {
           };
         });
 
-        const slugAda = new Set(dariDb.map((d) => d.slug));
-        const gabungan = [...dariDb];
-        for (const statis of DOCTORS) {
-          if (!slugAda.has(statis.slug)) {
-            gabungan.push(statis);
-          }
-        }
-        return gabungan;
+        return dariDb;
       }
     } catch (err) {
       peringatkan("daftar dokter", err);
@@ -494,12 +489,29 @@ function dariStatis(slug: string): PublicArticleDetail | null {
   const artikel = ARTICLES.find((a) => a.slug === slug);
   if (!artikel) return null;
 
+  const paragraf = articleBody(artikel.title, artikel.excerpt);
+  // Artikel statis juga perlu struktur yang bisa dipindai. Dua heading ini
+  // dibuat dari paragraf yang sudah ada, bukan dari klaim baru, supaya daftar
+  // isi tetap berfungsi di mode snapshot (Vercel pratinjau).
+  const markdown = [
+    paragraf[0],
+    "## Ringkasan layanan",
+    paragraf[1],
+    paragraf[2],
+    "## Informasi berikutnya",
+    paragraf[3],
+    paragraf[4],
+  ]
+    .filter((bagian): bagian is string => typeof bagian === "string")
+    .join("\n\n");
+
   return {
     slug: artikel.slug,
     title: artikel.title,
     date: artikel.date,
     excerpt: artikel.excerpt,
-    paragraphs: articleBody(artikel.title, artikel.excerpt),
+    bodyHtml: render(markdown),
+    paragraphs: paragraf,
   };
 }
 

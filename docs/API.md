@@ -134,14 +134,16 @@ Sumber: `src/server/api/error.ts`.
 
 ### Rate limit
 
-- Bawaan **5 permintaan per 60 detik** per alamat IP **per endpoint**
+- Bawaan **20 permintaan per 60 detik** per alamat IP **per endpoint**
   (`RATE_LIMIT_MAX_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS`).
 - Alamat klien diambil dari entri **paling kanan** `x-forwarded-for` (yang
   ditambahkan proxy tepercaya), lalu `x-real-ip`.
-- Disimpan di memori proses, jadi tidak dibagi antar instance.
-- Endpoint formulir menyetel ulang penghitung hanya setelah data berhasil
-  tersimpan; permintaan gagal validasi tetap menghabiskan jatah.
-- Endpoint cek tiket juga dibatasi (kunci `tickets`) tetapi tidak menyetel ulang.
+- Disimpan di tabel `rate_limit_hits` supaya berlaku lintas instance; salinan
+  in-memory dipakai untuk jawaban instan dan mode snapshot.
+- Penghitung **tidak pernah dikosongkan**, termasuk setelah kiriman berhasil.
+  Reset setelah sukses membuka bypass: pengirim spam mengirim data valid agar
+  jatahnya dikembalikan, lalu mengirim lagi tanpa batas.
+- Endpoint cek tiket juga dibatasi (kunci `tickets`) dengan aturan yang sama.
 
 ### Honeypot
 

@@ -64,15 +64,48 @@ dari `src/data/`. Saat database hidup, artikel, dokter/jadwal, dan paket MCU
 diambil langsung lewat loader server (`src/lib/content-loader.ts`).
 
 ```bash
-docker compose up -d postgres   # PostgreSQL lokal, hanya mendengarkan di 127.0.0.1
+bun run db:docker               # satu perintah: Docker → migrasi → seed → dummy → status
+```
+
+Perintah di atas menjalankan, berurutan: `docker compose up -d --wait postgres`,
+migrasi `drizzle/000*.sql`, seed resmi, pengisian kiriman dummy uji, lalu
+`db:status`. Aman diulang: seed dan dummy memakai `ON CONFLICT DO NOTHING`.
+
+Kalau ingin menjalankan langkahnya satu per satu:
+
+```bash
+docker compose up -d --wait postgres
 bun run db:migrate              # jalankan drizzle/000*.sql
 bun run db:seed                 # isi data contoh
+bun run db:dummy                # kiriman dummy untuk menguji alur
 bun run db:status               # cek isi database
 bun run db:snapshot             # tulis ulang snapshot/*.json
 ```
 
+`drizzle-kit` adalah biner luar dan tidak mewarisi `.env.local` yang dimuat Bun.
+Karena itu `bun run db:docker` membaca `.env.local` sendiri dan meneruskannya ke
+anak proses. Kalau menjalankan `bun run db:migrate` langsung, ekspor env lebih
+dulu: `set -a && . ./.env.local && set +a`.
+
 `DATABASE_URL` di `.env.local` harus sama persis dengan nama service, user,
 kata sandi, dan database di `docker-compose.yml`.
+
+### Data dummy untuk pengujian
+
+`bun run db:dummy` mengisi tiga kiriman kritik-saran, dua respons survei, dan
+satu pendaftaran rawat jalan. Semuanya berlabel contoh dan tidak menimpa baris
+yang sudah ada. Kode tiket yang bisa dipakai di `/cek-tiket`:
+
+```
+KS-TEST2345   status baru
+KS-RUMAH234   sedang diproses
+KS-SARAN234   selesai
+```
+
+Kiriman itu juga muncul di inbox dan dasbor panel admin. Masuk memakai
+`SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` dari `.env.local` (jangan
+menuliskan kata sandi di dokumentasi atau commit). Setelah database siap,
+jalankan `bun run dev` lalu buka `http://localhost:3000`.
 
 Mode database ditentukan `API_MODE`, bukan oleh isi `DATABASE_URL`:
 
@@ -265,14 +298,15 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1054 test di 84 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+**1125 test di 95 berkas** memakai Vitest. Sebagian besar menguji logika murni:
 bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
 sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
-penolakan mode snapshot atas permintaan yang mengubah data. Dua berkas
-komponen memakai jsdom untuk teks-ke-suara dan baca-nyaring.
+penolakan mode snapshot atas permintaan yang mengubah data. Beberapa berkas
+komponen memakai jsdom untuk teks-ke-suara, baca-nyaring, panel admin mobile,
+form tiket, dan daftar isi artikel.
 
-Di atasnya ada **26 test end-to-end di 5 berkas** memakai Playwright, dijalankan
-dengan `bun run test:e2e`:
+Di atasnya ada **29 test end-to-end di 6 berkas** memakai Playwright, dijalankan
+dengan `bun run test:e2e` (3 test DB dilewati bila kredensial uji tidak diisi):
 
 | Berkas | Cakupan |
 |---|---|
@@ -281,6 +315,7 @@ dengan `bun run test:e2e`:
 | `e2e/offcanvas-mobile.test.ts` | Panel navigasi mobile di bawah 1200px |
 | `e2e/dialog-sweetalert.test.ts` | Dialog validasi dan penolakan pada formulir |
 | `e2e/alur-db.test.ts` | Alur yang menyentuh database, butuh PostgreSQL |
+| `e2e/fitur-baru.test.ts` | Cek tiket, filter jadwal, daftar isi, garis alur, reduced-motion, keyboard hero |
 
 E2E menutup sebagian dari tiga hal yang tadinya hanya bisa diperiksa manual.
 Yang **masih** harus diperiksa manual di browser: tata letak responsif di
@@ -342,12 +377,17 @@ harus dilakukan kalau kredensial terlanjur bocor. **Baca sebelum menyentuh
 6. **Kredensial development lokal ada di `docker-compose.yml`** — disengaja,
    karena database itu hanya mendengarkan di `127.0.0.1` dan nilainya bukan
    kunci ke mana pun. Nilai yang sama tidak boleh dipakai di produksi.
-7. **Dua daftar dokter sengaja berbeda.** `src/data/doctors.ts` memuat 60 dokter
-   untuk halaman publik (30 spesialisasi); seed dan snapshot database memuat
-   54 dokter dengan 18 spesialisasi. Halaman publik membaca `src/data/` agar
-   tetap tampil tanpa database. Menyatukannya memerlukan migrasi taksonomi
-   spesialisasi, bukan sekadar menyalin nama.
+7. **Satu sumber dokter di mode live.** `getPublicDoctors()` membaca database
+   (atau snapshotnya) dan tidak lagi menggabungkannya dengan `DOCTORS` statis;
+   dulu penggabungan itu menghasilkan 114 dokter karena slug keduanya tidak
+   pernah cocok. `src/data/doctors.ts` tetap dipakai sebagai fallback saat
+   database tidak terjangkau, dan untuk halaman yang di-prerender tanpa
+   database. Taksonomi spesialisasi statis (30) lebih luas dari seed (18), jadi
+   daftar publik saat live mengikuti isi database yang dapat diedit admin.
 8. **Rate limit memakai tabel `rate_limit_hits`.** Penghitung tersimpan di
-   database agar berlaku untuk banyak instance. Mode snapshot memakai penghitung
-   in-memory karena tidak ada tulisan yang perlu dilindungi. Logout menaikkan
+   database agar berlaku untuk banyak instance, dan tidak dikosongkan setelah
+   kiriman berhasil — reset seperti itu membuka bypass bagi pengirim spam.
+   Batas bawaan 20 permintaan per 60 detik per alamat per endpoint memberi
+   ruang bagi jaringan bersama. Mode snapshot memakai penghitung in-memory
+   karena tidak ada tulisan yang perlu dilindungi. Logout menaikkan
    `session_version`, sehingga cookie yang tersalin ikut cabut.

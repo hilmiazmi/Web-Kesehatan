@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DOCTORS } from "@/data/doctors";
+import { HARI_MAP } from "@/lib/content-loader";
 import { DAY_ORDER } from "@/lib/poliklinik";
 
 /**
@@ -109,6 +110,15 @@ describe("seed doctorSchedules menutup tujuh hari per spesialisasi", () => {
       const pasangan = `${baris.doctorId}#${baris.dayOfWeek}`;
       expect(kunci.has(pasangan)).toBe(false);
       kunci.add(pasangan);
+    }
+  });
+
+  it("HARI_MAP dan DAY_ORDER sepakat untuk nomor 1-7", () => {
+    // Nomor hari dari database melewati HARI_MAP sebelum menjadi nama hari.
+    // Kalau salah satu dari empat tempat ini berubah sendiri, halaman publik
+    // menampilkan jadwal sensorik satu hari bergeser tanpa ada yang melaporkan.
+    for (let nomor = 1; nomor <= 7; nomor += 1) {
+      expect(HARI_MAP[nomor]).toBe(DAY_ORDER[nomor - 1]);
     }
   });
 });

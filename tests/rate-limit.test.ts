@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  clearAll,
-  currentCount,
-  limitRequest,
-  resetLimit,
-} from "@/server/api/rate-limit";
+import { clearAll, limitRequest } from "@/server/api/rate-limit";
 import { ApiError } from "@/server/api/error";
 import { resetConfigCache } from "@/server/config";
 
@@ -90,16 +85,6 @@ describe("limitRequest", () => {
     for (let i = 0; i < 3; i += 1) await limitRequest(headers("10.0.0.1"), "feedbacks");
 
     await expect(limitRequest(headers("10.0.0.1"), "feedbacks")).resolves.toBeUndefined();
-  });
-});
-
-describe("resetLimit", () => {
-  it("mengosongkan penghitung satu endpoint", () => {
-    for (let i = 0; i < 3; i += 1) limitRequest(headers("10.0.0.1"), "feedbacks");
-    resetLimit(headers("10.0.0.1"), "feedbacks");
-
-    expect(currentCount(headers("10.0.0.1"), "feedbacks")).toBe(0);
-    expect(() => limitRequest(headers("10.0.0.1"), "feedbacks")).not.toThrow();
   });
 });
 

@@ -123,7 +123,7 @@
 .topbar .contact-info a.email {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 36px;
 }
 
 /* Ikon sosial media 33 x 21px. Lebarnya sudah cukup karena ikonnya besar,
@@ -1511,6 +1511,20 @@
   background-color: var(--rs-section-light);
   border: 1px solid rgba(var(--rs-accent-rgb), 0.18);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* `text-secondary` Bootstrap hanya 4,17–4,34:1 di atas section-light.
+   Token ini sudah diukur 7,6:1, jadi teks kecil tetap terbaca. */
+.tts-player .tts-label {
+  color: #495057;
+}
+
+.tts-player .btn-outline-primary .small {
+  color: #0a58ca;
+}
+
+.tts-player .btn {
+  min-height: 44px;
 }
 
 

@@ -20,6 +20,7 @@ import {
   getPublicMcuPackages,
 } from "@/lib/content-loader";
 import "@/styles/home.css";
+import "@/styles/alur-pasien.css";
 
 /**
  * Halaman Home.

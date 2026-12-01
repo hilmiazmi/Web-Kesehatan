@@ -64,7 +64,7 @@ describe("config", () => {
 
     const c = config();
     expect(c.sessionMaxAgeSeconds).toBe(28800);
-    expect(c.rateLimitMax).toBe(5);
+    expect(c.rateLimitMax).toBe(20);
     expect(c.apiMode).toBe("live");
   });
 

@@ -40,7 +40,7 @@ export default function PageHeader({
                   {last || !c.href ? (
                     c.label
                   ) : (
-                    <Link href={c.href}>{c.label}</Link>
+                    <Link prefetch={false} href={c.href}>{c.label}</Link>
                   )}
                 </li>
               );

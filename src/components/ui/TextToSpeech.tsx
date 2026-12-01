@@ -36,6 +36,8 @@ export default function TextToSpeech({
   );
 
   const [state, setState] = useState<SpeechState>("idle");
+  // Live region tidak boleh mengumumkan "berhenti" sebelum pemutaran pertama.
+  const [pernahDiputar, setPernahDiputar] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function TextToSpeech({
     utterance.onresume = () => setState("playing");
 
     utteranceRef.current = utterance;
+    setPernahDiputar(true);
     window.speechSynthesis.speak(utterance);
     setState("playing");
   };
@@ -107,7 +110,7 @@ export default function TextToSpeech({
         />
       </span>
 
-      <span className="tts-label small fw-semibold text-secondary">
+      <span className="tts-label small fw-semibold">
         {state === "playing"
           ? "Sedang dibacakan"
           : state === "paused"
@@ -164,11 +167,13 @@ export default function TextToSpeech({
       </div>
 
       <span className="visually-hidden" aria-live="polite">
-        {state === "playing"
-          ? "Fitur baca nyaring aktif membacakan isi artikel."
-          : state === "paused"
-            ? "Pembacaan artikel dijeda."
-            : "Pembacaan artikel berhenti."}
+        {!pernahDiputar
+          ? ""
+          : state === "playing"
+            ? "Fitur baca nyaring aktif membacakan isi artikel."
+            : state === "paused"
+              ? "Pembacaan artikel dijeda."
+              : "Pembacaan artikel berhenti."}
       </span>
     </div>
   );

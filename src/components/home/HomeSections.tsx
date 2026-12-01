@@ -10,7 +10,23 @@ import {
   TESTIMONIALS,
 } from "@/data/home";
 
-/** Section 9 — "Pendaftaran": tiga tombol JAKSEHAT, JKN, E-Pasien. */
+/**
+ * Section 9 — "Pendaftaran".
+ *
+ * Dulu seksi ini memuat tiga kartu ikon berukuran sama. Sekarang alur pasien
+ * ditulis sebagai satu garis yang digambar oleh posisi gulir (lihat
+ * `src/styles/alur-pasien.css`). Tiga kanal pendaftaran tetap tersedia sebagai
+ * pintasan ringkas di bawah garis, sehingga tidak ada tautan yang hilang.
+ * Seluruh waktu di bawah adalah contoh fiktif, bukan janji layanan.
+ */
+const LANGKAH_PASIEN = [
+  { waktu: "07.02", judul: "Datang", isi: "Pintu utama terbuka. Petugas menyebut nama sebelum menanyakan keluhan." },
+  { waktu: "07.06", judul: "Daftar", isi: "Satu loket untuk janji, rujukan, dan surat. Tidak perlu memilih tiga meja dulu." },
+  { waktu: "07.24", judul: "Diperiksa", isi: "Ruang pemeriksaan, dokter membaca catatan yang sudah diisi sebelumnya." },
+  { waktu: "08.10", judul: "Menunggu hasil", isi: "Layar di ruang tunggu menampilkan nama, bukan deretan angka." },
+  { waktu: "08.41", judul: "Pulang", isi: "Resep dan surat keterangan dikirim ke pesan sebelum sampai di rumah." },
+];
+
 export function RegistrationSection() {
   return (
     <section id="pendaftaran" className="pendaftaran section">
@@ -19,24 +35,36 @@ export function RegistrationSection() {
       </div>
 
       <div className="container">
-        <div className="row gy-4 gx-4">
-          {/* Ketiga kanal menaut ke halaman Daftar Online (lihat
-              REGISTRATION_OPTIONS): tidak ada lagi kartu mati berbentuk span. */}
-          {REGISTRATION_OPTIONS.map((o) => (
-            <div className="col-md-4" key={o.title}>
-              {/* Di bawah lipatan: tanpa prefetch (hemat RSC, lihat Footer). */}
-              <Link
-                href={o.href}
-                className="registrasi-card text-decoration-none"
-                prefetch={false}
-              >
-                <i className={`bi ${o.icon}`} aria-hidden="true" />
-                <h3 className="registrasi-title">{o.title}</h3>
-                <p className="registrasi-desc">{o.description}</p>
-              </Link>
-            </div>
-          ))}
+        <div className="alur-pasien">
+          <div className="alur-pasien-pita" aria-hidden="true" />
+          <div className="alur-pasien-rel">
+            <div className="alur-pasien-garis" aria-hidden="true" />
+            {LANGKAH_PASIEN.map((langkah) => (
+              <div className="alur-langkah" key={langkah.judul}>
+                <span className="alur-langkah-waktu">{langkah.waktu}</span>
+                <h3>{langkah.judul}</h3>
+                <p>{langkah.isi}</p>
+              </div>
+            ))}
+          </div>
         </div>
+
+        <p className="alur-catatan">
+          Waktu dan tahapan di atas adalah contoh alur, bukan jadwal layanan sungguhan.
+        </p>
+
+        <nav className="alur-pintasan" aria-label="Kanal pendaftaran">
+          <span>Mulai dari sini:</span>
+          {REGISTRATION_OPTIONS.map((o) => (
+            <Link key={o.title} href={o.href} prefetch={false}>
+              <span>{o.title}</span>
+              <small>{o.description}</small>
+            </Link>
+          ))}
+        </nav>
+        <p className="alur-catatan">
+          Di situs contoh ini ketiga kanal mengarah ke satu formulir pendaftaran.
+        </p>
       </div>
     </section>
   );
@@ -98,6 +126,9 @@ export function TestimonialsSection() {
             <p className="testimonials-sub">
               Cerita penuh inspirasi dari mereka yang telah mempercayai kami
             </p>
+            <p className="testimonials-disclaimer">
+              Contoh testimoni — data fiktif, bukan pengalaman pasien nyata.
+            </p>
           </div>
 
           <div className="col-lg-7">
@@ -120,7 +151,7 @@ export function TestimonialsSection() {
                       <AnimeAvatar variant={i} />
                     </span>
                     <div>
-                      <span className="testimonial-bintang" role="img" aria-label="Lima dari lima bintang">
+                      <span className="testimonial-bintang" role="img" aria-label="Contoh penilaian lima dari lima bintang">
                         {[0, 1, 2, 3, 4].map((n) => (
                           <i key={n} className="bi bi-star-fill" aria-hidden="true" />
                         ))}

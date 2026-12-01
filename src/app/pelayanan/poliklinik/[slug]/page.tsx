@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
 import { ClinicDetailBody } from "@/components/pelayanan/ClinicDetailBody";
 import { CLINIC_DETAILS } from "@/data/clinics";
+import { getPublicDoctors } from "@/lib/content-loader";
 
 export const dynamicParams = false;
 
@@ -38,6 +39,10 @@ export default async function ClinicDetailPage({
   const detail = CLINIC_DETAILS.find((x) => x.slug === slug);
   if (!detail) notFound();
 
+  // Sumber tunggal yang sama dengan /jadwal-dokter: database saat live, data
+  // statis hanya sebagai fallback saat database tidak terjangkau.
+  const doctors = await getPublicDoctors();
+
   return (
     <>
       <PageHeader
@@ -50,7 +55,7 @@ export default async function ClinicDetailPage({
 
       <section className="section">
         <div className="container">
-          <ClinicDetailBody detail={detail} />
+          <ClinicDetailBody detail={detail} semuaDokter={doctors} />
         </div>
       </section>
     </>

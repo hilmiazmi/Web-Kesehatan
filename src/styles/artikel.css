@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Halaman detail berita.
+
+   Susunannya mengikuti showcase `redesign/impeccable/rs-04-artikel.html`:
+   kepala dengan double rule, badan dua kolom dengan daftar isi melekat, dan
+   artikel dengan ukuran baca 65-70ch. Warna dan font memakai token repo, bukan
+   palet showcase, supaya halaman tetap terasa satu situs dengan yang lain.
+   ========================================================================== */
+
+.artikel-halaman {
+  /* Mono sistem: showcase memakai Chivo Mono, tetapi repo tidak memuat font
+     itu dan aturan global meminta Poppins plus mono sistem saja. */
+  --artikel-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+}
+
+/* ---------- Kepala artikel ---------- */
+
+.artikel-kepala {
+  padding: clamp(24px, 3.5vw, 48px) 0 clamp(26px, 3vw, 40px);
+  border-bottom: 3px double var(--rs-text-heading);
+}
+
+.artikel-kepala-judul {
+  font-family: var(--rs-font-heading);
+  font-size: clamp(2.7rem, 6vw, 5.3rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  margin: 0 0 22px;
+}
+
+.artikel-standfirst {
+  font-size: clamp(1.08rem, 1.7vw, 1.42rem);
+  line-height: 1.48;
+  color: var(--rs-text-body);
+  max-width: 64ch;
+  margin: 0 0 30px;
+}
+
+.artikel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rs-gray-300);
+  font-family: var(--artikel-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--rs-text-lembut);
+  font-variant-numeric: tabular-nums;
+}
+
+.artikel-meta b {
+  color: var(--rs-text-nav);
+  font-weight: 700;
+}
+
+.artikel-meta-waktu {
+  color: var(--rs-accent-teks);
+  font-weight: 700;
+}
+
+.artikel-tts {
+  margin-top: 1rem;
+}
+
+.artikel-sampul {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+/* ---------- Dua kolom: daftar isi dan artikel ---------- */
+
+.artikel-baca {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.32fr) minmax(0, 0.68fr);
+  gap: clamp(30px, 6vw, 92px);
+  align-items: start;
+  padding: clamp(40px, 5vw, 70px) 0 20px;
+}
+
+/* Artikel tanpa heading tidak punya daftar isi, jadi kolom kiri ditutup. */
+.artikel-baca--tanpa-toc {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Daftar isi ---------- */
+
+.artikel-toc {
+  position: sticky;
+  top: 24px;
+  border-top: 1px solid var(--rs-text-heading);
+  padding-top: 16px;
+}
+
+.artikel-toc-judul {
+  margin: 0 0 14px;
+  font: 700 0.75rem var(--artikel-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-lembut);
+}
+
+.artikel-toc-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: isi;
+}
+
+.artikel-toc-butir {
+  counter-increment: isi;
+}
+
+.artikel-toc-tautan {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  color: var(--rs-text-lembut);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rs-gray-300);
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+.artikel-toc-tautan::before {
+  content: counter(isi, decimal-leading-zero);
+  font: 600 0.72rem var(--artikel-mono);
+  color: var(--rs-text-lembut);
+  padding-top: 2px;
+}
+
+.artikel-toc-tautan:hover {
+  color: var(--rs-accent);
+  padding-left: 4px;
+}
+
+.artikel-toc-tautan.aktif {
+  color: var(--rs-text-nav);
+  padding-left: 4px;
+}
+
+.artikel-toc-tautan.aktif::before {
+  color: var(--rs-accent);
+}
+
+/* Heading anak h3 tidak diberi nomor baru; ia hanya menjorok dari induknya. */
+.artikel-toc-butir--tingkat-3 .artikel-toc-tautan {
+  padding-left: 16px;
+  font-weight: 500;
+}
+
+.artikel-toc-petunjuk {
+  display: block;
+  margin-top: 20px;
+  font: 400 0.75rem var(--artikel-mono);
+  color: var(--rs-text-lembut);
+  line-height: 1.5;
+}
+
+/* ---------- Badan artikel ---------- */
+
+.artikel-tubuh {
+  max-width: 70ch;
+}
+
+.artikel-isi {
+  color: var(--rs-text-body);
+}
+
+.artikel-isi p {
+  font-size: 1.06rem;
+  line-height: 1.76;
+  margin-bottom: 1.35em;
+}
+
+.artikel-isi > p:first-child {
+  font-size: 1.12rem;
+}
+
+/* Drop cap di paragraf pertama yang benar-benar ada. Banyak artikel diawali
+   heading, jadi `:first-child` tidak cocok dan fiturnya hilang diam-diam. */
+.artikel-isi > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--rs-font-heading);
+  font-size: 5.1rem;
+  line-height: 0.78;
+  font-weight: 700;
+  color: var(--rs-accent);
+  padding: 8px 12px 0 0;
+}
+
+.artikel-isi h2 {
+  font-size: clamp(1.7rem, 2.8vw, 2.45rem);
+  margin: clamp(48px, 5vw, 72px) 0 20px;
+  scroll-margin-top: 24px;
+}
+
+.artikel-isi h2::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-top: 16px;
+  background: var(--rs-accent);
+}
+
+.artikel-isi h3 {
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  margin: 2.5rem 0 0.75rem;
+  scroll-margin-top: 24px;
+}
+
+.artikel-isi a {
+  color: var(--rs-accent-teks);
+  text-decoration-thickness: 2px;
+}
+
+.artikel-isi ul,
+.artikel-isi ol {
+  padding-left: 1.2em;
+  margin-bottom: 1.35em;
+}
+
+.artikel-isi li {
+  margin-bottom: 0.6em;
+  line-height: 1.7;
+}
+
+/* Kutipan menonjol. Renderer menghasilkan `<blockquote>` polos, jadi semua
+   gaya digantung dari tag, bukan dari kelas. */
+.artikel-isi blockquote,
+.artikel-kutipan {
+  margin: clamp(38px, 5vw, 62px) 0;
+  padding: 30px 34px;
+  border: 1px solid var(--rs-text-heading);
+  border-radius: var(--rs-radius-btn);
+  background-color: var(--rs-section-light);
+}
+
+.artikel-isi blockquote p,
+.artikel-kutipan p {
+  margin: 0 0 14px;
+  font-family: var(--rs-font-heading);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+  max-width: 30ch;
+}
+
+.artikel-isi blockquote cite,
+.artikel-kutipan cite {
+  font: 400 0.78rem/1.5 var(--artikel-mono);
+  color: var(--rs-text-lembut);
+  font-style: normal;
+}
+
+/* Catatan tepi mengapung di sisi kanan paragraf pertama. Di bawah 900px ia
+   turun menjadi blok penuh supaya tidak menyempitkan measure artikel. */
+.artikel-catatan {
+  float: right;
+  width: min(250px, 42%);
+  margin: 8px -32px 18px 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--rs-gray-300);
+  border-radius: 10px;
+  background-color: var(--rs-section-light);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--rs-text-body);
+}
+
+.artikel-catatan strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 0.74rem var(--artikel-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-text-nav);
+}
+
+.artikel-isi pre {
+  padding: 1rem;
+  border-radius: var(--rs-radius-btn);
+  background-color: var(--rs-section-light);
+  overflow-x: auto;
+}
+
+.artikel-isi table {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.artikel-isi th,
+.artikel-isi td {
+  border: 1px solid var(--rs-gray-300);
+  padding: 0.5rem 0.7rem;
+  vertical-align: top;
+}
+
+.artikel-akhir {
+  margin-top: clamp(48px, 6vw, 76px);
+  padding-top: 22px;
+  border-top: 1px solid var(--rs-text-heading);
+  font: 400 0.82rem/1.5 var(--artikel-mono);
+  color: var(--rs-text-lembut);
+}
+
+/* ---------- Responsif ---------- */
+
+@media (max-width: 899.98px) {
+  .artikel-baca {
+    grid-template-columns: 1fr;
+  }
+
+  .artikel-toc {
+    position: static;
+  }
+
+  .artikel-toc-daftar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+  }
+
+  .artikel-toc-butir {
+    flex: 1 1 200px;
+  }
+
+  .artikel-catatan {
+    float: none;
+    width: 100%;
+    margin: 24px 0;
+  }
+
+  .artikel-kepala-judul {
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+  }
+}

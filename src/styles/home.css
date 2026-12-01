@@ -19,6 +19,23 @@
   height: auto;
 }
 
+/* Tombol panah memberi jalan masuk keyboard ke slide hero, terutama saat
+   autoplay dimatikan oleh prefers-reduced-motion. */
+.swiperslider .swiper-button-prev,
+.swiperslider .swiper-button-next {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(16, 26, 43, 0.62);
+  color: var(--rs-white);
+}
+
+.swiperslider .swiper-button-prev::after,
+.swiperslider .swiper-button-next::after {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .slide-slider {
   height: 100%;
   display: flex;
@@ -129,9 +146,18 @@
   }
 
   .slide-overlay .btn {
+    position: relative;
     padding: 0.2rem 0.8rem;
     font-size: 0.8rem;
     line-height: 1.3;
+  }
+
+  /* Tombol hero menyusut mengikuti tinggi hero yang sudah terukur. Area klik
+     diperluas tanpa mengubah tinggi visualnya. */
+  .slide-overlay .btn::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
   }
 }
 
@@ -492,10 +518,33 @@
   margin-inline: auto;
 }
 
-/* Ilustrasi piagam menggantikan foto acak. `photo-box` mengatur tinggi dan
-   jari-jari, sedangkan SVG perlu diminta mengisi kotaknya sendiri. */
+/* Ilustrasi piagam menggantikan foto acak. Kotak foto di dalam kartu sengaja
+   dibuang: SVG kini mengisi `.penghargaan-img` langsung, tanpa permukaan
+   bersarang. Kartu pertama sedikit lebih menonjol supaya deretannya tidak
+   terbaca sebagai empat kartu yang benar-benar identik. */
 .penghargaan-seni {
+  height: 130px;
   overflow: hidden;
+}
+
+.penghargaan-seni-unggulan {
+  height: 156px;
+}
+
+/* Label unggulan ditempatkan di `.card-content`, bukan di dalam kotak seni
+   yang memotong isinya dengan overflow: hidden. */
+.penghargaan-unggulan-label {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border: 1px solid var(--rs-accent);
+  border-radius: var(--rs-radius-pill);
+  color: var(--rs-accent-teks);
+  font: 700 0.7rem var(--rs-font-body);
+}
+
+.card:has(.penghargaan-unggulan-label) {
+  border-color: var(--rs-accent);
 }
 
 .penghargaan-seni-gambar {
@@ -681,6 +730,14 @@ a.registrasi-card:hover {
   font-size: 0.95rem;
 }
 
+/* Label fiktif diletakkan dekat carousel, bukan hanya di footer. */
+.testimonials-disclaimer {
+  margin: 8px 0 0;
+  color: var(--rs-text-lembut);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 /* Testimoni kini carousel Swiper 1-slide, bukan gulir horizontal manual,
    jadi aturan flex dan scroll-snap tidak lagi dipakai. */
 .testimonial-carousel {
@@ -851,6 +908,19 @@ a.registrasi-card:hover {
 }
 
 /* ---------- Responsif ---------- */
+/* Di layar sempit hero menyusut, sehingga judul kartu di bawahnya tidak boleh
+   bersaing sebagai pernyataan kedua. Jadi judulnya diturunkan jadi label. */
+@media (max-width: 1199.98px) {
+  .cari-dokter .card-title h3 {
+    font-family: var(--rs-font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rs-text-lembut);
+  }
+}
+
 @media (max-width: 991.98px) {
   .testimonials-title {
     font-size: 1.65rem;

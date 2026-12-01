@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import AwardArt from "@/components/home/AwardArt";
 import CardCarousel from "@/components/ui/CardCarousel";
 import GalleryLightbox from "@/components/ui/GalleryLightbox";
@@ -28,18 +27,18 @@ export function AwardsSection() {
 
       <CardCarousel label="Akreditasi dan penghargaan">
         {AWARDS.map((a, i) => (
+          // Kartu pertama diberi penanda supaya deretan tidak terbaca sebagai
+          // empat kartu identik. Ilustrasi digambar langsung di dalam
+          // `.penghargaan-img`; kotak foto di dalam kartu dihapus karena hanya
+          // menambah satu permukaan bersarang.
           <div className="card" key={a}>
-            {/* Pembungkus `image-content` sengaja tidak dipakai di sini. Di
-                repo ini `.image-content img` mengunci tinggi 190px, sedangkan
-                di situs referensi container itu tidak punya aturan apa pun dan
-                ukuran gambarawards diatur oleh `.penghargaan-img img`. Pakai
-                `.image-content` akan memaksa tinggi yang tidak ada di acuan. */}
+            {/* Pembungkus `image-content` sengaja tidak dipakai: aturannya
+                mengunci tinggi 190px yang tidak ada di situs acuan. */}
             <div className="penghargaan-img text-center">
               {/* Judul kartu ada di `<h3>` tepat di bawah, jadi ilustrasinya
                   dinyatakan dekoratif supaya tidak dibacakan dua kali. */}
               <div
-                className="photo-box photo-box--all penghargaan-seni"
-                style={{ "--photo-h": "130px" } as CSSProperties}
+                className={`penghargaan-seni${i === 0 ? " penghargaan-seni-unggulan" : ""}`}
                 role="presentation"
                 aria-hidden="true"
               >
@@ -47,6 +46,9 @@ export function AwardsSection() {
               </div>
             </div>
             <div className="card-content">
+              {i === 0 ? (
+                <span className="penghargaan-unggulan-label">Utama</span>
+              ) : null}
               <h3 className="card-title">{a}</h3>
             </div>
           </div>

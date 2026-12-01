@@ -119,7 +119,7 @@ export function config(): Config {
     sessionMaxAgeSeconds: number("SESSION_MAX_AGE_SECONDS", 8 * 3600),
     adminOrigin,
     rateLimitWindowSeconds: number("RATE_LIMIT_WINDOW_SECONDS", 60),
-    rateLimitMax: number("RATE_LIMIT_MAX_REQUESTS", 5),
+    rateLimitMax: number("RATE_LIMIT_MAX_REQUESTS", 20),
     bodyLimitBytes: number("BODY_LIMIT_BYTES", 256 * 1024),
     minLeadDays: number("MIN_LEAD_DAYS", 0),
     maxLeadDays: number("MAX_LEAD_DAYS", 90),

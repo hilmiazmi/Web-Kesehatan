@@ -75,7 +75,6 @@ function tokenKelas(): Set<string> {
 const IZIN_TEPAT: Record<string, string> = {
   "quick-action-wa": "penanda di data quick-action, wajib tidak kosong",
   "tts-icon": "pembungkus ikon di TextToSpeech.tsx, tanpa aturan gaya sendiri",
-  "tts-label": "label teks di TextToSpeech.tsx, tanpa aturan gaya sendiri",
   "pendaftaran": "penanda seksi Daftarkan Diri pada beranda, tanpa aturan gaya",
   "about": "penanda seksi Sosial Media pada beranda, tanpa aturan gaya",
   "asuransi": "penanda seksi Asuransi pada beranda, tanpa aturan gaya",
@@ -120,6 +119,9 @@ function cssSendiri(): string {
     "src/styles/admin.css",
     "src/styles/laporan.css",
     "src/styles/jadwal-specimen.css",
+    "src/styles/cek-tiket.css",
+    "src/styles/artikel.css",
+    "src/styles/alur-pasien.css",
     "src/styles/icons/bootstrap-icons.css",
   ]
     .map((rel) => readFileSync(path.join(AKAR, rel), "utf8"))

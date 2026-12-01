@@ -31,7 +31,7 @@ Jangan taruh nilai asli di `vercel.json` atau di berkas yang dikomit.
 Variabel lain boleh dibiarkan bawaan: `DB_MAX_CONNECTIONS` (10),
 `DB_ACQUIRE_TIMEOUT_SECONDS` (8), `SESSION_MAX_AGE_SECONDS` (28800),
 `BODY_LIMIT_BYTES` (262144), `MIN_LEAD_DAYS` (0), `MAX_LEAD_DAYS` (90),
-`RATE_LIMIT_WINDOW_SECONDS` (60), `RATE_LIMIT_MAX_REQUESTS` (5).
+`RATE_LIMIT_WINDOW_SECONDS` (60), `RATE_LIMIT_MAX_REQUESTS` (20).
 
 `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` hanya dipakai
 `bun run db:seed` yang dijalankan lokal, jadi **tidak** perlu di Vercel.

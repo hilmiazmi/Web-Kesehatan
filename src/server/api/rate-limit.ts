@@ -140,23 +140,6 @@ export async function limitRequest(headers: Headers, endpoint: string): Promise<
   }
 }
 
-/**
- * Setel ulang penghitung setelah permintaan berhasil.
- *
- * Dipanggil setelah proses berhasil, supaya orang yang mengirim lima form
- * pertama dengan benar tidak terkunci pada percobaan berikutnya.
- */
-export async function resetLimit(headers: Headers, endpoint: string): Promise<void> {
-  const kunci = kunciLimit(headers, endpoint);
-  const db = dbOrNull();
-  // Keduanya dibersihkan: penghitung lokal dipakai untuk jawaban instan, tabel
-  // dipakai untuk instance lain. Membersihkan salah satu saja menyisakan hak
-  // yang sudah terpakai di jalur yang lain.
-  store.delete(kunci);
-  if (db === null) return;
-  await db.execute(sql`DELETE FROM rate_limit_hits WHERE kunci = ${kunci}`);
-}
-
 /** Jumlah permintaan yang tercatat di jalur in-memory, untuk test. */
 export function currentCount(headers: Headers, endpoint: string): number {
   const bucket = store.get(kunciLimit(headers, endpoint));

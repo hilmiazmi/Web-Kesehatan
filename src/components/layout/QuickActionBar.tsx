@@ -67,6 +67,7 @@ export default function QuickActionBar() {
               </a>
             ) : (
               <Link
+                prefetch={false}
                 href={aksi.href}
                 className={`quick-action-item ${aksi.className ?? "btn-primary"}`}
                 onClick={pilih}

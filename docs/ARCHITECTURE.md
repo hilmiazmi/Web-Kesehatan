@@ -151,7 +151,7 @@ menyebut "lima"; jumlah sebenarnya enam sejak endpoint rawat inap ditambah). **U
 4. `dbOrNull()` → `null` berarti `503 READ_ONLY_MODE`
 5. Validasi (`src/server/validation.ts`, semua galat dikumpulkan lalu dilempar sekaligus, `422`)
 6. Tulis ke database (`src/server/db/repo/*`)
-7. `resetLimit` hanya setelah tulis berhasil
+7. Penghitung tidak dikosongkan, termasuk setelah tulis berhasil
 
 Respons sukses `201 { "data": {...} }`; galat `{ "error": { code, message, fields? } }`.
 Kode galat ada di `src/server/api/error.ts`.

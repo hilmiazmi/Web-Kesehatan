@@ -52,7 +52,7 @@ export default function Footer() {
           </div>
 
           <div className="col-lg-6">
-            <h3 className="footer-heading">Link Terkait</h3>
+            <h2 className="footer-heading h6">Link Terkait</h2>
             <ul className="footer-related">
               {FOOTER_RELATED.map((l) => (
                 <li key={l.href}>
@@ -63,7 +63,7 @@ export default function Footer() {
               ))}
             </ul>
 
-            <h3 className="footer-heading mt-4">Media Pengaduan</h3>
+            <h2 className="footer-heading h6 mt-4">Media Pengaduan</h2>
             <ul className="footer-related footer-related-single">
               <li>
                 <Link
@@ -79,7 +79,7 @@ export default function Footer() {
           </div>
 
           <div className="col-lg-3">
-            <h3 className="footer-heading">Lokasi</h3>
+            <h2 className="footer-heading h6">Lokasi</h2>
             <div
               className="footer-map-placeholder"
               role="img"
