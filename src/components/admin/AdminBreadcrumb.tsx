@@ -48,6 +48,7 @@ export default function AdminBreadcrumb({
               key={item.href}
               className={`breadcrumb-item${terakhir ? " active" : " text-body-secondary"}`}
               aria-current={terakhir ? "page" : undefined}
+              suppressHydrationWarning
             >
               {item.label}
             </li>

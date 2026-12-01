@@ -53,15 +53,21 @@ export default function InboxManager({
   kolom,
   statuses,
   hasStatus,
+  initialItems = [],
+  initialTotal = 0,
 }: {
   slug: string;
   label: string;
   kolom: readonly string[];
   statuses: readonly string[];
   hasStatus: boolean;
+  /** Data awal dari server, tersedia pada muat pertama halaman. */
+  initialItems?: Record<string, unknown>[];
+  /** Total data awal dari server. */
+  initialTotal?: number;
 }) {
-  const [items, setItems] = useState<Record<string, unknown>[]>([]);
-  const [total, setTotal] = useState(0);
+  const [items, setItems] = useState<Record<string, unknown>[]>(initialItems);
+  const [total, setTotal] = useState(initialTotal);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [cari, setCari] = useState("");
@@ -103,6 +109,12 @@ export default function InboxManager({
   useEffect(() => {
     let hidup = true;
 
+    // Jika data sudah datang dari server (initialItems), tidak perlu fetch
+    // ulang pada mount pertama. Hanya fetch kalau data awal kosong atau
+    // parameter berubah (page/status/search).
+    const sudahAdaData = items.length > 0 || total > 0;
+    if (sudahAdaData) return;
+
     ambil()
       .then(({ items: baris, total: jumlah }) => {
         if (!hidup) return;
@@ -117,14 +129,15 @@ export default function InboxManager({
       .catch((err: unknown) => {
         if (!hidup) return;
         setGalat(err instanceof Error ? err.message : "Daftar inbox gagal dimuat.");
-        setItems([]);
-        setTotal(0);
+        // Jangan kosongkan items yang sudah datang dari server jika fetch gagal.
+        if (items.length === 0) setItems([]);
+        if (total === 0) setTotal(0);
       });
 
     return () => {
       hidup = false;
     };
-  }, [ambil]);
+  }, [ambil, items.length, total]);
 
   async function ubahStatus(id: string, nilai: string) {
     setSibuk(true);
