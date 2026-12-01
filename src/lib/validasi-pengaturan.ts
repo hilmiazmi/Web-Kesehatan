@@ -45,11 +45,16 @@ export function validasiPengaturan(key: string, nilai: string): string {
   return "";
 }
 
-/** Validasi seluruh isian teks; peta opsional dan tidak ikut diperiksa. */
+/** Validasi seluruh isian teks yang ada dalam input. Field yang tidak
+ * dikirim (tidak ada kunci-nya) tidak diperiksa, supaya update parsial
+ * (`{ tagline: "..." }` saja) tidak ditolak karena field lain masih kosong.
+ * Nilai kosong string (`""`) tetap diperiksa karena itu berarti petugas
+ * sengaja mengosongkan field wajib. */
 export function validasiSemuaPengaturan(nilai: Record<string, string>): Record<string, string> {
   const galat: Record<string, string> = {};
   for (const field of PENGATURAN_TEKS) {
-    const pesan = validasiPengaturan(field.key, nilai[field.key] ?? "");
+    if (!(field.key in nilai)) continue;
+    const pesan = validasiPengaturan(field.key, nilai[field.key]);
     if (pesan !== "") galat[field.key] = pesan;
   }
   return galat;

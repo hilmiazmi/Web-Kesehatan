@@ -48,6 +48,14 @@ describe("validasiPengaturan", () => {
     });
     expect(Object.keys(hasil).sort()).toEqual(["email", "hospital_name"]);
   });
+
+  it("hanya memeriksa field yang dikirim (update parsial)", () => {
+    // Seperti E2E yang hanya mengirim `{ tagline }`: field lain tidak ada,
+    // jadi tidak boleh ditolak karena kosong.
+    expect(validasiSemuaPengaturan({ tagline: "Baru" })).toEqual({});
+    expect(validasiSemuaPengaturan({ email: "info@contoh.test" })).toEqual({});
+    expect(validasiSemuaPengaturan({})).toEqual({});
+  });
 });
 
 describe("kumpulkanTeksPengaturan", () => {
