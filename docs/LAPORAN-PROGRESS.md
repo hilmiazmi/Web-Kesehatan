@@ -1,5 +1,7 @@
 # Laporan Progress
 
+> **⚠️ BERKAS INI SANGAT USANG.** Terakhir diperbarui **10 Oktober 2026** (commit `2d5aa87`). Angka di dalamnya (misalnya tes Vitest 867 vs sekarang 1143, halaman 150 vs sekarang 187, Playwright 16 vs sekarang 29) sudah tidak sesuai dengan keadaan repo sekarang. Gunakan hanya sebagai referensi historis, **bukan** sebagai sumber kebenaran posisi kerja saat ini. Untuk keadaan terbaru, lihat `README.md`, `docs/roadmap.md`, dan `git log --oneline -5`.
+
 Proyek: **Web-Kesehatan** — website rumah sakit fiktif "RSUD Contoh Sehat"
 Periode laporan: **8 Oktober 2026**
 Commit awal periode: `c89f250` · Commit akhir periode: `ee112a3`

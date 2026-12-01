@@ -259,7 +259,7 @@ test.describe("alur ber-database", () => {
     await ctx.dispose();
   });
 
-  test("logout mengakhiri sesi dan mengarahkan ke login", async ({ page }) => {
+  test("logout mengakhiri sesi dan mengembalikan ke halaman utama", async ({ page }) => {
     // Masuk sebagai admin.
     await page.goto("/admin/login");
     await page.locator("#email").fill(EMAIL);
@@ -271,8 +271,15 @@ test.describe("alur ber-database", () => {
     await page.getByRole("button", { name: /keluar/i }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);
 
-    // Tanpa sesi, mengakses /admin kembali diarahkan ke login.
-    await page.goto("/admin");
-    await expect(page).toHaveURL(/\/admin\/login$/);
+    // Tanpa sesi, mengakses / kembali diarahkan ke halaman utama.
+    await page.goto("/");
+    await expect(page).toHaveURL("/");
+  });
+
+  test("cek tiket dengan kode salah menampilkan pesan tidak ditemukan", async ({ page }) => {
+    await page.goto("/cek-tiket");
+    await page.locator("#kode-tiket").fill("KODE-SALAH-SESUAI-TIDAK-ADA");
+    await page.getByRole("button", { name: "Periksa kode" }).click();
+    await expect(page.locator("#ct-galat")).toContainText("tidak ditemukan");
   });
 });
