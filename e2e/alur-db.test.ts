@@ -91,6 +91,37 @@ test.describe("alur ber-database", () => {
     await ctx.dispose();
   });
 
+  test("logout mengakhiri sesi dan mengarahkan ke login", async ({ page }) => {
+    // Login lewat peramban, lalu klik tombol Keluar di panel.
+    const pesan = `Pesan uji logout ${Date.now()} lewat peramban di /kontak.`;
+    await page.goto("/kontak");
+    await page.locator("#fb-pesan").fill(pesan);
+    await page.getByRole("button", { name: "Kirim Pesan" }).click();
+    await expect(page.locator(".swal2-popup")).toBeVisible({ timeout: 15000 });
+    await page.locator(".swal2-confirm").click();
+
+    // Masuk sebagai admin.
+    await page.goto("/admin/login");
+    await page.locator("#email").fill(EMAIL);
+    await page.locator("#password").fill(SANDI);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    // Klik Keluar di kanan atas panel.
+    await page.getByRole("button", { name: /keluar/i }).click();
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    // Tanpa sesi, mengakses /admin kembali diarahkan ke login.
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    // Kode tiket E2E ikut terhapus pembersih admin uji.
+    await page.goto("/cek-tiket");
+    await page.locator("#kode-tiket").fill(pesan);
+    await page.getByRole("button", { name: "Periksa kode" }).click();
+    await expect(page.locator("#ct-galat")).toContainText("tidak ditemukan");
+  });
+
   test("formulir kritik terkirim lewat peramban sampai tersimpan", async ({
     page,
   }) => {
@@ -226,5 +257,22 @@ test.describe("alur ber-database", () => {
     expect(lacak.status()).toBe(200);
     expect(await lacak.text()).toContain(tiket);
     await ctx.dispose();
+  });
+
+  test("logout mengakhiri sesi dan mengarahkan ke login", async ({ page }) => {
+    // Masuk sebagai admin.
+    await page.goto("/admin/login");
+    await page.locator("#email").fill(EMAIL);
+    await page.locator("#password").fill(SANDI);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    // Klik tombol Keluar di kanan atas panel.
+    await page.getByRole("button", { name: /keluar/i }).click();
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    // Tanpa sesi, mengakses /admin kembali diarahkan ke login.
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login$/);
   });
 });
