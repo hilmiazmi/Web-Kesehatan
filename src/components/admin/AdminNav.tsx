@@ -161,7 +161,18 @@ function Butir({
 }) {
   const aktif = exactly ? pathname === href : pathname.startsWith(href);
   return (
-    <Link className="admin-nav-link" href={href} aria-current={aktif ? "page" : undefined}>
+    // `prefetch={false}` bukan optimasi kecil. Sidebar punya puluhan tautan
+    // dan semuanya halaman Server Component yang membaca database. Tanpa ini
+    // satu kali buka dasbor memicu 20+ render RSC sekaligus (terukur di
+    // produksi), dan di VPS 2 GB badai itu membuat halaman terasa kosong saat
+    // dimuat ulang. Navigasi tetap instan karena Next.js mengambil RSC saat
+    // tautan diklik.
+    <Link
+      className="admin-nav-link"
+      href={href}
+      prefetch={false}
+      aria-current={aktif ? "page" : undefined}
+    >
       {children}
     </Link>
   );

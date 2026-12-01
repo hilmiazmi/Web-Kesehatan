@@ -12,13 +12,27 @@
 
 import { inArray } from "drizzle-orm";
 import { dbOrNull, closeDb } from "@/server/db/client";
-import { admissions, appointments, feedbacks, mcuRegistrations, surveyResponses } from "@/server/db/schema";
+import {
+  admissions,
+  appointments,
+  doctorVisitQuotas,
+  feedbacks,
+  mcuRegistrations,
+  surveyResponses,
+  users,
+  wbsReports,
+} from "@/server/db/schema";
 
 const KODE_FEEDBACK = ["KS-TEST2345", "KS-RUMAH234", "KS-SARAN234"];
-const KODE_SURVEY = ["SKM-CONTO234", "SKM-CONTO235"];
+const KODE_SURVEY = ["SKM-CONTO234", "SKM-CONTO235", "SKM-CONTO236"];
 const KODE_JANJI = ["EP-TEMU2345", "EP-KUNJUNGA", "EP-KUNJUNGB", "EP-BPJS2345", "EP-BPJS2346"];
-const KODE_INAP = ["RI-INAP2345"];
-const KODE_MCU = ["MCU-PAKET234"];
+const KODE_INAP = ["RI-INAP2345", "RI-INAP2346", "RI-INAP2347"];
+const KODE_MCU = ["MCU-PAKET234", "MCU-PAKET235", "MCU-PAKET236"];
+const KODE_WBS = ["WBS-CONTO234", "WBS-CONTO235", "WBS-CONTO236"];
+
+/** Sama dengan `TANGGAL_KUOTA` di pengisi: tanggal penanda, bukan tanggal nyata. */
+const TANGGAL_KUOTA = ["2099-01-01", "2099-01-02", "2099-01-03"];
+const SUREL_AKUN = ["editor.contoh@rsudcontoh.test", "frontoffice.contoh@rsudcontoh.test"];
 
 function amanLokal(): boolean {
   const mentah = process.env.DATABASE_URL ?? "";
@@ -62,6 +76,18 @@ async function main(): Promise<void> {
     .delete(mcuRegistrations)
     .where(inArray(mcuRegistrations.ticketCode, KODE_MCU))
     .returning({ ticketCode: mcuRegistrations.ticketCode });
+  const wbs = await db
+    .delete(wbsReports)
+    .where(inArray(wbsReports.ticketCode, KODE_WBS))
+    .returning({ ticketCode: wbsReports.ticketCode });
+  const kuota = await db
+    .delete(doctorVisitQuotas)
+    .where(inArray(doctorVisitQuotas.visitDate, TANGGAL_KUOTA))
+    .returning({ visitDate: doctorVisitQuotas.visitDate });
+  const akun = await db
+    .delete(users)
+    .where(inArray(users.email, SUREL_AKUN))
+    .returning({ email: users.email });
 
   await closeDb();
 
@@ -71,6 +97,9 @@ async function main(): Promise<void> {
   console.log(`  appointments     ${janji.length}`);
   console.log(`  admissions       ${inap.length}`);
   console.log(`  mcu_registrations ${mcu.length}`);
+  console.log(`  wbs_reports      ${wbs.length}`);
+  console.log(`  doctor_visit_quotas ${kuota.length}`);
+  console.log(`  users            ${akun.length}`);
 }
 
 await main();

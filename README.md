@@ -92,15 +92,27 @@ kata sandi, dan database di `docker-compose.yml`.
 
 ### Data dummy untuk pengujian
 
-`bun run db:dummy` mengisi tiga kiriman kritik-saran, dua respons survei, dan
-satu pendaftaran rawat jalan. Semuanya berlabel contoh dan tidak menimpa baris
-yang sudah ada. Kode tiket yang bisa dipakai di `/cek-tiket`:
+`bun run db:dummy` mengisi contoh untuk **semua tabel yang bisa diisi**:
+kritik-saran, respons survei, pendaftaran rawat jalan, permintaan rawat inap,
+registrasi MCU, laporan WBS, kuota kunjungan, dan dua akun panel nonaktif.
+Semuanya berlabel contoh, memakai kode tetap, dan `ON CONFLICT DO NOTHING`,
+jadi menjalankannya berulang tidak menggandakan baris. Kode tiket yang bisa
+dipakai di `/cek-tiket`:
 
 ```
 KS-TEST2345   status baru
 KS-RUMAH234   sedang diproses
 KS-SARAN234   selesai
 ```
+
+Dua akun contoh (`editor.contoh@…` dan `frontoffice.contoh@…`) sengaja dibuat
+**nonaktif** dengan kata sandi acak. Tujuannya hanya memastikan tabel `users`
+punya isi di deployment demo; tidak ada kredensial yang bisa dipakai masuk.
+
+Kuota kunjungan contoh memakai tanggal `2099-01-01` sampai `2099-01-03`, jauh
+di luar jendela pendaftaran, supaya tidak pernah memotong kuota pasien
+sungguhan. Pembersihnya (`bun run db:dummy-bersihkan`) hanya mau berjalan pada
+database lokal.
 
 Kiriman itu juga muncul di inbox dan dasbor panel admin. Masuk memakai
 `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` dari `.env.local` (jangan
@@ -144,10 +156,11 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 
 - **47 Route Handler** di bawah `/api/v1`, endpoint publik dan admin. Semua
   path lain dibalas 404 sungguhan oleh catcher di `[...path]/route.ts`.
-- **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 9 migrasi SQL dan trigger
-  `set_updated_at`. Dua di antaranya hanya mengisi data dan tidak mengubah
-  bentuk tabel: `0005_slug_paket_mcu` dan `0007_perbaiki_teks_rusak`, keduanya
-  idempoten sehingga aman dijalankan ulang.
+- **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 10 migrasi SQL dan trigger
+  `set_updated_at`. `0005_slug_paket_mcu` dan `0007_perbaiki_teks_rusak` hanya
+  mengisi data, sedangkan `0009_admissions_updated_at` memasang trigger yang
+  tertinggal di tabel `admissions`. Ketiganya idempoten sehingga aman
+  dijalankan ulang.
 - Auth admin: kata sandi di-hash dengan `scrypt`, token sesi ditandatangani
   HMAC-SHA256, endpoint login, logout, dan sesi. Perbandingan signature memakai
   `timingSafeEqual`.
@@ -298,7 +311,7 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1125 test di 95 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+**1142 test di 97 berkas** memakai Vitest. Sebagian besar menguji logika murni:
 bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
 sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
 penolakan mode snapshot atas permintaan yang mengubah data. Beberapa berkas
@@ -344,7 +357,7 @@ Yang **sudah** selesai dan dulu tercatat belum, diperbarui 11 Oktober 2026:
 | Panel admin | Tiga belas halaman, termasuk lima laporan, mencakup 10 kelompok API |
 | `swiper` 12.2.0 | Naik dari 11.2.6 yang punya advisori prototype pollution ([GHSA-hmx5-qpq5-p643](https://github.com/advisories/GHSA-hmx5-qpq5-p643)) |
 | `sweetalert2` 11.22.4 | Naik untuk advisori tingkat rendah |
-| Uji end-to-end | 25 test Playwright di 5 berkas, berjalan di CI |
+| Uji end-to-end | 29 test Playwright di 6 berkas, berjalan di CI |
 | Deploy VPS | Image GHCR `:stabil`, dua container, migrasi dijalankan terpisah |
 
 Halaman publik membaca data lewat loader server, bukan lewat Route Handler

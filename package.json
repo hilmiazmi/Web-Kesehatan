@@ -11,7 +11,7 @@
     "test:e2e": "KUNCI_E2E=$(bun run scripts/kunci-build.ts tunggu-tandai) && export KUNCI_E2E && playwright test",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "verify": "bun run lint && bun run test && bun run build",
+    "verify": "bun run lint && bun audit --production && bun run test && bun run cek:konten && bun run audit:teks && bun run build && bun run cek:tautan",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "bun run scripts/db-seed.ts",

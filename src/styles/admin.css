@@ -21,20 +21,24 @@
  * `:has()` bawaan CSS bisa membaca susunan ini tanpa memindahkan berkas apa
  * pun, dan tetap bekerja tanpa JavaScript.
  *
- * Selector-nya memakai kelas yang paling luar dari tiap komponen, yaitu
- * `.skip-link`, `.topbar`, `.branding` untuk navbar, dan `.footer`. Kalau
- * nama kelas itu diubah di `site.css`, aturan ini ikut mati dan navbar
- * muncul kembali di halaman admin; `tests/admin-panel.test.ts` memeriksa
- * keempatnya supaya perubahan itu tidak lolos tanpa terlihat.
+ * Selector-nya menyembunyikan elemen yang menjadi anak langsung `<body>`.
+ * Topbar dan navbar TIDAK lagi ditulis di sini: keduanya dibungkus `<header>`
+ * di `src/app/layout.tsx`, sehingga `.topbar` dan `.branding` bukan anak
+ * langsung `<body>` dan aturan `>` tidak lagi menjangkaunya. Itu pernah jadi
+ * bug sungguhan — navbar publik muncul kembali di seluruh panel admin setelah
+ * pembungkus `<header>` ditambahkan, tanpa satu pun tes gagal. Yang benar:
+ * sembunyikan `<header>`-nya.
  *
  * `!important` di bawah bukan kebiasaan, tapi keharusan: Bootstrap menulis
  * `.d-flex` sebagai `display: flex !important`, dan topbar serta navbar
  * memakai kelas itu. Tanpa `!important`, aturan ini kalah dan chrome publik
  * tetap terlihat di halaman admin.
+ *
+ * `tests/admin-panel.test.ts` mengunci pasangan ini: aturan `> header` di sini
+ * dan pembungkus `<header>` di layout root.
  */
 body:has(#admin-halaman) > .skip-link,
-body:has(#admin-halaman) > .topbar,
-body:has(#admin-halaman) > .branding,
+body:has(#admin-halaman) > header,
 body:has(#admin-halaman) > .footer,
 body:has(#admin-halaman) > .quick-action,
 body:has(#admin-halaman) > .scroll-top {

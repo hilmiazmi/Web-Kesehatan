@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ApiFailure, HasilSimpan } from "@/components/admin/types";
 import type { SettingBundle, SocialLink } from "@/server/db/repo/content";
+import { validasiSemuaPengaturan as validasiSemua } from "@/lib/validasi-pengaturan";
 
 /**
  * Ubah pengaturan umum situs: nama, kontak, jam layanan, dan catatan kaki.
@@ -120,43 +121,11 @@ const OPSIONAL: readonly { key: "map_embed_url"; label: string; petunjuk: string
 ];
 
 /**
- * Periksa satu nilai sebelum dikirim.
- *
- * Mengembalikan pesan galat, atau string kosong kalau nilainya benar. Fungsi
- * ini sengaja murni dan diekspor supaya aturannya bisa diuji tanpa merender
- * komponen: validasi yang hanya bisa dibuktikan lewat klik di peramban akan
- * mudah bocor.
+ * Aturan validasi dipakai bersama Route Handler. Re-ekspor di sini supaya
+ * komponen dan test lama tetap memakai nama yang sama, tetapi hanya ada satu
+ * sumber kebenaran untuk pesan galatnya.
  */
-export function validasi(
-  key: string,
-  nilai: string,
-): string {
-  const trim = nilai.trim();
-
-  if (trim === "") {
-    return "Wajib diisi. Nilai kosong akan kembali ke bawaan di server.";
-  }
-
-  if (key === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trim)) {
-    return "Bentuknya bukan surel. Contoh: info@contoh-sehat.test";
-  }
-
-  if (key === "map_embed_url" && !/^https?:\/\/\S+$/.test(trim)) {
-    return "Harus diawali http:// atau https://, tanpa spasi.";
-  }
-
-  return "";
-}
-
-/** Validasi seluruh isian, dikembalikan sebagai peta key ke pesan. */
-export function validasiSemua(nilai: Record<string, string>): Record<string, string> {
-  const galat: Record<string, string> = {};
-  for (const f of TEKS) {
-    const pesan = validasi(f.key, nilai[f.key] ?? "");
-    if (pesan !== "") galat[f.key] = pesan;
-  }
-  return galat;
-}
+export { validasiPengaturan as validasi, validasiSemuaPengaturan as validasiSemua } from "@/lib/validasi-pengaturan";
 
 /**
  * Buang tautan sosial yang URL-nya kosong.

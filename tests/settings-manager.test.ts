@@ -9,12 +9,9 @@ import { SETTING_DEFAULTS } from "@/server/db/repo/content";
 /**
  * Validasi pengaturan situs.
  *
- * Aturan ini diuji di sini, bukan lewat klik di peramban, karena
- * `PUT /api/v1/admin/settings` **tidak memvalidasi per field di server**.
- * Server hanya menyalin key yang dikenal lalu melempar 400 kalau tidak ada satu
- * pun key yang cocok. Kalau validasiKlien ini longgar, satu Savesalah akan
- * tersimpan tanpa complaint apa pun, dan itu tidak akan terlihat di mana pun
- * kecuali test ini.
+ * Aturan ini kini dipakai bersama oleh formulir dan Route Handler, jadi tes ini
+ * mengunci perilakunya tanpa perlu klik di peramban. Sebelumnya server hanya
+ * menyalin kunci yang dikenal; satu `curl` bisa menyimpan nilai rusak.
  */
 
 describe("validasi satu field", () => {

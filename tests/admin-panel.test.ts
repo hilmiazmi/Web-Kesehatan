@@ -29,13 +29,23 @@ describe("penanda halaman admin", () => {
     expect(ADMIN_CSS).toContain(`body:has(#${penanda})`);
   });
 
-  it("menyembunyikan keempat chrome publik", () => {
-    // Nama kelas dicocokkan sampai koma atau kurung kurawal, supaya
-    // nama yang mirip tidak lolos sebagai nama yang dimaksud.
-    for (const kelas of [".skip-link", ".topbar", ".branding", ".footer"]) {
+  it("menyembunyikan chrome publik berupa anak langsung body", () => {
+    // Nama dicocokkan sampai koma atau kurung kurawal, supaya nama yang mirip
+    // tidak lolos sebagai nama yang dimaksud.
+    for (const kelas of [".skip-link", "header", ".footer", ".quick-action", ".scroll-top"]) {
       const lolos = ADMIN_CSS.includes(`${kelas},`) || ADMIN_CSS.includes(`${kelas} {`);
       expect(lolos).toBe(true);
     }
+  });
+
+  it("menyembunyikan header, bukan kelas di dalam header", () => {
+    // Topbar dan navbar dibungkus `<header>` di layout root. Aturan `>` tidak
+    // menembus pembungkus itu, jadi menulis `.topbar` atau `.branding` di sini
+    // akan diam-diam berhenti bekerja dan navbar publik muncul lagi di panel.
+    // Itu pernah terjadi; tes ini yang mencegahnya terulang.
+    expect(ADMIN_CSS).toContain("body:has(#admin-halaman) > header");
+    expect(ADMIN_CSS).not.toContain("body:has(#admin-halaman) > .topbar");
+    expect(ADMIN_CSS).not.toContain("body:has(#admin-halaman) > .branding");
   });
 
   it("nama kelas chrome cocok dengan layout root", () => {
@@ -45,6 +55,27 @@ describe("penanda halaman admin", () => {
     expect(ROOT_LAYOUT).toContain("<Topbar");
     expect(ROOT_LAYOUT).toContain("<Navbar");
     expect(ROOT_LAYOUT).toContain("<Footer");
+  });
+
+  it("topbar dan navbar benar-benar berada di dalam <header>", () => {
+    // Yang dijaga bukan nama kelas, tapi susunan DOM: aturan `> header` hanya
+    // benar selama kedua komponen ini dibungkus header dan bukan diletakkan
+    // langsung di body.
+    const dalamHeader = ROOT_LAYOUT.slice(
+      ROOT_LAYOUT.indexOf("<header>"),
+      ROOT_LAYOUT.indexOf("</header>"),
+    );
+    expect(dalamHeader).toContain("<Topbar");
+    expect(dalamHeader).toContain("<Navbar");
+  });
+
+  it("sidebar admin tidak mem-prefetch halaman berat", () => {
+    // Setiap tautan sidebar adalah Server Component yang membaca database.
+    // Terukur di produksi: satu kali buka /admin memicu 20+ render RSC
+    // sekaligus, dan di VPS kecil halaman terasa kosong setelah muat ulang.
+    // `prefetch={false}` di Butir yang mencegahnya.
+    const nav = readFileSync("src/components/admin/AdminNav.tsx", "utf-8");
+    expect(nav).toContain("prefetch={false}");
   });
 });
 

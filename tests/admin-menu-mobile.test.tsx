@@ -95,9 +95,11 @@ describe("AdminBreadcrumb", () => {
       "Kunjungan",
     ]);
     expect(screen.getByText("Kunjungan").getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Laporan" }).getAttribute("href")).toBe(
-      "/admin/laporan",
-    );
+    // "Laporan" adalah nama kelompok, bukan halaman. Kalau dibuat sebagai
+    // tautan, Next.js mem-prefetch `/admin/laporan` yang tidak ada dan konsol
+    // peramban mencatat 404 di setiap halaman laporan.
+    expect(screen.queryByRole("link", { name: "Laporan" })).toBeNull();
+    expect(screen.getByText("Laporan").tagName).toBe("LI");
   });
 
   it("memakai label tabel dan inbox dari daftar sidebar", () => {

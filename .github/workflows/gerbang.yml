@@ -74,6 +74,12 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # Dua advisory yang tersisa (esbuild, minimatch) hanya ada di rantai
+      # pengembangan, jadi `--production` memeriksa 61 paket yang benar-benar
+      # ikut ke image tanpa menggagalkan CI karena perkakas lokal.
+      - name: Audit dependensi produksi
+        run: bun audit --production
+
       - name: Tes
         run: bun run test
 
