@@ -168,9 +168,6 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 - 10 kelompok endpoint panel admin: appointments-per-day, audit, beds, inbox,
   records, settings, stats, survey-by-unit, tables, dan users, plus
   autentikasinya.
-- Mode snapshot, supaya build pratinjau tidak perlu database dan menolak
-  setiap permintaan yang mengubah data.
-
 ### Panel admin
 
 Tiga belas halaman di bawah `/admin`, semuanya di balik gate server di
@@ -211,28 +208,7 @@ dasbor, `settings` lewat `/admin/pengaturan`, `audit` lewat `/admin/riwayat`.
 
 ### Halaman
 
-**150 halaman** ter-build (152 berkas HTML minus dua halaman cadangan Next.js),
-plus `opengraph-image`, `robots.txt`, dan
-`sitemap.xml`. Selain beranda, sudah ada katalog pelayanan (poliklinik, medis,
-diagnostik, MCU), PPID bercabang, berita, informasi publik, laboratorium,
-radiologi, tentang-kami, dan daftar online.
-
-Angka ini dihitung dari `bun run cek:tautan`, bukan dikira, dan hasilnya
-`150 halaman, 150 tautan unik, 149 entri sitemap`. Selisih antara 150 halaman
-dan 149 entri sitemap itu memang disengaja: yang tidak masuk sitemap adalah
-halaman 404 bawaan Next.js. Halaman `/admin` tidak masuk hitungan sama sekali,
-karena semuanya dihitung sebagai dinamis di balik gate server.
-
-`bun run build` mencetak `Generating static pages (175/175)` (28 Nov 2026). Angka itu lebih
-besar karena route berparameter (`[slug]`, `[kind]`, `[table]`) dihitung satu kali
-per kombinasi parameter, dan `[...slug]` menghidrasi semua rute generik.
-
-Angka-angka di atas diukur **tanpa koneksi database** (mode snapshot, sama
-seperti CI dan klon bersih), pada 18 Oktober 2026. Dengan database hidup,
-sepuluh baris tabel `articles` ikut ter-prerender di samping 16 artikel statis
-`src/data/home.ts`, jadi hasilnya sekitar 10 lebih tinggi: `160 halaman,
-160 tautan unik, 159 entri sitemap` dan `Generating static pages (178/178)`
-(terukur 11 dan 18 Oktober 2026).
+### Home — 13 section
 
 ### Home — 13 section
 
@@ -401,6 +377,6 @@ harus dilakukan kalau kredensial terlanjur bocor. **Baca sebelum menyentuh
    database agar berlaku untuk banyak instance, dan tidak dikosongkan setelah
    kiriman berhasil — reset seperti itu membuka bypass bagi pengirim spam.
    Batas bawaan 20 permintaan per 60 detik per alamat per endpoint memberi
-   ruang bagi jaringan bersama. Mode snapshot memakai penghitung in-memory
+    ruang bagi jaringan bersama.
    karena tidak ada tulisan yang perlu dilindungi. Logout menaikkan
    `session_version`, sehingga cookie yang tersalin ikut cabut.
