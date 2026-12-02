@@ -31,16 +31,18 @@ Rute di luar yang terdaftar dibalas **404** oleh catcher `[...path]/route.ts`
 | --- | --- | --- | --- |
 | `/api/v1/*` | GET, POST, PUT, PATCH, DELETE | publik | - |
 | `/api/v1/admin/appointments-per-day` | GET | sesi | - |
+| `/api/v1/admin/audit` | GET | super_admin | - |
 | `/api/v1/admin/beds` | GET, PATCH | GET: sesi, PATCH: editor+ | - |
 | `/api/v1/admin/inbox/[kind]/[id]` | PATCH | sesi | - |
 | `/api/v1/admin/inbox/[kind]` | GET | sesi | - |
+| `/api/v1/admin/inbox/[kind]/status-banyak` | POST | sesi | - |
 | `/api/v1/admin/records/[table]/[id]` | GET, PATCH, DELETE | GET: editor+, PATCH: editor+, DELETE: super_admin | - |
 | `/api/v1/admin/records/[table]` | GET, POST | editor+ | - |
 | `/api/v1/admin/settings` | GET, PUT | editor+ | - |
 | `/api/v1/admin/stats` | GET | sesi | - |
 | `/api/v1/admin/survey-by-unit` | GET | sesi | - |
 | `/api/v1/admin/tables` | GET | sesi | - |
-| `/api/v1/admin/users/[id]/password` | POST | super_admin | - |
+| `/api/v1/admin/users/[id]/password` | POST | sesi | - |
 | `/api/v1/admin/users/[id]/reset-password` | POST | super_admin | - |
 | `/api/v1/admin/users/[id]` | PATCH, DELETE | super_admin | - |
 | `/api/v1/admin/users` | GET, POST | super_admin | - |
@@ -66,6 +68,7 @@ Rute di luar yang terdaftar dibalas **404** oleh catcher `[...path]/route.ts`
 | `/api/v1/mcu/packages` | GET | publik | baca DB atau snapshot |
 | `/api/v1/pages/[slug]` | GET | publik | baca DB atau snapshot |
 | `/api/v1/polyclinics` | GET | publik | baca DB atau snapshot |
+| `/api/v1` | GET, POST, PUT, PATCH, DELETE | publik | - |
 | `/api/v1/schedules` | GET | publik | - |
 | `/api/v1/services/[slug]` | GET | publik | baca DB atau snapshot |
 | `/api/v1/services` | GET | publik | baca DB atau snapshot |
@@ -75,7 +78,7 @@ Rute di luar yang terdaftar dibalas **404** oleh catcher `[...path]/route.ts`
 | `/api/v1/tickets/[kind]/[code]` | GET | publik | rate limit |
 | `/api/v1/wbs-reports` | POST | publik | form: rate limit + honeypot + tulis DB |
 
-Jumlah berkas `route.ts`: 48 (47 di bawah `/api/v1/*` ditambah satu catch-all `/api/v1/[...path]`). Ditetapkan 29 November 2026 dengan `find src/app/api/v1 -name route.ts | wc -l`.
+Jumlah berkas `route.ts`: 48.
 <!-- END:endpoint-otomatis -->
 
 Arti kolom **Akses**:
@@ -282,9 +285,10 @@ bentuk lengkap `data` per endpoint BELUM DIVERIFIKASI dari kode.
 | `POST /auth/logout` | Menghapus cookie di peramban. **Tidak mencabut token** yang sudah tersalin; token sah sampai kedaluwarsa atau sampai password/peran akun berubah. |
 | `GET /auth/session` | Sesi saat ini |
 
-Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` bila `ADMIN_ORIGIN` diawali `https://`,
-umur `SESSION_MAX_AGE_SECONDS` (bawaan 28800). Login salah atau akun tidak aktif
-membalas `401` yang sama.
+Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` bila `ADMIN_ORIGIN` diawali
+`https://` atau permintaan datang lewat TLS (`x-forwarded-proto`, lihat
+`src/lib/koneksi-aman.ts`), umur `SESSION_MAX_AGE_SECONDS` (bawaan 28800).
+Login salah atau akun tidak aktif membalas `401` yang sama.
 
 Peran (enum `user_role`): `super_admin`, `editor`, `front_office`.
 
@@ -302,11 +306,13 @@ Semua memanggil `requireSession()`; setiap permintaan memeriksa
 | `/admin/records/{table}/{id}` | Baca / ubah (editor+); **hapus hanya `super_admin`** | - |
 | `/admin/inbox/{kind}` | Daftar pengajuan | `status`, `q` |
 | `/admin/inbox/{kind}/{id}` | Ubah status dan catatan admin | - |
+| `/admin/inbox/{kind}/status-banyak` | Ubah status banyak tiket sekaligus; body `ids[]` + `status` | - |
+| `/admin/audit` | Riwayat tindakan admin (hanya `super_admin`) | `table`, `page`, `page_size` |
 | `/admin/beds` | Baca / ubah kapasitas bed | - |
 | `/admin/settings` | Baca / ubah pengaturan situs | - |
 | `/admin/stats`, `/admin/survey-by-unit`, `/admin/appointments-per-day` | Statistik dasbor | - |
 | `/admin/users`, `/admin/users/{id}` | Kelola akun (hanya `super_admin`) | - |
-| `/admin/users/{id}/password` | Ganti password; wajib `current_password` + `new_password` (`super_admin`; lihat catatan) | - |
+| `/admin/users/{id}/password` | Ganti password; wajib `current_password` + `new_password` (akun sendiri untuk peran apa pun, akun lain hanya `super_admin`) | - |
 | `/admin/users/{id}/reset-password` | Reset password (hanya `super_admin`) | - |
 
 Status inbox untuk `appointments`: `pending`, `confirmed`, `cancelled`,
@@ -324,13 +330,11 @@ Tabel yang bisa dikelola lewat `/admin/records/{table}` (17):
 `testimonials`, `insurance_partners`, `faqs`, `documents`, `management_members`,
 `job_vacancies`. Tabel `users` dikelola lewat `/admin/users`.
 
-> **Catatan penjaga peran (temuan, bukan keputusan):** `POST
-> /admin/users/{id}/password` dan seluruh `/admin/users*` memakai `canManageUsers`,
-> sehingga hanya `super_admin` yang bisa memanggilnya. Komentar di route
-> password menyebut "saat admin mengubah akunnya sendiri", tetapi `editor` dan
-> `front_office` ditolak 403 oleh penjaga itu. Apakah mereka memang tidak
-> boleh mengganti password sendiri adalah keputusan produk yang belum
-> tercatat; periksa dulu sebelum menganggapnya bug.
+> **Penjaga peran ganti sandi:** `POST /admin/users/{id}/password` memakai
+> `requireSession()` lalu mengizinkan dua jalur: `super_admin` untuk akun mana
+> pun, atau peran apa pun untuk akunnya sendiri (`id` dibandingkan dengan
+> `sesi.sub`). Password lama selalu diminta. Endpoint `/admin/users*` lainnya
+> tetap hanya `super_admin`.
 >
 > Catatan: `/admin/records/{table}` untuk tabel yang tidak ada di daftar putih
 > ditolak. Nama tabel dari URL tidak pernah dirakit langsung ke SQL.

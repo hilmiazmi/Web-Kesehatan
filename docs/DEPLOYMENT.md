@@ -14,7 +14,8 @@ mencarinya, lalu mencatat hal lintas-dokumen yang tidak ada di sana.
 | Aturan rahasia dan sesi admin | [`../SECURITY.md`](../SECURITY.md) |
 
 Disusun dari kode pada commit `4d848c3` (9 Oktober 2026), diselaraskan ke
-`f1ebe60` (10 Oktober 2026). Yang tidak saya
+`f1ebe60` (10 Oktober 2026); angka migrasi, peran Vercel, dan pemeriksaan
+diperbarui 2 Desember 2026. Yang tidak saya
 jalankan sendiri ditandai **BELUM DIVERIFIKASI**.
 
 ---
@@ -23,12 +24,15 @@ jalankan sendiri ditandai **BELUM DIVERIFIKASI**.
 
 | Target | Peran | `API_MODE` | Database | Admin dan formulir |
 | --- | --- | --- | --- | --- |
-| Vercel | Pratinjau / cadangan baca | `snapshot` | tidak ada | tidak berfungsi (503) |
+| Vercel (pratinjau) | Pratinjau pull request / cadangan baca | `snapshot` | tidak ada | tidak berfungsi (503) |
+| Vercel (produksi) | Alternatif produksi penuh | `live` | PostgreSQL yang terjangkau dari Vercel | berfungsi |
 | VPS (Docker) | Produksi penuh | `live` | PostgreSQL | berfungsi |
 
-Alasan Vercel hanya pratinjau: database ada di VPS, dan penghitung rate limit
-hidup di memori satu proses sehingga di platform serverless tiap instance punya
-penghitung sendiri.
+Pratinjau Vercel sengaja `snapshot` supaya pull request tidak pernah menulis ke
+database produksi. Produksi Vercel memakai `live` dan karena itu butuh database
+yang terjangkau dari platform. Penghitung rate limit kini disimpan di tabel
+`rate_limit_hits`, jadi batasnya berlaku lintas instance; jalur in-memory hanya
+pengganti di mode snapshot yang tidak punya database.
 
 ## 2. Hal yang sering salah (diverifikasi dari kode)
 
@@ -93,13 +97,15 @@ Dipasang di kode (`next.config.ts`, `headers()`, semua respons): CSP, HSTS,
 Rate limit memakai entri **paling kanan** `x-forwarded-for`, lalu `x-real-ip`.
 Agar penghitung per-IP bermakna: proxy (mis. Traefik) harus menambahkan IP klien
 ke `x-forwarded-for`, dan aplikasi **tidak boleh** dijangkau langsung dari
-internet (header bisa dipalsukan). Penghitung tidak dibagi antar proses.
+internet (header bisa dipalsukan). Penghitung utama ada di tabel
+`rate_limit_hits` sehingga berlaku lintas instance; mode snapshot tanpa
+database memakai `Map` in-memory per proses sebagai pengganti.
 
 ## 6. Migrasi: aturan tambahan
 
 Panduan langkahnya ada di `DEPLOY-VPS.md` bagian 4 dan 5. Tambahan dari kode:
 
-1. Enam migrasi (`0000` sampai `0005`); semuanya hanya maju (tidak ada "down").
+1. Sepuluh migrasi (`0000` sampai `0009`); semuanya hanya maju (tidak ada "down").
 2. Backup sebelum **setiap** migrasi (`DEPLOY-VPS.md` bagian 4 dan 5).
 3. `0003_anti_ganda.sql` membuat unique index `appointments(phone, schedule_id)`
    dan gagal bila sudah ada baris ganda. Periksa dulu pada database lama:
@@ -116,7 +122,11 @@ Panduan langkahnya ada di `DEPLOY-VPS.md` bagian 4 dan 5. Tambahan dari kode:
 4. `0005_slug_paket_mcu.sql` memindahkan tiga baris `mcu_packages` dan menambah
    tiga baris. `db:seed` memakai `onConflictDoNothing`, jadi database yang sudah
    berisi tidak ikut berubah dari seed; hanya migrasi ini yang menyamakannya.
-5. Perubahan skema yang tidak kompatibel mundur dirilis dua tahap (tambah dulu,
+5. `0006_audit_admin.sql` membuat tabel riwayat tindakan admin; `0007_perbaiki_teks_rusak.sql`
+   memperbaiki dua teks yang ter-seed dalam keadaan rusak; `0008_rate_limit_hits.sql`
+   membuat tabel penghitung rate limit lintas instance; `0009_admissions_updated_at.sql`
+   memasang trigger `set_updated_at` pada `admissions` yang terlewat di `0004`.
+6. Perubahan skema yang tidak kompatibel mundur dirilis dua tahap (tambah dulu,
    pakai, baru hapus) supaya rollback aplikasi tidak patah.
 
 ## 7. Yang belum terbukti

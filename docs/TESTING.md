@@ -1,12 +1,12 @@
 # Pengujian
 
 Panduan ini menjawab: *apa yang diuji, dengan apa, bagaimana menjalankannya, dan
-apa yang harus diperiksa manual.* Angka di bawah **diukur langsung** pada commit
-`f1ebe60` (`main`, 10 Oktober 2026; `bun install --frozen-lockfile`, mode snapshot,
-`TZ=Asia/Jakarta`), kecuali ditandai **BELUM DIVERIFIKASI**. Versi awal dokumen
-ini diukur pada `4d848c3` (9 Oktober 2026); 23 commit di antaranya hanya
-menyentuh docs, uji, CI, a11y, prefetch, dan skrip bantu, tanpa mengubah
-endpoint, skema, atau mode — jadi strategi di bawah tetap berlaku.
+apa yang harus diperiksa manual.* Angka di bawah **diukur langsung** pada
+working tree setelah commit `3895c97` (`main`, 1 Desember 2026;
+`bun install --frozen-lockfile`, mode snapshot, `TZ=Asia/Jakarta`), kecuali
+ditandai **BELUM DIVERIFIKASI**. Versi awal dokumen ini diukur pada `4d848c3`
+(9 Oktober 2026); strategi di bawah tidak berubah, hanya angkanya yang
+diselaraskan 2 Desember 2026.
 
 Tautan terkait: arsitektur di [`ARCHITECTURE.md`](ARCHITECTURE.md), CI di
 `.github/workflows/gerbang.yml`, status proyek di [`roadmap.md`](roadmap.md).
@@ -18,31 +18,32 @@ Tautan terkait: arsitektur di [`ARCHITECTURE.md`](ARCHITECTURE.md), CI di
 | Pemeriksaan | Hasil | Perintah |
 | --- | --- | --- |
 | ESLint | bersih (exit 0) | `bun run lint` |
-| Unit test (Vitest) | **96 berkas, 1133 tes, semua lulus** | `bun run test` |
+| Unit test (Vitest) | **97 berkas, 1143 tes, semua lulus** | `bun run test` |
 | Konsistensi snapshot vs route | "semua berkas snapshot konsisten" | `bun run cek:konten` |
-| Audit teks rusak | "BERSIH (324 berkas)" | `bun run audit:teks` |
-| `bun audit` | 2 advisory tersisa: `braces` (tinggi) dan `esbuild` (sedang), keduanya di rantai pengembangan; `swiper` dan `sweetalert2` sudah dinaikkan | `bun audit` |
-| Build produksi + typecheck | 175/175 halaman, exit 0 (diukur 28 Nov 2026); 169/169 adalah angka 10 Okt 2026 | `bun run build` |
-| E2E Playwright | 13 lulus, 3 dilewati (alur-db butuh kredensial DB) | `bun run test:e2e` |
-| Kontrol tautan + sitemap | 150 halaman / 150 tautan / 149 sitemap, nihil mati | `bun run cek:tautan` |
+| Audit teks rusak | "BERSIH (417 berkas)" | `bun run audit:teks` |
+| `bun audit --production` | bagian CI; advisory yang tersisa hanya di rantai pengembangan (`esbuild`, `minimatch`), bukan dependensi produksi | `bun audit --production` |
+| Build produksi + typecheck | 187/187 halaman, exit 0 | `bun run build` |
+| E2E Playwright | **36 tes di 6 berkas**; 7 tes `alur-db` dilewati bila kredensial uji tidak diisi | `bun run test:e2e` |
+| Kontrol tautan + sitemap | 163 halaman / 163 tautan unik / 162 entri sitemap, nihil mati | `bun run cek:tautan` |
+
+Diukur ulang 2 Desember 2026 pada working tree setelah `3895c97`: build
+187/187 exit 0, `cek:tautan` 163 halaman / 163 tautan unik / 162 entri sitemap,
+`audit:teks` BERSIH (417 berkas), dan Vitest 1143 tes di 97 berkas. E2E berisi
+36 tes di enam berkas; tujuh tes `alur-db` dilewati bila kredensial uji tidak
+diisi. Dua angka halaman itu mengukur hal berbeda: build melaporkan seluruh
+tugas prerender, sedangkan `cek:tautan` menghitung halaman publik yang punya
+berkas HTML hasil build dan masuk sitemap.
 
 Kenapa build sempat tidak terverifikasi: `bun run build` gagal di lingkungan
 terbatas penyusun awal dokumen ini karena `next/font/google` mengunduh Poppins
 dari `fonts.googleapis.com` saat build. Itu kegagalan jaringan, bukan galat
 kode.
 
-Diukur ulang 10 Oktober 2026 pada working tree ini (`f1ebe60` + perubahan
-dokumen dan 5 perbaikan temuan, branch `docs/lengkapi-dokumentasi`): build
-169/169 exit 0, E2E 13 lulus 3 dilewati (alur-db dilewati tanpa kredensial DB),
-`cek:tautan` 150 halaman / 150 tautan / 149 sitemap tanpa tautan mati.
-`HANDOFF.md` mencatat build 169/169; `roadmap.md`
-mencatat 150 halaman ter-prerender (diukur 10 Oktober 2026; naik 2 dari 148
-karena halaman unit `rawat-jalan` dan `rawat-inap`). `cek:tautan` yang
-menentukan angka sebenarnya.
-
 Angka di `roadmap.md` bagian riwayat (46 berkas / 640 tes, audit 260 berkas)
-sudah usang terhadap hasil di atas. Dokumen itu milik pemilik repo dan tidak diubah di sini.
-`HANDOFF.md` mencatat angka dari sesi-sesinya sendiri (813 tes di 60 berkas pada `35c65cf`); pada working tree mutakhir hasilnya 1133 tes di 96 berkas.
+sudah usang terhadap hasil di atas. Dokumen itu milik pemilik repo dan tidak
+diubah di sini. `HANDOFF.md` mencatat angka dari sesi-sesinya sendiri (813 tes
+di 60 berkas pada `35c65cf`); pada working tree mutakhir hasilnya 1143 tes di
+97 berkas.
 
 ---
 
@@ -69,7 +70,8 @@ manual.
 | Gerbang manual / CI | skrip `scripts/*.ts` | lihat bagian 4 |
 | Tampilan, interaksi, aksesibilitas | **manual di peramban** | bagian 5 |
 
-Tes end-to-end memakai **Playwright** (`e2e/`: `publik`, `a11y`, `alur-db`; script
+Tes end-to-end memakai **Playwright** (`e2e/`: `publik`, `a11y`, `alur-db`,
+`offcanvas-mobile`, `dialog-sweetalert`, `fitur-baru`; script
 `bun run test:e2e`), terpisah dari Vitest. Tidak ada tes terhadap PostgreSQL di
 dalam `bun run test`; yang menyentuh database adalah `e2e/alur-db.test.ts` (job CI
 terpisah, bagian 4) serta skrip manual `cek:tulis` dan `cek:admin`.
@@ -144,15 +146,17 @@ Urutan yang sama dijalankan CI pada setiap `push` dan `pull_request`
 | --- | --- | --- |
 | 1 | `bun install --frozen-lockfile` | Dependensi sesuai lockfile |
 | 2 | `bun run lint` | ESLint |
-| 3 | `bun run test` | Unit test |
-| 4 | `bun run cek:konten` | `snapshot/` dan route handler saling cocok (fallback tidak diam-diam gagal) |
-| 5 | `bun run audit:teks` | Karakter asing / kata rusak di sumber (mencakup `docs/`; dua PRD dikecualikan) |
-| 6 | `bun run build` | Build produksi sekaligus typecheck |
-| 7 | `bun run cek:tautan` | Setelah build: tautan mati, halaman tanpa tautan masuk, halaman tak masuk sitemap |
+| 3 | `bun audit --production` | Advisory pada dependensi produksi (rantai pengembangan tidak menggagalkan gerbang) |
+| 4 | `bun run test` | Unit test |
+| 5 | `bun run cek:konten` | `snapshot/` dan route handler saling cocok (fallback tidak diam-diam gagal) |
+| 6 | `bun run audit:teks` | Karakter asing / kata rusak di sumber (mencakup `docs/`; dua PRD dikecualikan) |
+| 7 | `bun run build` | Build produksi sekaligus typecheck |
+| 8 | `bun run cek:tautan` | Setelah build: tautan mati, halaman tanpa tautan masuk, halaman tak masuk sitemap |
 
-`bun run verify` menjalankan `lint && test && build` berurutan (lihat
-`package.json`). Ia **tidak** menjalankan `cek:konten`, `audit:teks`, maupun
-`cek:tautan`, jadi lulus `verify` belum berarti lulus CI.
+`bun run verify` menjalankan urutan yang sama dengan gerbang CI (`lint`,
+`audit --production`, `test`, `cek:konten`, `audit:teks`, `build`, `cek:tautan`;
+lihat `package.json`). Yang tidak dijalankan `verify` hanyalah E2E Playwright,
+karena itu butuh browser dan server terpisah.
 
 ### E2E (Playwright)
 
@@ -165,15 +169,24 @@ bun run test:e2e
 - `bun run test:e2e`: menahan kunci E2E bertoken (`tunggu-tandai`, token lewat
   `KUNCI_E2E`) lalu `playwright test`; membaca `playwright.config.ts`,
   menjalankan berkas di `e2e/` satu per satu (`workers: 1`), memakai proyek
-  Chromium, menyalakan sendiri server `API_MODE=snapshot` di port 3401 bila
-  belum ada (`reuseExistingServer: true`), dan melepas kunci di
-  `globalTeardown` walau tes gagal.
+  Chromium (Chromium sistem di `/usr/bin/chromium` bila ada, kalau tidak browser
+  bawaan Playwright), menyalakan sendiri server `API_MODE=snapshot` di port
+  3401 bila belum ada (`reuseExistingServer` hanya aktif saat `E2E_PORT` tidak
+  diset), dan melepas kunci di `globalTeardown` walau tes gagal.
 
-Tiga berkas: `publik` (alur tanpa database), `a11y` (aksesibilitas di 4
-halaman kunci), `alur-db` (login, panel, pengaturan, kritik-saran lewat API
-maupun peramban, daftar online lewat peramban sampai dapat antrean; butuh
-database dan akun uji dari `bun run uji:siapkan`, dibersihkan dengan
-`bun run uji:bersihkan`).
+Enam berkas, 36 tes:
+
+| Berkas | Tes | Cakupan |
+| --- | --- | --- |
+| `publik` | 8 | alur tanpa database: beranda, navigasi, 404, gate admin, daftar online, viewport 390px |
+| `a11y` | 6 | aksesibilitas di empat halaman kunci |
+| `alur-db` | 7 | login, panel, pengaturan, kritik-saran lewat API maupun peramban, daftar online sampai dapat antrean, logout, dan cek tiket salah; butuh database dan akun uji dari `bun run uji:siapkan`, dibersihkan dengan `bun run uji:bersihkan` |
+| `offcanvas-mobile` | 6 | panel navigasi mobile di bawah 1200px |
+| `dialog-sweetalert` | 3 | dialog validasi dan penolakan pada formulir |
+| `fitur-baru` | 6 | cek tiket, filter jadwal, daftar isi, garis alur, reduced-motion, keyboard hero |
+
+Tujuh tes `alur-db` dilewati bila `E2E_UJI_EMAIL` dan `E2E_UJI_SANDI` tidak
+diisi; lima berkas lain tetap berjalan.
 
 CI memisahkan alur ber-database ke workflow **`.github/workflows/e2e-db.yml`**:
 service `postgres:17-alpine`, `db:migrate` + `db:seed`, build mode snapshot, lalu
@@ -236,7 +249,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3411/daftar-online
 Centang di akhir tiap perubahan UI. Lebar uji yang dipakai repo: 390, 768, 1200, 1280, 1360, 1440, 1520, 1920 px.
 
 **Navigasi dan tata letak**
-- [ ] Navbar: tangga lebar sesuai `AGENTS.md` (≥1520 satu baris; 1360-1519 kompak; 1200-1359 dua baris; <1200 hamburger)
+- [ ] Navbar desktop (≥1200px) dua baris: logo + dua CTA di baris pertama, nav penuh terpusat di baris kedua, tidak ada yang terpotong; <1200px hamburger + panel off-canvas
 - [ ] Tidak ada gulir horizontal pada semua lebar di atas
 - [ ] Submenu desktop: hover, jeda tutup 0,3 detik, tidak ada dua submenu menyala bersamaan
 - [ ] Panel mobile: bisa ditutup dengan backdrop, tombol tutup, dan Escape; fokus kembali ke hamburger
@@ -267,6 +280,7 @@ Centang di akhir tiap perubahan UI. Lebar uji yang dipakai repo: 390, 768, 1200,
 
 **Header keamanan (CSP)**
 - [ ] Lewat `http://localhost` (`bun run start`), halaman, CSS, dan gambar termuat normal; CSP memuat `upgrade-insecure-requests` yang dapat memengaruhi pengujian lokal (**BELUM DIVERIFIKASI**)
+- [ ] CSP memakai `'unsafe-inline'` untuk skrip; nonce ditolak karena menuntut middleware yang membuat seluruh halaman statis menjadi dinamis (keputusan dan trade-off-nya di `AUDIT-KEAMANAN.md`)
 - [ ] Gambar dari `images.unsplash.com` dan `picsum.photos` tampil; gambar dari host lain (mis. URL bebas dari admin) diblokir `img-src` dan tidak tampil
 - [ ] Konsol peramban tidak menampilkan pelanggaran CSP pada beranda, `/berita`, `/daftar-online`, dan `/admin`
 
@@ -322,11 +336,12 @@ Angka terakhir yang tercatat di `roadmap.md` (median tiga jalan, 10 Oktober
 
 ## 8. Celah yang diketahui
 
-- `playwright.config.ts` menulis `executablePath: "/usr/bin/chromium"` secara
-  tetap; di mesin tanpa Chromium di jalur itu, E2E gagal start (dibaca dari
-  konfigurasi, belum dijalankan di sini).
-- E2E publik memakai server `API_MODE=snapshot` pada port 3401 dan butuh `bun run build`
-  lebih dulu; alur ber-database hanya berjalan di CI atau mesin dengan PostgreSQL.
+- `playwright.config.ts` memakai Chromium sistem bila ada di `/usr/bin/chromium`;
+  kalau tidak, Playwright memakai browser bawaannya. Browser tetap harus
+  terpasang di mesin/CI (`bunx playwright install chromium`).
+- E2E publik memakai server `API_MODE=snapshot` pada port 3401 (bisa diganti
+  lewat `E2E_PORT`) dan butuh `bun run build` lebih dulu; alur ber-database
+  hanya berjalan di CI atau mesin dengan PostgreSQL.
 - `cek:tulis` dan `cek:admin` bergantung pada database yang disiapkan manual.
 - Header keamanan diuji sebagai **konfigurasi** (`tests/header-keamanan.test.ts`),
   bukan sebagai respons HTTP sungguhan dari server yang berjalan. Pengaruh CSP ke

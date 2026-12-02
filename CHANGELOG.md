@@ -1,7 +1,7 @@
 # Changelog
 
 Riwayat perubahan Web-Kesehatan, **disusun otomatis dari subjek commit** pada
-`main` sampai `6482912` (10 Oktober 2026), lalu dirapikan. Belum ada tag atau rilis
+`main` sampai `3895c97` (1 Desember 2026), lalu dirapikan. Belum ada tag atau rilis
 bernomor di repo (`git tag` kosong), jadi pengelompokan per **tanggal**, bukan
 per versi. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/)
 secara longgar.
@@ -20,7 +20,100 @@ Pembaruan berkas ini: jalankan ulang pengelompokan dari `git log`, jangan menuli
 tangan angka atau ringkasan di luar yang ada di riwayat. Untuk membuat versi
 bernomor, tambahkan tag (`git tag -a v0.1.0 -m "..."`) lalu bagi per tag.
 
+Penyegaran dokumen 2 Desember 2026 (API, arsitektur, pengujian, deploy) tidak
+menambah entri karena tidak ada perubahan kode aplikasi.
+
 ---
+
+## 2026-12-01
+
+### Ditambahkan
+
+- **admin:** rapikan laporan admin, artikel berita, dan data uji
+
+### Perbaikan
+
+- **admin:** inbox kosong saat muat ulang halaman penuh
+- **admin:** validasi pengaturan terlalu ketat bagi pembaruan sebagian
+- **admin:** navbar publik disembunyikan di panel admin dan data demo diisi
+
+Lainnya (hanya dihitung): docs 3, chore 2.
+
+## 2026-11-29
+
+### Ditambahkan
+
+- **cek tiket:** halaman publik untuk memeriksa status tiket
+- **navbar:** pencarian situs di header (dicabut lagi pada hari yang sama)
+
+### Optimasi
+
+- **perf:** font Inter dimuat hanya di panel admin
+- **perf:** foto LCP dimuat eager di berita dan direktori klinik
+
+### Perbaikan
+
+- **a11y:** fokus DatePicker dan validasi WBS dirapikan, tampilan kartu disamakan
+- **a11y:** validasi formulir dan pengumuman aksesibilitas diperbaiki
+- **keamanan:** batas ukuran body ditutup dan tautan eksternal disamarkan
+- **admin:** navigasi dan label panel dibantu
+
+Lainnya (hanya dihitung): docs 2, chore 2, fix 4, revert 1.
+
+## 2026-11-28
+
+### Ditambahkan
+
+- **beranda:** paritas visual dengan situs acuan dirapikan
+- **jadwal dokter:** matriks mingguan bergaya Specimen di halaman publik
+- **admin:** lima laporan dan tindak lanjut audit menyeluruh
+
+Lainnya (hanya dihitung): fix 4.
+
+## 2026-10-18
+
+### Ditambahkan
+
+- **aksesibilitas:** baca-nyaring halaman detail pelayanan dan profil
+- **aksesibilitas:** baca-nyaring halaman generik dan PPID
+
+### Optimasi
+
+- **perf:** katalog MCU mengambil paket dan item dalam dua kueri tetap
+
+### Perbaikan
+
+- **a11y:** bullet carousel dipisahkan dari strip tautan dan aria-label duplikat logo dilepas
+- **nav:** tautan panel mobile menutup panel walau menuju halaman yang sama
+
+Lainnya (hanya dihitung): docs 8, chore 1, style 1.
+
+## 2026-10-17
+
+### Ditambahkan
+
+- **jadwal dokter:** jadwal ditutup penuh dari Senin sampai Minggu
+- **aksesibilitas:** baca-nyaring, loader dokter dan MCU dari database, serta gerbang tautan (gabungan kerja lokal tertunda)
+
+Lainnya (hanya dihitung): fix 1.
+
+## 2026-10-11
+
+### Ditambahkan
+
+- **admin:** riwayat perubahan, dan perbaikan cookie sesi di belakang proksi TLS
+
+### Perbaikan
+
+- **a11y:** pola ARIA tabs di fasilitas dan aria-invalid di seluruh formulir
+- **a11y:** kotak centang dan radio 24px, bukan 22px, di layar sentuh
+- **admin:** ikon sidebar berbeda per jenis konten dan inbox
+- **deploy:** `src/app` ikut ke image runtime agar sitemap tidak 500
+- **deploy:** runtime memakai `node_modules` produksi, bukan dependensi penuh
+- **keamanan:** izin eval hanya di mode pengembangan, produksi tetap ketat
+- **keamanan:** cookie sesi bertanda Secure di belakang proksi TLS
+
+Lainnya (hanya dihitung): docs 4, test 4, chore 1, fix 2.
 
 ## 2026-10-10 (lanjutan)
 

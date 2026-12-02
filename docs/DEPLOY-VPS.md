@@ -242,8 +242,9 @@ pg_restore -h 127.0.0.1 -p <port> -U <user> -d rsud_pulih \
 psql -h 127.0.0.1 -U <user> -d rsud_pulih -c "SELECT count(*) FROM doctors;"
 ```
 
-Angka yang muncul harus sama dengan halaman `/admin` dasbor: 54 dokter dan 28
-tabel. Buang database percobaan itu setelah yakin:
+Angka yang muncul harus sama dengan halaman `/admin` dasbor: 54 dokter dan 30
+tabel (skema sekarang; drill 18 Oktober 2026 mencatat 28 tabel). Buang database
+percobaan itu setelah yakin:
 
 ```bash
 dropdb -h 127.0.0.1 -U <user> rsud_pulih
@@ -251,8 +252,9 @@ dropdb -h 127.0.0.1 -U <user> rsud_pulih
 
 Skrip backup sudah diuji lewat putaran penuh pada PostgreSQL 17 lokal:
 migrasi dan seed, backup, tabel `users` di-drop dan truncate tiga tabel, lalu
-`pg_restore`. Setelah pulih, 28 tabel, 1 users, 54 doctors, dan 12
-pengaturan kembali persis. Salinan di luar mesin tetap tanggung jawab Anda —
+`pg_restore`. Setelah pulih, seluruh tabel saat drill (28), 1 users, 54 doctors,
+dan 12 pengaturan kembali persis. Skema sekarang berisi 30 tabel, jadi drill
+baru harus memulihkan 30. Salinan di luar mesin tetap tanggung jawab Anda —
 direktori `/srv` tidak ikut hilang bersama mesin.
 
 ## 6. Pemeriksaan

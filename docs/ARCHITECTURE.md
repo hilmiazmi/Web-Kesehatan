@@ -177,7 +177,9 @@ unique index `(phone, schedule_id)` (`drizzle/0003_anti_ganda.sql`).
 - Peran: `super_admin`, `editor`, `front_office` (enum `user_role`).
 - CRUD generik: `src/server/admin/registry.ts` mendeskripsikan 17 tabel yang
   bisa dikelola; `RecordManager` merakit layar dari deskripsi itu.
-- Halaman panel: login, dasbor (termasuk pendaftaran harian dan survei per unit), akun, beds, inbox, records, pengaturan (7 `page.tsx`).
+- Halaman panel: login, dasbor (termasuk pendaftaran harian dan survei per unit),
+  akun, beds, inbox, records, pengaturan, riwayat, dan lima laporan
+  (`bpjs`, `dokter`, `kunjungan`, `pendapatan`, `ulasan`).
 - Inbox: enam jenis (`appointments`, `admissions`, `mcu-registrations`,
   `feedbacks`, `wbs-reports`, `survey-responses`) di `src/server/admin/inbox.ts`.
 
@@ -247,9 +249,10 @@ dari situs rujukan: lihat `design-tokens-terverifikasi.md`.
 PostgreSQL 17 (lokal via `docker-compose.yml`, `postgres:17-alpine`), akses
 lewat Drizzle ORM + driver `postgres`. Skema di `src/server/db/schema.ts`.
 
-**28 tabel** (diverifikasi: 27 `CREATE TABLE` di `drizzle/0000_baseline.sql` + 1 di
-`drizzle/0004_slimy_vector.sql`; 28 `pgTable(` di `schema.ts`). Migrasi `0005`
-tidak menambah tabel.
+**30 tabel** (diverifikasi: 27 `CREATE TABLE` di `drizzle/0000_baseline.sql`,
+1 di `drizzle/0004_slimy_vector.sql`, 1 di `drizzle/0006_audit_admin.sql`,
+1 di `drizzle/0008_rate_limit_hits.sql`; 30 `pgTable(` di `schema.ts`). Migrasi
+`0005`, `0007`, dan `0009` tidak menambah tabel.
 
 | Kelompok | Tabel |
 | --- | --- |
@@ -258,7 +261,8 @@ tidak menambah tabel.
 | Layanan dan MCU | `services`, `mcu_packages`, `mcu_package_items` |
 | Konten | `articles`, `pages`, `management_members`, `documents`, `hero_slides`, `awards`, `gallery_items`, `testimonials`, `insurance_partners`, `faqs`, `job_vacancies`, `site_settings` |
 | Transaksi pengunjung | `appointments`, `admissions`, `mcu_registrations`, `feedbacks`, `wbs_reports`, `survey_responses` |
-| Operasional | `bed_capacity` |
+| Operasional | `bed_capacity`, `rate_limit_hits` |
+| Jejak admin | `admin_audit` |
 
 ### ERD (hanya relasi foreign key)
 
@@ -295,6 +299,10 @@ mengosongkan kolom rujukan.
 | `0003_anti_ganda.sql` | unique index `appointments(phone, schedule_id)` |
 | `0004_slimy_vector.sql` | tabel `admissions` (+ enum `admission_status`, `ward_class`) |
 | `0005_slug_paket_mcu.sql` | migrasi data: menyamakan slug `mcu_packages` dengan slug halaman paket (tiga baris dipindah, tiga baris ditambah); tidak menambah tabel |
+| `0006_audit_admin.sql` | tabel `admin_audit` (riwayat tindakan admin) |
+| `0007_perbaiki_teks_rusak.sql` | migrasi data: memperbaiki dua teks yang ter-seed rusak; tidak menambah tabel |
+| `0008_rate_limit_hits.sql` | tabel `rate_limit_hits` (penghitung rate limit lintas instance) |
+| `0009_admissions_updated_at.sql` | trigger `set_updated_at` untuk `admissions`; tidak menambah tabel |
 
 Dijalankan dengan `bun run db:migrate` (`drizzle-kit migrate`). Tidak ada migrasi
 "turun" (down); lihat [`DEPLOYMENT.md`](DEPLOYMENT.md) bagian rollback.
@@ -304,8 +312,8 @@ Dijalankan dengan `bun run db:migrate` (`drizzle-kit migrate`). Tidak ada migras
 - Uang disimpan `numeric(12,2)` dalam mode `number`, bukan `float`.
 - Tabel runtime (`appointments`, `doctor_visit_quotas`, `feedbacks`,
   `mcu_registrations`, `survey_responses`, `wbs_reports`) tidak ikut di-seed
-  (`TABEL_RUNTIME` di `scripts/seed-data.ts`). **BELUM DIVERIFIKASI** apakah
-  `admissions` juga masuk daftar itu: daftar di kode saya baca hanya sampai enam butir pertama.
+  (`TABEL_RUNTIME` di `scripts/seed-data.ts`). `admissions` juga tidak ada di
+  daftar itu dan tidak ikut di-seed.
 - Nama tabel dari URL (`/admin/records/[table]`, `/admin/inbox/[kind]`) hanya
   diterima lewat daftar putih (`registry.ts`, `KINDS` di `inbox.ts`) karena
   masuk ke SQL tanpa tanda kutip.

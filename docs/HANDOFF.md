@@ -1,6 +1,6 @@
 # Serah-Terima Proyek
 
-> **⚠️ BERKAS INI SANGAT USANG.** Terakhir diperbarui **18 Oktober 2026** (commit `5cc4f16`). Banyak angka di dalamnya sudah tidak sesuai dengan keadaan repo sekarang (misalnya jumlah tes 825 vs sekarang 1143, image VPS lama, dan commit SHA yang sudah di-rewrite). Gunakan hanya sebagai referensi historis, **bukan** sebagai sumber kebenaran posisi kerja saat ini. Untuk keadaan terbaru, lihat `README.md`, `docs/roadmap.md`, dan `git log --oneline -5`.
+> **PERINGATAN: BERKAS INI SANGAT USANG.** Terakhir diperbarui **18 Oktober 2026** (commit `5cc4f16`). Banyak angka di dalamnya sudah tidak sesuai dengan keadaan repo sekarang (misalnya jumlah tes 825 vs sekarang 1143, image VPS lama, dan commit SHA yang sudah di-rewrite). Gunakan hanya sebagai referensi historis, **bukan** sebagai sumber kebenaran posisi kerja saat ini. Untuk keadaan terbaru, lihat `README.md`, `docs/roadmap.md`, dan `git log --oneline -5`.
 
 **Baca berkas ini lebih dulu di awal setiap sesi.** Isinya menggantikan
 dokumen lain untuk mencari tahu posisi kerja sekarang.

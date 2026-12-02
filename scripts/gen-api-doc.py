@@ -35,7 +35,8 @@ END = "<!-- END:endpoint-otomatis -->"
 
 METODE_URUT = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 POLA_EKSPOR = re.compile(
-    r"export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b"
+    r"export\s+(?:async\s+)?(?:function\s+(GET|POST|PUT|PATCH|DELETE)\b"
+    r"|const\s+(GET|POST|PUT|PATCH|DELETE)\s*=(?!\s*metodeTakDidukung\b))"
 )
 
 
@@ -63,7 +64,7 @@ def baca(berkas: str) -> tuple[str, list[str], list[str]]:
     per_metode: dict[str, str] = {}
     for i, m in enumerate(cocok):
         selesai = cocok[i + 1].start() if i + 1 < len(cocok) else len(teks)
-        per_metode[m.group(1)] = akses_blok(teks[m.start():selesai])
+        per_metode[m.group(1) or m.group(2)] = akses_blok(teks[m.start():selesai])
     metode = sorted(per_metode, key=METODE_URUT.index)
 
     nilai = set(per_metode.values())

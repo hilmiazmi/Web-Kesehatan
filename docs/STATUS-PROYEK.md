@@ -1,6 +1,6 @@
 # Status Proyek — Audit Tahap A
 
-> **⚠️ BERKAS INI SANGAT USANG.** Terakhir diperbarui **8 Oktober 2026** (commit `c89f250`). Angka di dalamnya (misalnya tes 756 vs sekarang 1143, halaman 163 vs sekarang 187, migrasi 5 vs sekarang 9) sudah tidak sesuai dengan keadaan repo sekarang. Gunakan hanya sebagai referensi historis, **bukan** sebagai sumber kebenaran posisi kerja saat ini. Untuk keadaan terbaru, lihat `README.md`, `docs/roadmap.md`, dan `git log --oneline -5`.
+> **PERINGATAN: BERKAS INI SANGAT USANG.** Terakhir diperbarui **8 Oktober 2026** (commit `c89f250`). Angka di dalamnya (misalnya tes 756 vs sekarang 1143, halaman 163 vs sekarang 187, migrasi 5 vs sekarang 10) sudah tidak sesuai dengan keadaan repo sekarang. Gunakan hanya sebagai referensi historis, **bukan** sebagai sumber kebenaran posisi kerja saat ini. Untuk keadaan terbaru, lihat `README.md`, `docs/roadmap.md`, dan `git log --oneline -5`.
 
 Tanggal audit: **8 Oktober 2026**
 Commit yang diaudit: **`c89f250`** (`feat(wbs): formulir pelaporan yang benar-benar mengirim ke server`)

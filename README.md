@@ -154,8 +154,8 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 
 ### Backend
 
-- **47 Route Handler** di bawah `/api/v1`, endpoint publik dan admin. Semua
-  path lain dibalas 404 sungguhan oleh catcher di `[...path]/route.ts`.
+- **48 Route Handler** di `/api/v1`, termasuk root JSON 404 dan catcher
+  `[...path]/route.ts`; semua path lain dibalas 404 sungguhan.
 - **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 10 migrasi SQL dan trigger
   `set_updated_at`. `0005_slug_paket_mcu` dan `0007_perbaiki_teks_rusak` hanya
   mengisi data, sedangkan `0009_admissions_updated_at` memasang trigger yang
@@ -283,15 +283,15 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1142 test di 97 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+**1143 test di 97 berkas** memakai Vitest. Sebagian besar menguji logika murni:
 bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
 sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
 penolakan mode snapshot atas permintaan yang mengubah data. Beberapa berkas
 komponen memakai jsdom untuk teks-ke-suara, baca-nyaring, panel admin mobile,
 form tiket, dan daftar isi artikel.
 
-Di atasnya ada **29 test end-to-end di 6 berkas** memakai Playwright, dijalankan
-dengan `bun run test:e2e` (3 test DB dilewati bila kredensial uji tidak diisi):
+Di atasnya ada **36 test end-to-end di 6 berkas** memakai Playwright, dijalankan
+dengan `bun run test:e2e` (7 test DB dilewati bila kredensial uji tidak diisi):
 
 | Berkas | Cakupan |
 |---|---|
@@ -329,7 +329,7 @@ Yang **sudah** selesai dan dulu tercatat belum, diperbarui 11 Oktober 2026:
 | Panel admin | Tiga belas halaman, termasuk lima laporan, mencakup 10 kelompok API |
 | `swiper` 12.2.0 | Naik dari 11.2.6 yang punya advisori prototype pollution ([GHSA-hmx5-qpq5-p643](https://github.com/advisories/GHSA-hmx5-qpq5-p643)) |
 | `sweetalert2` 11.22.4 | Naik untuk advisori tingkat rendah |
-| Uji end-to-end | 29 test Playwright di 6 berkas, berjalan di CI |
+| Uji end-to-end | 36 test Playwright di 6 berkas, berjalan di CI |
 | Deploy VPS | Image GHCR `:stabil`, dua container, migrasi dijalankan terpisah |
 
 Halaman publik membaca data lewat loader server, bukan lewat Route Handler
