@@ -15,6 +15,25 @@ pratinjau dari pull request bisa menulis baris sungguhan ke database.
 
 Produksi tetap `API_MODE=live` karena butuh database.
 
+## Langkah
+
+1. Di dashboard Vercel, **Add New → Project**, impor repo ini. Vercel mengenali
+   Next.js; biarkan install `bun install --frozen-lockfile` dan build
+   `bun run build` (bun.lock sudah ada).
+2. Isi environment **Preview** lebih dulu dengan `API_MODE=snapshot`, lalu
+   deploy. Pratinjau tidak butuh database dan tidak bisa menulis apa pun.
+3. Untuk **Production**, siapkan PostgreSQL yang bisa dijangkau dari Vercel
+   (Neon, Supabase, atau Railway). Isi environment Production: `API_MODE=live`,
+   `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `SITE_URL`, dan
+   `ADMIN_ORIGIN`.
+4. Jalankan migrasi ke database itu dari mesin lokal **sebelum** deploy pertama,
+   dengan `DATABASE_URL` dan `AUTH_SECRET` sebagai environment sementara:
+   `bun run db:migrate`, lalu `bun run db:seed` bila database masih kosong
+   (seed pertama juga butuh `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD`).
+   Jangan menyimpan nilai itu di repo atau mencetaknya ke log bersama.
+5. Deploy Production, pasang domain, lalu redeploy bila `NEXT_PUBLIC_SITE_URL`
+   berubah karena nilainya dibekukan saat build.
+
 ## Variabel lingkungan
 
 Isi di **Vercel dashboard → Project → Settings → Environment Variables**.
@@ -25,7 +44,8 @@ Jangan taruh nilai asli di `vercel.json` atau di berkas yang dikomit.
 | `API_MODE` | `snapshot` | `live` | Wajib beda antara dua lingkungan |
 | `DATABASE_URL` | kosongkan | isi | Pratinjau tidak menyentuh database |
 | `AUTH_SECRET` | boleh kosong* | isi | *mode snapshot menolak login 503 sebelum token terbit, jadi kosong tidak berbahaya |
-| `NEXT_PUBLIC_SITE_URL` | URL pratinjau | URL produksi | Dipakai `metadataBase`: dasar URL absolut Open Graph dan sitemap |
+| `NEXT_PUBLIC_SITE_URL` | URL pratinjau | URL produksi | `metadataBase` dan URL absolut Open Graph; **dibekukan saat build**, jadi redeploy setelah mengubahnya |
+| `SITE_URL` | kosongkan | URL produksi bila domain sudah tetap | Dibaca **saat server jalan** oleh sitemap dan robots; kalau kosong, host diambil dari `x-forwarded-host` |
 | `ADMIN_ORIGIN` | URL pratinjau | URL produksi | Wajib `https://` di host publik. Atribut `Secure` pada cookie diambil dari `x-forwarded-proto` (`src/lib/koneksi-aman.ts`), jadi tetap aman di belakang proksi TLS |
 
 Variabel lain boleh dibiarkan bawaan: `DB_MAX_CONNECTIONS` (10),
