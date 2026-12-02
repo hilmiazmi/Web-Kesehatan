@@ -134,8 +134,9 @@ Panduan langkahnya ada di `DEPLOY-VPS.md` bagian 4 dan 5. Tambahan dari kode:
 - Build di Vercel belum pernah dijalankan dari repo ini (diakui di `DEPLOY-VERCEL.md`).
 - `output: "standalone"` belum dipakai; image memakai `next start` dengan
   `node_modules` penuh (`DEPLOY-VPS.md` bagian 7).
-- Verifikasi Docker di VPS dicatat agent di `HANDOFF.md`; saya **tidak** menjalankannya
-  ulang (tidak ada Docker/VPS di lingkungan saya).
+- Alur login admin di VPS diverifikasi 2 Desember 2026 memakai akun sementara
+  (rincian di `DEPLOY-VPS.md` bagian 6). Build image dan prosedur rollback tidak
+  dijalankan ulang; keduanya masih mengandalkan catatan di `HANDOFF.md`.
 - Acceptance Criteria butir 12 ("identik di Vercel dan VPS") dan butir 13 (upload
   gambar admin di kedua lingkungan) tetap belum terbukti.
 

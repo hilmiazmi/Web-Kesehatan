@@ -223,14 +223,23 @@ Skrip itu memberi nama berpola waktu, memutar dump lebih tua dari
 lalu gagal kalau dump ternyata di bawah 1 KB — dump kosong yang lulus `ls`
 adalah bentuk kegagalan paling menipu karena baru ketahuan saat dipulihkan.
 
-Cara memasang jadwal harian, sebagai user yang punya akses `.env`:
+Cara memasang jadwal harian, sebagai user yang punya akses Docker (tidak perlu
+`sudo`, dan host tidak punya `bun` maupun `pg_dump`):
 
 ```bash
-sudo tee /etc/cron.d/web-kesehatan-backup > /dev/null <<'CRON'
-# Backup harian pukul 01.00 WIB. Jalankan sebagai user mesin, bukan root.
-0 1 * * * <user> cd ~/web-kesehatan && BACKUP_DIR=~/web-kesehatan/backup bun run db:backup >> /var/log/web-kesehatan-backup.log 2>&1
-CRON
+# Skrip memanggil pg_dump dari dalam container pg-webkes, lalu docker cp
+# hasilnya ke ~/web-kesehatan/backup dengan nama rsud_<WIB>.dump.
+~/web-kesehatan/backup-db.sh
+
+# Pasang di crontab user; jangan menimpa entri yang sudah ada.
+(crontab -l 2>/dev/null; echo "0 1 * * * $HOME/web-kesehatan/backup-db.sh >> $HOME/web-kesehatan/backup/backup.log 2>&1") | crontab -
+crontab -l
 ```
+
+Di VPS yang dipakai sekarang (2 Desember 2026) jadwal itu sudah terpasang.
+`cron` memakai zona waktu mesin UTC+8, jadi `01.00` berarti `00.00 WIB`;
+nama berkas tetap memakai WIB karena skripnya sendiri yang mengatur `TZ`.
+Satu dump sudah diuji dengan `pg_restore -l` sebelum dijadwalkan.
 
 Backup baru tidak berarti backup yang bisa dipulihkan. Pulihkan ke database
 kadung sesekali untuk membuktikan:
@@ -261,8 +270,8 @@ direktori `/srv` tidak ikut hilang bersama mesin.
 
 ```bash
 docker ps                      # container hidup?
-docker logs --tail 100 web-kesehatan
-docker inspect --format '{{.State.Health.Status}}' web-kesehatan
+docker logs --tail 100 webkes-live
+docker inspect --format '{{.State.Health.Status}}' webkes-live
 ```
 
 Health check di image menembak `/`. Halaman beranda membaca `src/data/` yang
@@ -272,6 +281,15 @@ orchestrator men restart aplikasi yang sebenarnya tidak bermasalah.
 
 Status health yang berubah merah berarti aplikasi tidak lagi bisa merender
 halaman, bukan berarti database bermasalah. Bedakan dua hal itu lewat log.
+
+Yang sudah diuji langsung pada container `webkes-live` (2 Desember 2026): login
+dengan akun `super_admin` sementara memberi `401` untuk kata sandi salah dan
+`200` untuk kata sandi benar; `/admin` serta `/admin/stats` membalas `200`
+dengan cookie; sesudah logout `/auth/session` berisi semua `null` dan
+`/admin/stats` menjadi `401`. `/auth/session` memang sengaja tetap `200` walau
+tanpa sesi. Akun uji dan dua baris jejak auditnya dihapus setelah pengujian.
+`site_settings.social_links` disamakan ke empat tautan di
+`src/data/identitas.ts` karena UI publik membaca kode, bukan database.
 
 ## 7. Yang perlu diperhatikan
 
