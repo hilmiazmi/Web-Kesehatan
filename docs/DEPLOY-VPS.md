@@ -226,9 +226,18 @@ adalah bentuk kegagalan paling menipu karena baru ketahuan saat dipulihkan.
 Cara memasang jadwal harian, sebagai user yang punya akses Docker (tidak perlu
 `sudo`, dan host tidak punya `bun` maupun `pg_dump`):
 
+Skripnya ada di repo (`scripts/backup-vps.sh`); salin ke
+`~/web-kesehatan/backup-db.sh` pada VPS dan beri izin eksekusi:
+
 ```bash
-# Skrip memanggil pg_dump dari dalam container pg-webkes, lalu docker cp
-# hasilnya ke ~/web-kesehatan/backup dengan nama rsud_<WIB>.dump.
+scp scripts/backup-vps.sh ubuntu@vps:~/web-kesehatan/backup-db.sh
+ssh vpsubuntu 'chmod 700 ~/web-kesehatan/backup-db.sh'
+```
+
+Skrip memanggil `pg_dump` dari dalam container `pg-webkes`, lalu `docker cp`
+hasilnya ke `~/web-kesehatan/backup` dengan nama `rsud_<WIB>.dump`.
+
+```bash
 ~/web-kesehatan/backup-db.sh
 
 # Pasang di crontab user; jangan menimpa entri yang sudah ada.
