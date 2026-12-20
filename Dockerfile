@@ -8,7 +8,7 @@
 # Build dipisah dari runtime supaya perkakas build tidak ikut ke image akhir.
 #
 # Semua tahap memakai bun karena repo ini dikunci ke bun (packageManager
-# bun@1.4.2, lockfile bun.lock). Alpine dipilih agar image kecil, dan sharp
+# bun@1.5.0, lockfile bun.lock). Alpine dipilih agar image kecil, dan sharp
 # yang dipakai next/image punya binding native di alpine.
 #
 # Terverifikasi 2026-10-09 di VPS 2 GB: build sukses dari awal sampai akhir
@@ -16,7 +16,7 @@
 # container mode snapshot menjawab homepage 200 + API 200 + health healthy.
 # Lihat docs/HANDOFF.md bagian verifikasi Docker.
 
-ARG BUN_VERSION=1.4.2
+ARG BUN_VERSION=1.5.0
 ARG PORT=3000
 
 # --- 1. dependensi penuh ---------------------------------------------------

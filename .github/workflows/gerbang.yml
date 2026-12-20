@@ -64,7 +64,7 @@ jobs:
         with:
           # Versi dikunci di packageManager. Jangan pakai `bun-version: latest`,
           # karena angka itu ikut naik bila dependensi lain dinaikkan.
-          bun-version: 1.4.2
+          bun-version: 1.5.0
 
       - name: Pasang dependensi
         # --frozen-lockfile menolak jalan bila bun.lock tidak cocok dengan

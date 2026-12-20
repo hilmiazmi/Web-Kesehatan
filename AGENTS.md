@@ -37,7 +37,7 @@ bun run test:e2e               # Playwright, server snapshot sendiri di E2E_PORT
 bun run verify                 # urutan gerbang CI: lint, audit, test, cek:konten, audit:teks, build, cek:tautan
 ```
 
-- `packageManager` dikunci `bun@1.4.2` (mesin ini bisa punya bun lebih baru).
+- `packageManager` dikunci `bun@1.5.0` (mesin ini bisa punya bun lebih lama).
 - **Jangan `next build` mentah** dan **jangan `playwright test` langsung**.
   `scripts/kunci-build.ts` mengunci `.next` bersama antar sesi: `prebuild`
   menunggu lalu menandai, `postbuild` melepas, `test:e2e` menahan kunci E2E

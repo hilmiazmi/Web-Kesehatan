@@ -45,7 +45,7 @@ bun run verify     # lint + test + build, bagian dari urutan gerbang CI
 
 Aplikasi berada di root repo, tidak perlu `cd` ke subdirektori.
 
-Butuh Node 20+ dan Bun. `packageManager` di `package.json` dikunci ke `bun@1.4.2`.
+Butuh Node 20+ dan Bun. `packageManager` di `package.json` dikunci ke `bun@1.5.0`.
 
 Gerbang pemeriksaan lain, semuanya mode snapshot kecuali yang disebut:
 
