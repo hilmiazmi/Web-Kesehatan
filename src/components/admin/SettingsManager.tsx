@@ -372,6 +372,8 @@ export default function SettingsManager() {
               <Kolom id={`sosial-${i}-network`} label="Jaringan" petunjuk="Nama jaringan, misalnya instagram." wajib={false}>
                 <input
                   className="form-control"
+                  id={`sosial-${i}-network`}
+                  name={`social_links.${i}.network`}
                   type="text"
                   value={s.network}
                   disabled={sibuk}
@@ -387,6 +389,8 @@ export default function SettingsManager() {
               <Kolom id={`sosial-${i}-url`} label="Alamat" petunjuk="Alamat web penuh." wajib={false}>
                 <input
                   className="form-control"
+                  id={`sosial-${i}-url`}
+                  name={`social_links.${i}.url`}
                   type="url"
                   value={s.url}
                   disabled={sibuk}
