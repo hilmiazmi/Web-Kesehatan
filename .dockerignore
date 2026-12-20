@@ -9,6 +9,19 @@
 node_modules
 .next
 
+# Jejak lokal yang tidak dipakai image. Penanda kunci build sengaja ikut:
+# kalau tersalin, build di dalam container menunggu sesi E2E/build di mesin
+# ini sampai penandanya dilepas atau basi. test-results dan .playwright-mcp
+# bisa berisi puluhan MB tangkapan layar, dan backup bisa berisi dump
+# database sungguhan yang tidak boleh masuk layer image.
+.next-build-lock
+.next-e2e-lock
+test-results
+playwright-report
+.playwright-mcp
+backup
+redesign
+
 # git dan perkakas CI
 .git
 .github
