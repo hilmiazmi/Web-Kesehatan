@@ -47,6 +47,15 @@ const nextConfig: NextConfig = {
   // memakai resource HMR. Tidak berlaku di produksi dan tidak melonggarkan CSP.
   allowedDevOrigins: ["127.0.0.1"],
   /**
+   * Header `X-Powered-By: Next.js` dimatikan.
+   *
+   * Header itu memberi tahu versi kerangka yang dipakai tanpa memberi manfaat
+   * apa pun ke pengunjung, dan menyebutkan kerangka serta versinya hanya
+   * mempersempit pekerjaan penyerang yang mencari celah versi tertentu.
+   * `bun run start` sebelumnya mengirimnya di setiap respons.
+   */
+  poweredByHeader: false,
+  /**
    * Bungkam peringatan deprecation Sass.
    *
    * `src/styles/bootstrap-subset.scss` mengimpor source SCSS Bootstrap 5.3.3,
