@@ -19,6 +19,7 @@ import {
   getPublicArticles,
   getPublicMcuPackages,
 } from "@/lib/content-loader";
+import { strukturDataBeranda } from "@/lib/struktur-data";
 import "@/styles/home.css";
 import "@/styles/alur-pasien.css";
 
@@ -47,6 +48,13 @@ export default async function Home() {
 
   return (
     <>
+      {/* JSON-LD untuk mesin pencari: rumah sakit, situs, dan FAQ. Tidak
+          terlihat pengunjung, dan isinya diambil dari data yang sama dengan
+          yang dirender di bawah, jadi tidak ada fakta kedua yang bisa basi. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: strukturDataBeranda() }}
+      />
       {/* Beranda tidak punya judul yang terlihat secara visual, jadi judul
           utama halaman ini disembunyikan saja. Tanpa elemen h1, struktur
           heading beranda mulai dari h2 dan buruk untuk pembaca layar serta
