@@ -10,450 +10,248 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Web-Kesehatan
 
-Website rumah sakit **fiktif** ("RSUD Contoh Sehat") memakai Next.js. Identitas,
-konten, foto, dan nama orang semua dibuat sendiri - jangan salin logo, nama dokter,
-testimoni, kontak, atau foto milik rumah sakit nyata mana pun (PRD di `docs/`
-bagian 12 dan 13).
+Website rumah sakit **fiktif** ("RSUD Contoh Sehat"): Next.js 16 App Router,
+React 19, Bootstrap 5.3.3, PostgreSQL lewat Drizzle. Identitas, konten, foto,
+dan nama orang dibuat sendiri; jangan menyalin logo, dokter, testimoni, kontak,
+atau foto rumah sakit sungguhan (PRD `docs/` bagian 12-13).
 
 ## Awal sesi
 
-Baca `docs/HANDOFF.md` sebelum menyentuh kode. Isinya posisi kerja sekarang,
-keputusan yang sudah diambil, dan masalah yang masih terbuka.
-
-## Lokasi aplikasi
-
-Aplikasi ada di **root repo**: `src/`, `package.json`, `next.config.ts` semuanya
-di root. Semula ada di subdirektori `rs-frontend/` dan dipindahkan pada 2 Oktober
-2026; **jangan membuat ulang subdirektori itu**. Nama di `package.json` masih
-`rs-frontend` - itu tertinggal dan tidak memengaruhi build.
+- Posisi kerja terbaru ada di `README.md`, `docs/roadmap.md`, dan
+  `git log --oneline -10`. `docs/HANDOFF.md` sudah usang menurut peringatan di
+  berkasnya sendiri; jangan memakai angkanya sebagai kebenaran.
+- Aplikasi ada di **root repo**. Jangan membuat ulang subdirektori `rs-frontend/`;
+  semuanya sudah dipindahkan ke root.
 
 ## Perintah
 
 ```bash
-bun install
-bun run dev         # http://localhost:3000
-bun run build       # build produksi, sekaligus typecheck
-bun run lint        # ESLint
-bun run test        # Vitest, sekali jalan
-bun run test:watch  # Vitest, mode watching
+bun install --frozen-lockfile   # sama seperti CI
+bun run dev                    # http://localhost:3000
+bun run build                  # produksi sekaligus typecheck
+bun run lint
+bun run test                   # Vitest sekali jalan
+bun run test:watch
+bun run typecheck
+bun run test:e2e               # Playwright, server snapshot sendiri di E2E_PORT (bawaan 3401)
+bun run verify                 # urutan gerbang CI: lint, audit, test, cek:konten, audit:teks, build, cek:tautan
 ```
 
-`packageManager` dikunci ke `bun@1.4.2`. CI ada di `.github/workflows/gerbang.yml`
-(lint, test, `cek:konten`, `audit:teks`, build, `cek:tautan`, semuanya mode
-snapshot dan `TZ=Asia/Jakarta`). Jalankan minimal
-`bun run lint && bun run test && bun run build` sebelum menyatakan selesai;
-`bun run verify` melakukan tiga langkah itu, tetapi bukan seluruh gerbang CI.
-Panduan lengkap: `docs/TESTING.md`.
+- `packageManager` dikunci `bun@1.4.2` (mesin ini bisa punya bun lebih baru).
+- **Jangan `next build` mentah** dan **jangan `playwright test` langsung**.
+  `scripts/kunci-build.ts` mengunci `.next` bersama antar sesi: `prebuild`
+  menunggu lalu menandai, `postbuild` melepas, `test:e2e` menahan kunci E2E
+  bertoken yang dilepas `e2e/global-teardown.mjs`. Tanpa token, teardown tidak
+  melepas apa pun. Jangan hapus penanda yang masih segar.
+- Dua sesi di mesin yang sama harus memakai `E2E_PORT` berbeda.
+- `bun run verify` memang isi Gerbang CI, tetapi di lokal `cek:konten` membaca
+  database bila `.env.local` ada; CI mengosongkan `DATABASE_URL` supaya snapshot.
 
-Backend memakai skrip yang sama. Urutannya penting, karena tiap langkah
-bergantung pada langkah sebelumnya:
+## Database dan backend
 
 ```bash
-docker compose up -d postgres   # database lokal, hanya di 127.0.0.1
-bun run db:migrate              # jalankan drizzle/000*.sql
-bun run db:seed                 # isi data contoh
-bun run db:status               # cek isi database
-bun run db:snapshot             # tulis ulang snapshot/*.json
+docker compose up -d --wait postgres   # hanya 127.0.0.1:5432
+bun run db:docker    # satu perintah: Docker -> migrasi -> seed -> dummy -> status
+bun run db:migrate   # drizzle/000*.sql
+bun run db:seed
+bun run db:dummy     # kiriman contoh untuk menguji alur
+bun run db:status
+bun run db:snapshot  # tulis ulang snapshot/*.json setelah data berubah
+bun run db:backup    # dump + rotasi (SIMPAN_HARI, bawaan 14)
 ```
 
-`DATABASE_URL` di `.env.local` harus sama persis dengan nama service, user,
-kata sandi, dan database di `docker-compose.yml`. Salah satu berubah, keduanya
-harus berubah bersama.
+- `drizzle-kit` tidak mewarisi `.env.local`; ekspor sendiri
+  (`set -a; . ./.env.local; set +a`) atau pakai `db:docker`.
+- `DATABASE_URL` di `.env.local` harus sama persis dengan `docker-compose.yml`.
+- `cek:tulis` dan `cek:admin` menyentuh database sungguhan, hanya manual.
+  `cek:konten` dan `audit:teks` ikut di CI.
+- `API_MODE=snapshot` (build/pratinjau): route baca menjawab dari `snapshot/`,
+  tulisan ditolak 503. `live`: PostgreSQL. Kegagalan kueri di mode live jatuh ke
+  snapshot untuk route baca.
+- `bun audit --production` adalah gerbang CI; sisanya hanya rantai pengembangan.
+- `Dockerfile` multi-stage (image dibangun CI ke GHCR, bukan di VPS 2 GB).
+  Healthcheck menembak `/`. Deploy: `docs/DEPLOY-VPS.md`,
+  `docs/DEPLOY-VERCEL.md`, `docs/DEPLOYMENT.md`.
 
-Skrip `cek:konten`, `cek:tulis`, `cek:admin`, dan `audit:teks` adalah gerbang
-manual, bukan bagian dari `bun run test`. `cek:tulis` menyentuh database
-sungguhan, jadi jangan menjalankannya di mode snapshot.
+E2E ber-database (`e2e/alur-db.test.ts`) butuh server live dan
+`E2E_UJI_EMAIL`/`E2E_UJI_SANDI` dari `bun run uji:siapkan` (bersihkan dengan
+`uji:bersihkan`). Resep lengkapnya ada di `.github/workflows/e2e-db.yml`.
+`.env.local` bisa memasang batas laju lebih ketat daripada CI, sehingga E2E
+berulang kena 429; setel `RATE_LIMIT_MAX_REQUESTS=20` saat mengulang.
 
 ## Tes
 
-Vitest 5 dengan `environment: "node"` sebagai default di `vitest.config.mts`.
-Tes logika murni ada di `tests/*.test.ts` dan hanya mencakup apa yang tidak
-bisa dijamin mata: `nav-path.ts`, `format.ts`, `validate()` di formulir, bentuk
-data konten, sanitasi Markdown, dan fungsi tanggal di `src/server/`.
+Vitest 5, `environment: "node"` default. Berkas `.test.tsx` memilih jsdom per
+berkas lewat `@vitest-environment jsdom`; `environment` global tidak diubah.
+Alias `@/` dideklarasikan ulang di `vitest.config.mts` karena Vite tidak membaca
+`tsconfig.json` (dan ekstensi `.mts` dipakai karena paket ini bukan `type: module`).
 
-Komponen yang butuh DOM memakai akhiran `.test.tsx` dengan komentar
-`@vitest-environment jsdom` **per berkas**; jsdom dan `@testing-library/react`
-sudah terpasang dan `environment` global tidak diubah. Contoh:
-`tests/text-to-speech.test.tsx`.
+- Tes hanya untuk yang tidak bisa dijamin mata: logika murni, validasi formulir,
+  bentuk data konten, sanitasi Markdown, auth/sesi, API.
+- Aturan waktu **wajib** `vi.setSystemTime`. Tes dengan jam sungguhan tidak
+  pernah menyentuh jendela 00:00-06:59 WIB dan terlihat benar sampai meledak.
+- E2E ada di `e2e/` (`publik`, `a11y`, `offcanvas-mobile`, `dialog-sweetalert`,
+  `fitur-baru`, `alur-db`).
+- Masih manual di peramban: penilaian visual tata letak di tiap breakpoint,
+  kehalusan animasi Swiper, dan kontras/pembaca layar di luar hero.
+- Memeriksa satu route setelah build:
 
-Tes yang menguji aturan waktu **wajib** memakai `vi.setSystemTime`. Aturan
-yang membandingkan "hari ini" dengan tanggal UTC terlihat benar selama
-berbulan-bulan, lalu meledak sendiri di jendela tujuh jam pertama pagi. Tes
-yang memakai jam sebenarnya tidak akan pernah menyentuh jalur itu.
+  ```bash
+  bun run start --port 3300 &
+  curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3300/daftar-online
+  ```
 
-Alias `@/` dideklarasikan ulang di `vitest.config.mts`; Vite tidak membaca
-`tsconfig.json`. Berkas itu memakai ekstensi `.mts` karena paket ini tidak
-menulis `"type": "module"`.
+## Arsitektur
 
-Yang **tidak** bisa diuji di sini dan harus diperiksa manual lewat browser:
-tata letak responsif, carousel Swiper, panel navigasi off-canvas, dan interaksi
-SweetAlert2.
+- `src/app/` halaman dan Route Handler di `/api/v1` (+ catcher 404 JSON di
+  `[...path]`), `src/server/` backend (config, db, auth, admin, validasi,
+  markdown, rate limit), `src/lib/` pembantu lintas, `src/data/` konten lokal,
+  `drizzle/` migrasi, `snapshot/` muatan baca tanpa database, `scripts/` seed dan
+  gerbang pemeriksaan.
+- Endpoint publik bernama `/api/v1/<nama>`. **`/api/registrations` dan
+  `/api/schedules` bukan nama yang benar**; yang ada `/api/v1/appointments` dan
+  `/api/v1/schedules`.
+- Panel admin: halaman `/admin` digerbang `src/app/admin/(panel)/layout.tsx`
+  (tanpa sesi -> redirect login), API `src/app/api/v1/admin/*` dijaga
+  `requireSession(...)` dengan pemeriksaan peran (`403`, bukan redirect).
+  Halaman admin `noindex`.
+- Sumber kebenaran rute: `collectNavPaths()` di `src/lib/nav-path.ts`, yang
+  menelusuri `NAV_ITEMS`, `HEADER_CTAS`, dan `FOOTER_LINKS` di
+  `src/data/navigation.ts`. Tautan di luar tiga array itu **akan 404**; jangan
+  menulis daftar path manual di tempat lain.
+- Isi `src/data/` masih lokal dan itu disengaja: halaman publik tidak boleh
+  kosong saat database mati. Jangan mengganti pembacaan langsung di page
+  component; loader ada di `src/lib/content-loader.ts`.
 
-Memeriksa satu route setelah build:
+## Jebakan Next.js 16
 
-```bash
-bun run start --port 3300 &
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3300/daftar-online
-```
-
-## Jebakan Next.js 16 yang sudah pernah jadi bug
-
-- **`params` itu `Promise`.** Semua page component wajib
-  `const { slug } = await params;`
-- **`generateStaticParams` untuk catch-all harus mengembalikan `{ slug: string[] }[]`.**
-  Mengembalikan `{ path }` membuat tidak ada satu pun halaman ter-prerender dan
-  setiap tautan navbar berakhir jadi 404. Sudah pernah salah di
-  `src/lib/nav-path.ts`.
-- **`src/app/[...slug]/page.tsx` memakai `dynamicParams = false`** supaya URL tak
-  dikenal membalas 404 sungguhan, bukan soft-404 dengan status 200.
-- Dokumentasi API tersedia lokal di `node_modules/next/dist/docs/`. Baca sebelum
-  memakai API Next.js yang tidak biasa.
-
-## Sumber kebenaran untuk rute
-
-`collectNavPaths()` di `src/lib/nav-path.ts` menelusuri **`NAV_ITEMS`,
-`HEADER_CTAS`, dan `FOOTER_LINKS`** dari `src/data/navigation.ts` untuk membuat
-seluruh halaman generik. Tautan baru yang tidak ada di salah satu dari tiga
-array itu **akan 404**. Jangan menulis daftar path manual di tempat lain.
+- **`params` adalah `Promise`**: `const { slug } = await params;`.
+- **`generateStaticParams` untuk catch-all mengembalikan `{ slug: string[] }[]`.**
+  Bentuk `{ path }` membuat tidak ada halaman ter-prerender dan semua tautan
+  navbar 404 (pernah terjadi di `nav-path.ts`).
+- **`src/app/[...slug]/page.tsx` memakai `dynamicParams = false`** supaya URL
+  tak dikenal benar-benar 404, bukan soft-404.
+- Dokumentasi API Next.js ada lokal di `node_modules/next/dist/docs/`; baca
+  sebelum memakai API yang tidak biasa.
 
 ## Styling
 
-Bootstrap 5.3.3, **bukan Tailwind**. Urutan import di `src/app/layout.tsx` penting:
-`bootstrap.min.css`, lalu `bootstrap-icons`, lalu `tokens.css`, `site.css`,
-`pages.css`. `home.css` diimpor dari `src/app/page.tsx`.
+Bootstrap 5.3.3 lewat `src/styles/bootstrap-subset.scss`, **bukan Tailwind**.
+Urutan import di `src/app/layout.tsx` penting: `bootstrap-subset.scss` ->
+`icons/bootstrap-icons.css` -> `tokens.css` -> `site.css` -> `pages.css`.
+Per-area: `home.css` + `alur-pasien.css` (`page.tsx`), `admin.css` +
+`laporan.css` (`admin/layout.tsx`), `artikel.css`, `cek-tiket.css`,
+`jadwal-specimen.css`.
 
 Angka warna dan ukuran **diukur** dari situs rujukan lewat `getComputedStyle()`,
-bukan tebakan. Rinciannya ada di `docs/design-tokens-terverifikasi.md`.
+bukan tebakan; rinciannya `docs/design-tokens-terverifikasi.md`.
 
-- Aksen `#1977cc`, **bukan** `#1a77cc` yang hanya muncul di meta `theme-color`.
-- Font Gotham berlisensi komersial, diganti **Poppins**.
-- `.card` radius `25px`, **tanpa** box-shadow, garis tepi 1px.
-- Tombol CTA header boleh berbentuk pill `50px`; tombol di dalam kartu radius
-  `5px`. Jangan menyamakan keduanya.
-- Tinggi hero `min(303px, 23.67vw)`: hero ikut menyusut menjadi 92px pada lebar
-  390px, bukan tinggi tetap.
+- Aksen `#1977cc`; `#1a77cc` hanya untuk meta `theme-color` (dikunci tes).
+- Font Gotham berlisensi, diganti Poppins.
+- `.card` radius `25px`, tanpa box-shadow, garis 1px. Tombol CTA header boleh
+  pill `50px`, tombol di dalam kartu `5px`.
+- Hero `min(303px, 23.67vw)` (92px pada 390px), bukan tinggi tetap.
+- Font size, warna, dan radius seksi beranda sudah diverifikasi satu per satu;
+  jangan mengarang angka baru tanpa pengukuran ulang.
+
+## Navbar
+
+- Desktop `>=1200px`: **dua baris** (logo + dua CTA, lalu nav penuh terpusat),
+  tanpa hamburger. Di bawahnya: hamburger + panel off-canvas.
+- Sudah dicoba dan ditolak, jangan diulang: memaksa satu baris dengan
+  menyembunyikan CTA, dan mengecilkan nav agar muat di 1200px.
+- Panel tertutup memakai `visibility: hidden` **dan** `translateX(100%)`:
+  tanpa `visibility`, semua tautan di panel tetap bisa difokus. Tiga cara tutup:
+  backdrop, tombol close, Escape. Saat terbuka `body` mendapat
+  `navmenu-terbuka` + `overflow: hidden`. Fokus kembali ke hamburger hanya
+  setelah panel pernah terbuka. **Jangan menutupnya dengan `inert`** tanpa izin
+  pemilik repo.
+- Hamburger harus **di luar** `.navmenu` (panel menggeser seluruh isinya).
+- Submenu: hover di desktop, accordion di mobile, batas sama dengan media query
+  `.navmenu` (`isDesktopNav()`). Radius `4px`. Jembatan `::before` hanya di
+  `.navmenu > ul > li > ul`; di tingkat lebih dalam ia menumpang baris saudara
+  dan dua submenu menyala bersamaan. Buka lewat `:has(:focus-visible)`, bukan
+  `:focus-within`. Tutup paksa saat `pathname` berubah.
+- Angka navbar dikunci `tests/header-ctas.test.ts`; tombol kembali ke atas
+  `tests/kembali-ke-atas.test.ts`.
 
 ## Peran komponen
 
-- **Aturan `.photo-box` ada di `site.css`, bukan di `home.css`.** Komponen
-  `Photo` dipakai di sebelas berkas dan sebagian besar bukan halaman beranda,
-  sedangkan `home.css` hanya diimpor oleh `src/app/page.tsx`. Saat aturan ini
-  masih di `home.css`, `/pelayanan/poliklinik` dan semua halaman detail
-  menampilkan gambar keluar kotak. Jangan memindahkannya kembali.
-- **`src/components/ui/Photo.tsx` sudah memiliki wrapper-nya sendiri.** Pakai
-  `<Photo height={165} radius="top" />`; jangan tambahkan div kelas `img-*` lagi.
-- **`AnimeAvatar` menggambar SVG di dalam komponen, bukan berkas gambar.**
-  `next/image` menolak SVG kecuali `dangerouslyAllowSVG` diaktifkan, dan
-  mengaktifkannya melemahkan keamanan seluruh situs. Bentuknya dihasilkan oleh
-  `/tmp/opencode/gen-avatar.py` supaya dapat dibangun ulang.
-- **Navbar: desktop tanpa hamburger, mobile dengan hamburger.** Nav desktop
-  tampil penuh tanpa hamburger dan tanpa ada yang terpotong; hamburger +
-  panel off-canvas hanya untuk mobile di bawah `1200px`.
-  - Batas desktop `1200px`, dengan panel off-canvas `translateX(100%)` dan
-    tombol hamburger `d-xl-none` di bawahnya.
-  - Font nav `16px` seragam untuk desktop dan submenu dropdown; panel
-    mobile memakai `17px` mengikuti situs acuan.
-  - Delapan butir nav butuh `1055px`, tidak membungkus dan tidak menyusut.
-    Angka itu adalah lebar elemen `ul` di dalam `.navmenu`,
-    hasil `getBoundingClientRect()`, bukan perkiraan.
-  - **Header desktop dua baris.** Baris pertama logo + dua CTA, baris kedua
-    nav penuh dan dipusatkan. Alasannya angka: satu baris butuh `1703px`
-    (logo 284 + nav 1055 + CTA 340 + padding 24), sedangkan viewport terkecil
-    yang masih desktop adalah `1200px`. Tinggi `.branding` sekarang `134px`.
-  - **Ukuran diperbesar 6 Oktober 2026 atas permintaan pemilik repo** ("terlalu
-    kecil dan tidak simetris", desainnya sudah disukai). Yang berubah hanya
-    ukuran di blok desktop: logo 44px menjadi 52px, huruf nav 15px menjadi
-    16px, padding tautan dilonggarkan. Arsitektur tidak berubah dan mobile
-    tidak ikut berubah sama sekali.
-  - **Sudah dicoba dan ditolak, jangan diulang:**
-    - Memaksa satu baris dengan menyembunyikan CTA di bawah `1703px`.
-      Akibatnya nav terdorong ke tepi kanan sampai menempel (`12px`) dan dua
-      tombol utama hilang. Persis cacat yang dilaporkan pemilik repo
-      4 Oktober 2026 lewat tangkapan layar.
-    - Mengecilkan nav supaya muat di `1200px`. Nav harus menyusut sekitar 48%
-      supaya seluruhnya muat, dan huruf `16px` menjadi `8px`: tidak terbaca.
-  - Yang menyembunyikan CTA hanyalah lebar di bawah `1200px`, di mana header
-    memang sedang berpanel off-canvas. Di mobile CTA tetap terjangkau lewat
-    panel, bilah aksi cepat, dan footer.
-  - Diukur lewat CDP pada 1402px dan tangkapan layar pada 1200, 1920, dan
-    390px: tinggi `.branding` `134px`, nav `1055px` terpusat simetris
-    (margin kiri-kanan sama), `scrollWidth` sama dengan `clientWidth` (tidak
-    ada gulir horizontal), dan CTA `display: flex`. Baris kedua menyediakan
-    1176px pada viewport 1200px, jadi sisa 121px dan tidak ada yang terpotong.
-  - `tests/header-ctas.test.ts` mengunci semua angka di atas;
-    `tests/panel-nav-mobile.test.ts` mengunci panel mobile.
-
-  **Panel off-canvas mobile.** Semua aturannya hanya ada di dalam
-  `@media (max-width: 1199.98px)`.
-  - Panel yang tertutup memakai `visibility: hidden`, bukan hanya
-    `translateX(100%)`. Tanpa itu, 74 tautan di dalam panel tetap bisa difokus
-    padahal tidak terlihat, jadi Tab masuk ke menu yang tidak kelihatan.
-    `visibility` juga ikut masuk `transition`, karena nilainya dianimasikan
-    sebagai langkah diskret: panel tetap terlihat sepanjang durasi geser keluar.
-  - Tiga cara menutup, semuanya dipakai karena tidak ada satu pun yang cukup
-    sendiri: `.navmenu-backdrop` (latar penutup, `z-index: 1190`, di bawah
-    panel 1200), tombol `.navmenu-close` di dalam panel, dan tombol Escape.
-  - Sambil panel terbuka, `body` dapat kelas `navmenu-terbuka` dan
-    `overflow: hidden`. Tanpa itu, halaman di belakang panel masih bisa bergulir
-    dan membuat orang mengira panelnya yang bergerak.
-  - Fokus kembali ke hamburger **hanya setelah panel ditutup**, dijaga ref
-    `pernahTerbuka`. Tanpa penjaga itu, `useEffect` berjalan sekali saat render
-    pertama dengan panel masih tertutup dan fokus melompat ke tombol menu, jadi
-    pembaca layar tidak lagi membacakan isi halaman.
-  - `body.navmenu-terbuka .scroll-top` memakai `visibility: hidden`, bukan
-    `display: none`. Alasannya teknis: `BackToTop` memakai `d-flex` dari
-    Bootstrap yang menulis `display: flex !important`, jadi `display` biasa
-    kalah. `z-index` tombol itu tidak disentuh, karena
-    `tests/kembali-ke-atas.test.ts` mengunci 1199 sebagai satu-satunya nilai.
-- **Jangan menulis `*/` di dalam komentar blok manapun di repo ini.** Itu menutup
-  komentar lebih awal, dan sisa komentarnya dibaca TypeScript sebagai kode. Error
-  berikutnya muncul jauh dari lokasi sebenarnya, jadi sulit dibaca.
-- **Tombol hamburger harus di LUAR `.navmenu`.** Di mobile `.navmenu` menjadi
-  panel off-canvas `translateX(100%)`, sehingga apa pun isinya tidak bisa diklik.
-- Submenu navbar: hover di desktop dan tautan induk tetap dinavigasi; accordion
-  di mobile. Percabangan ini lewat `isDesktopNav()` dengan batas `1200px` yang
-  **harus sama** dengan media query `.navmenu` di `site.css`.
-  - Setiap `li` memakai `position: relative` supaya submenu bersarang sejajar
-    baris induknya, bukan rata atas menu. Tanpa ini kursor menempuh diagonal
-    panjang dan menu keburu tertutup.
-  - Menutup memakai masa tenggang `0,3 detik` (`visibility` ikut ditransisikan,
-    `transition-delay` dinolkan ulang di semua aturan buka). Gerakan diagonal
-    yang terpeleset masih sempat masuk kembali.
-  - **Submenu memakai `border-radius: 4px`, mengikuti acuan**
-    (`.navmenu .dropdown ul`), bukan `25px` seperti `.card` dan bukan `0`.
-    `25px` meninggalkan celah hover di sudut sambungan baris induk dan submenu,
-    dan jembatan `::before` yang dibuat untuk menutup celah itu justru bocor
-    ke baris saudara sehingga dua submenu tingkat ketiga menyala bersamaan di
-    koordinat yang sama. `4px` cukup kecil sehingga sambungan tetap rata dan
-    jembatan samping tidak perlu ada.
-  - **Submenu tingkat kedua ke bawah TIDAK boleh punya jembatan samping
-    `::before`.** Ini sumber bug "dua isi sekaligus": submenu tingkat ketiga
-    menempel di `left: 100%`, jadi pita 10px di kirinya menumpang tindih dengan
-    baris saudara di panel yang sama. Kursor di ujung kanan "Paket Health Meets
-    Holiday" menyalakan submenu "Paket Reguler" juga, dan keduanya di koordinat x
-    yang sama (terukur `left: 952` untuk keduanya) sehingga isinya saling
-    menimpa. Jembatan hanya boleh di `.navmenu > ul > li > ul::before` (10px ke
-    atas, untuk submenu yang muncul di bawah induknya).
-  - **Dropdown desktop menutup paksa setiap `pathname` berubah.** `:hover` tidak
-    hilang selama kursor diam, jadi tanpa ini menu tetap terbuka menutupi konten
-    baru. `Navbar` memasang kelas `navigasi-baru` (spesifisitas penekannya
-    `(0,3,2)` mengalahkan aturan buka `(0,2,2)`) dan melepasnya di
-    `onPointerLeave`/`onPointerEnter`/`onFocus`. `onPointerEnter` wajib ada:
-    setelah klik isi submenu, kursor sudah berada di luar nav (di atas konten),
-    jadi tidak ada `leave` yang akan datang melepas penekanan. Jangan menutup
-    lewat `display: none`: itu mematikan transisi memudar.
-  - Keyboard: `:has(:focus-visible)` membuka submenu seperti hover (khusus
-    desktop), **bukan** `:focus-within`. Klik mouse memberi `:focus` tapi bukan
-    `:focus-visible`, dan fokus itu bertahan melewati navigasi client-side —
-    dengan `:focus-within`, submenu milik link yang baru diklik tetap terbuka
-    di halaman baru lalu tumpang tindih dengan submenu yang di-hover
-    (terukur: rantai "Pelayanan > MCU > Paket Reguler" + submenu "Paket
-    Health Meets Holiday" di `left` yang sama). Situs acuan tidak punya aturan
-    fokus sama sekali (tiap navigasi me-load ulang halaman).
-- **`validate()` di `registration-form.tsx` sengaja di-export** supaya aturan
-  validasinya bisa diuji tanpa merender komponen. Jangan dibuat lokal lagi.
-- Form dan komponen lain tidak boleh memanggil `setState` di dalam `useEffect`;
-  aturan eslint `react-hooks/set-state-in-effect` aktif. Pola yang dipakai adalah
-  penyesuaian saat render lewat pasangan `lastX` dan `setLastX`, contoh di
-  `Navbar` dan `DoctorSearchCard`.
-- `suppressHydrationWarning` pada `<html>` dan `<body>` memang disengaja:
-  ekstensi browser seperti Grammarly dan LanguageTool menyuntik atribut sebelum
-  React memuat.
-- Font Sizes, warna, dan radii untuk section beranda sudah diverifikasi satu per
-  satu terhadap situs rujukan; jangan mengarang angka baru tanpa pengukuran.
+- **`.photo-box` ada di `site.css`, bukan `home.css`.** `Photo` dipakai di
+  banyak halaman sedangkan `home.css` hanya di beranda; saat dipindah, gambar
+  keluar kotak di halaman detail.
+- **`Photo` sudah punya wrapper sendiri**: `<Photo height={165} radius="top" />`,
+  jangan tambah div `img-*` lagi.
+- **`AnimeAvatar` menggambar SVG di dalam komponen.** `next/image` menolak SVG
+  kecuali `dangerouslyAllowSVG` dinyalakan, dan itu melemahkan keamanan situs.
+- **`validate()` di `registration-form.tsx` sengaja di-export** supaya bisa
+  diuji tanpa merender komponen.
+- **Jangan `setState` di dalam `useEffect`** (`react-hooks/set-state-in-effect`
+  aktif). Pola yang dipakai: penyesuaian saat render dengan pasangan `lastX`
+  dan `setLastX` (lihat `Navbar`, `DoctorSearchCard`).
+- `suppressHydrationWarning` di `<html>`/`<body>` disengaja: ekstensi (Grammarly,
+  LanguageTool) menyuntik atribut sebelum React memuat.
+- **Jangan menulis `*/` di dalam komentar blok mana pun.** Itu menutup komentar
+  lebih awal dan galatnya muncul jauh dari lokasi sebenarnya.
 
 ## Rahasia
 
-[`SECURITY.md`](SECURITY.md) adalah rujukan lengkap dan wajib dibaca
-sebelum menyentuh kredensial apa pun. Ringkasnya:
+[`SECURITY.md`](SECURITY.md) wajib dibaca sebelum menyentuh kredensial.
 
-- **Tidak boleh** masuk commit, push, issue, PR, komentar review,
-  screenshot, atau chat: `DATABASE_URL` lengkap, `AUTH_SECRET`, token
-  API, kunci privat, password, isi cookie sesi, IP VPS/rumah/kantor, dan
+- Tidak boleh masuk commit, issue, PR, screenshot, atau chat: `DATABASE_URL`
+  lengkap, `AUTH_SECRET`, token, kunci privat, password, cookie sesi, IP rumah/kantor,
   data pasien.
-- Kalau tidak yakin sebuah nilai itu rahasia, perlakukan sebagai rahasia.
-- **Jangan pernah** mencetak nilai `.env*` ke terminal. Ambil nama
-  variabelnya saja; untuk tahu apakah ada yang terisi pakai `grep -c`.
-- **Jangan pernah** `git add -A` tanpa membaca outputnya, dan jangan
-  menulis nilai rahasia di commit message.
-- Kredensial yang terlanjur masuk history harus dirotasi, bukan hanya
-  di-revert. Menghapus commit tidak menghapusnya dari fork atau cache.
-- Baris `!.env.example` di `.gitignore` itu wajib ada. Tanpa itu,
-  `.env.example` ikut ter-ignore dan satu-satunya dokumentasi konfigurasi
-  backend hilang dari repo.
+- **Jangan pernah mencetak nilai `.env*`**; pakai nama variabelnya saja
+  (`grep -c` untuk tahu terisi atau tidak).
+- Jangan `git add -A` tanpa membaca hasilnya. Kredensial di history harus
+  dirotasi, bukan di-revert.
+- Baris `!.env.example` di `.gitignore` wajib ada.
 
 ## Batasan
 
-- `archive/legacy-v1/` adalah kode versi lama yang read-only dan sudah
-  dikecualikan dari ESLint. Jangan diperbaiki atau dipindahkan.
-- `docs/` berisi pekerjaan milik pemilik repo (rename PRD). **Jangan diubah**
-  kecuali diminta.
-- Isi `src/data/` masih data lokal dan itu disengaja: backend punya database
-  sendiri, tapi halaman masih membaca dari modul data, bukan dari API. Route
-  Handler sudah ada di `src/app/api/v1/`, jadi **`/api/registrations` dan
-  `/api/schedules` bukan nama yang benar**; yang benar `/api/v1/appointments`
-  dan `/api/v1/schedules`. Jangan mengarang pemanggilan: endpoint publik ada
-  di `src/app/api/v1/<namabesar>/route.ts`, dan semua path lain dibalas 404
-  oleh catcher di `src/app/api/v1/[...path]/route.ts`.
-- Backend Rust yang lama ada di `archive/rust-api/` dan sudah read-only.
-  Jangan memperbaikinya; backend aktif ada di `src/server/` dan
-  `src/app/api/v1/`.
-- Foto berasal dari Unsplash dan picsum, dan host-nya didaftarkan pada
-  `remotePatterns` di `next.config.ts`. Host baru harus ditambahkan di sana atau
-  `next/image` akan menolaknya.
-- `react-select` sudah dicopot (commit `4cb47bb`). Jangan memasang
-  dependensi baru tanpa diminta.
+- `archive/legacy-v1/` dan `archive/rust-api/`: read-only, dikecualikan dari
+  ESLint. Jangan diperbaiki atau dipindahkan.
+- `docs/` milik pemilik repo. **Jangan diubah** kecuali diminta.
+- Foto dari Unsplash dan picsum; host baru harus didaftarkan di
+  `remotePatterns` (`next.config.ts`) atau `next/image` menolaknya.
+- Jangan menambah dependensi tanpa diminta (`react-select` sudah dicopot).
 
 ## Git
 
-Satu-satunya folder proyek adalah root repo ini,
-`/home/neki/Code/Web-Kesehatan`. Salinan lama di `/home/neki/Web-Kesehatan`
-sudah dipindahkan ke `/tmp/opencode/Web-Kesehatan-lama`, jadi jangan membuat
-ulang folder itu.
-
-`origin` dan `upstream` sama-sama menunjuk ke `hilmiazmi/Web-Kesehatan` lewat
-SSH (`git@github.com:hilmiazmi/Web-Kesehatan.git`). HTTPS tidak dipakai karena
-credential helper-nya memanggil `gh`, yang tidak terpasang di mesin ini. Push
-langsung ke `main` tanpa PR dilakukan atas permintaan pemilik repo; untuk
-pekerjaan yang butuh iterasi, buat branch seperti biasa. Kerjaan visual lama
-yang sengaja tidak masuk `main` disimpan di branch `arsip/workspace-lama`.
+Folder proyek satu-satunya: `/home/neki/Code/Web-Kesehatan`. `origin` dan
+`upstream` sama-sama `hilmiazmi/Web-Kesehatan` (SSH). Pemilik repo meminta push
+langsung ke `main` untuk repo pribadi; untuk pekerjaan yang butuh iterasi pakai
+branch. Visual lama yang sengaja tidak masuk `main` ada di branch
+`arsip/workspace-lama`.
 
 ## Catatan alat
 
-Penulisan teks ke berkas kadang menghasilkan karakter asing atau kata yang rusak.
-Setelah menulis berkas sumber, audit sekali dengan:
+- **Audit teks:** jalankan `bun run audit:teks` (gerbang CI) setelah menulis
+  berkas. Untuk memeriksa satu berkas, bentuk cepatnya:
 
-```bash
-python3 -c "import io,re,sys; print([(i+1,l) for i,l in enumerate(io.open(sys.argv[1],encoding='utf-8').read().split(chr(10))) if re.search(r'[\u4e00-\u9fff]',l)] or 'BERSIH')" <file>
-```
+  ```bash
+  python3 -c "import io,re,sys; print([(i+1,l) for i,l in enumerate(io.open(sys.argv[1],encoding='utf-8').read().split(chr(10))) if re.search(r'[\u4e00-\u9fff]',l)] or 'BERSIH')" <berkas>
+  ```
 
-Skrip yang lebih lengkap ada di `/tmp/opencode/audit-data.py`. Ia memindai
-**semua literal string**, bukan hanya komentar, dan menangkap tiga kelas
-kerusakan: karakter non-Latin, huruf kapital di tengah kata, dan sekitar 90
-kata Inggris yang mustahil ada di prosa Indonesia. Jalankan `audit-data.py src
-tests` sebelum menyatakan selesai.
-
-Skrip itu hanya menangkap kelas kerusakan yang terdaftar, jadi baris yang lolos
-tidak otomatis benar. Sudah pernah lolos baris seperti `lastly`,
-`prioritizing Adriatic`, `assessing`, dan `Penghancuran`, yang kesalahannya soal
-makna, bukan karakter.
-
-### Jebakan `.playwright-mcp`
-
-- **`scale` adalah parameter wajib** pada `browser_take_screenshot`, walau
-  keterangannya menulis `@default "css"`. Skema tool dan keterangan itu tidak
-  cocok. Selalu kirim `{ scale: "css", ... }`, atau `"device"` untuk ukuran
-  piksel asli.
-- **`browser_run_code_unsafe` tidak mengembalikan nilai balik** dari kode yang
-  kamu jalankan. Untuk membaca hasil pengukuran, pakai `browser_evaluate` dengan
-  bentuk `{ function: "() => ..." }`; parameternya bernama `function`.
-- `browser_take_screenshot` menolak selektor yang cocok lebih dari satu elemen.
-  Tambahkan `>> nth=0` atau `.first()`.
-
-### Build paralel merusak `.next` dan hasil E2E
-
-- `.next` dipakai bersama semua sesi di mesin ini. `rm -rf .next` di tengah
-  jalan membuat E2E sesi lain memakai build setengah tulis, dan hasilnya
-  mustahil dibedakan dari regresi (terjadi 10 Oktober 2026).
-- Protokolnya otomatis dan dua arah (`scripts/kunci-build.ts`, dikunci
-  `tests/kunci-build.test.ts`): `prebuild` menunggu sampai tidak ada E2E atau
-  build lain baru menandai; `postbuild` melepas; `test:e2e` menunggu lalu
-  MENAHAN kunci E2E bertoken selama tes berjalan, dan `globalTeardown`
-  Playwright melepasnya — tetap jalan saat tes gagal, tidak seperti hook
-  `post` bun yang dilewati saat gagal. Jangan lewati dengan memanggil
-  `playwright test` langsung (tanpa token, teardown tidak melepas apa pun),
-  jangan menjalankan `next build` mentah (bangun selalu lewat `bun run build`
-  supaya penanda terpasang), dan jangan hapus penanda yang masih segar.
-- Sebelum menyimpulkan hasil E2E yang aneh, pastikan tidak ada proses
-  `next build` lain yang berjalan bersamaan.
-
-### Jadwal dokter wajib tuntas tujuh hari
-
-- **Tidak boleh ada satu pun spesialisasi tanpa dokter berjaga pada hari
-  Senin sampai Minggu.** Empat tempat harus berubah bareng-bareng kalau
-  jadwal disentuh: `DOCTORS` di `src/data/doctors.ts`, seed di
-  `scripts/seed-data.json`, `HARI_MAP` di `src/lib/content-loader.ts`
-  (nomor 1-7), dan `DAY_ORDER` di `src/lib/poliklinik.ts`. Yang statis
-  mengisi sel kosong round-robin ke pasangan dokternya; sel Sabtu/Minggu
-  memakai 08.00-12.00. `tests/jadwal-penuh.test.ts` mengunci keduanya,
-  jadi kalau tes itu merah, jangan perbaiki dengan menghapus selisihnya,
-  tetapi tambahkan jadwal yang hilang.
-- `hariPraktik` di `src/lib/jadwal.ts` sudah menerima 1-7 dan membuang
-  nomor di luar itu; loader memakai `HARI_MAP` 6 = Sabtu, 7 = Minggu, dan
-  hari yang tidak terpetakan dilaporkan via `console.warn`, bukan
-  didiamkan diam-diam.
-
-### Jebakan `github` MCP di dalam `execute`
-
-Tiga kesalahan berturut-turut yang memakan waktu. Semuanya karena menebak
-bentuk pemanggilan, bukan karena GitHub-nya bermasalah.
-
-- **Nama tool-nya `list_pull_requests`, bukan `list_pulls`.** `list_pulls`
-  tidak ada sama sekali. Katalog di dalam `execute` parsial, jadi panggil
-  `search({ query: "github list pull requests" })` dulu dan pakai `path` yang
-  dikembalikan.
-- **`owner` dan `repo` adalah parameter wajib**, bukan opsional. Tanpa keduanya
-  tool menolak dengan `owner: Missing key`.
-- **Nilai enum `state` huruf kecil semua**: `"open"`, `"closed"`, `"all"`.
-  `"ALL"` ditolak, dan pesan errornya hanya menyebut tiga nilai yang diterima
-  tanpa menyebutkan bentuk yang diminta.
-
-Bentuk yang benar:
-
-```js
-const r = await tools.github.list_pull_requests({
-  owner: "hilmiazmi",
-  repo: "Web-Kesehatan",
-  state: "all",
-  per_page: 20,
-});
-const list = Array.isArray(r) ? r : (r?.pull_requests ?? r?.items ?? []);
-```
-
-Hasilnya tidak selalu berupa array. Cek `Array.isArray` dulu sebelum
-memakai `.filter` atau `.map`.
-
-### Hydration mismatch di `/daftar-online` bukan bug kode
-
-Muncul di terminal sebagai:
-
-```
-[browser] Uncaught Error: Hydration failed ...
--  style={{background-size:"auto, 25px...", background-image:"none, url(..."}}
--  <button type="button" style={{border-top-width:"0px", ...}}>
-```
-
-Penyebabnya ekstensi browser, biasanya password manager. Form ini bahkan
-tidak punya `type="password"`, tetapi ekstensi tetap menyuntik ikon ke field
-email karena di situlah discreet orang menyimpan login.
-
-Cara membuktikannya, dan kenapa ini tidak bisa diperbaiki di kode:
-
-- Baris `style` itu muncul sebagai pengurangan di diff React. Artinya atribut
-  itu ADA di DOM klien dan TIDAK ADA di HTML hasil server. Kode kita tidak
-  mungkin menghasilkannya.
-- `suppressHydrationWarning` hanya menutup satu lapis. Ia bisa menutup
-  selisih `style`, tapi tidak bisa menutup `<button>` yang disuntik sebagai
-  elemen baru, karena itu selisih struktural pada anak elemen.
-- Menempel flag itu ke input hanya akan menyembunyikan setengah masalah dan
-  ikut menutupi selisih yang benar-benar penting. Jangan.
-
-Kalau lihat pesan ini, abaikan. Jangan membenarkannya di kode.
-
-### Mengukur situs rujukan
-
-Angka di CSS ini hasil `getComputedStyle()`, bukan tebakan. Bentuk yang dipakai
-di dalam `browser_evaluate`, setelah `page.goto` ke situs rujukan:
-
-```js
-() => JSON.stringify({
-  scrollW: bar.scrollWidth,
-  clientW: bar.clientWidth,
-  display: getComputedStyle(el).display,
-})
-```
-
-Kalau ragu soal jarak atau ukuran, ukur ulang. Beberapa angka sempat dikira
-salah lalu dikoreksi lewat pengukuran; contoh, jarak seksi pada `/about` ternyata
-`padding-top: 60px` dan `padding-bottom: 60px`, sama dengan nilai
-`--rs-padding-section` yang sudah dipakai.
+  Skrip itu hanya menangkap kelas kerusakan terdaftar; baris yang lolos belum
+  tentu benar. Sudah pernah lolos `lastly`, `prioritizing Adriatic`, `assessing`,
+  `Penghancuran` (salah makna, bukan karakter).
+- **`.playwright-mcp`:** `scale` wajib pada `browser_take_screenshot` walau
+  keterangannya menulis default (`"css"` atau `"device"`).
+  `browser_run_code_unsafe` tidak mengembalikan nilai; untuk mengukur pakai
+  `browser_evaluate` dengan `{ function: "() => ..." }`. Screenshot menolak
+  selektor yang cocok lebih dari satu elemen (`>> nth=0`).
+- **`github` MCP:** nama tool `list_pull_requests` (bukan `list_pulls`).
+  `owner` dan `repo` wajib. Enum `state` huruf kecil (`"open"`, `"closed"`,
+  `"all"`). Hasil belum tentu array; cek `Array.isArray` sebelum `.filter`.
+  Katalog di dalam `execute` parsial, cari dulu dengan `search({ query })`.
+- **Hydration mismatch di `/daftar-online` bukan bug kode.** Ekstensi browser
+  (password manager) menyuntik `style` dan `<button>` sebelum React hydrate.
+  `suppressHydrationWarning` tidak bisa menutup selisih struktural; jangan
+  membenarkannya di kode.
+- **Jadwal dokter wajib tuntas tujuh hari.** Kalau `tests/jadwal-penuh.test.ts`
+  merah, tambahkan jadwal yang hilang, jangan menghapus selisihnya. Empat tempat
+  harus berubah bersama: `DOCTORS`, `scripts/seed-data.json`, `HARI_MAP`
+  (`content-loader.ts`, 1-7), dan `DAY_ORDER` (`poliklinik.ts`).
+- **Mengukur situs rujukan:** angka CSS berasal dari `getComputedStyle()`. Kalau
+  ragu, ukur ulang di peramban, jangan menebak.
