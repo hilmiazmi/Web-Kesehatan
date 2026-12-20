@@ -116,10 +116,17 @@ test.describe("alur ber-database", () => {
     await expect(page).toHaveURL(/\/admin\/login$/);
 
     // Kode tiket E2E ikut terhapus pembersih admin uji.
+    //
+    // Kode berbentuk sah tetapi tidak ada: itulah yang sampai ke endpoint dan
+    // dijawab 404, lalu panel "tidak ditemukan" muncul. Teks bebas seperti
+    // `pesan` di atas ditolak lebih dulu sebagai format salah (422), jadi
+    // panel itu tidak pernah dirender untuknya.
     await page.goto("/cek-tiket");
-    await page.locator("#kode-tiket").fill(pesan);
+    await page.locator("#kode-tiket").fill("EP-ZZZZZZZZ");
     await page.getByRole("button", { name: "Periksa kode" }).click();
-    await expect(page.locator("#ct-galat")).toContainText("tidak ditemukan");
+    await expect(
+      page.getByRole("region", { name: "Hasil: tiket tidak ditemukan" }),
+    ).toBeVisible();
   });
 
   test("formulir kritik terkirim lewat peramban sampai tersimpan", async ({
@@ -278,8 +285,19 @@ test.describe("alur ber-database", () => {
 
   test("cek tiket dengan kode salah menampilkan pesan tidak ditemukan", async ({ page }) => {
     await page.goto("/cek-tiket");
+
+    // Kode yang bentuknya tidak sah ditolak formulir lebih dulu, dengan alasan
+    // yang menjelaskan apa yang salah.
     await page.locator("#kode-tiket").fill("KODE-SALAH-SESUAI-TIDAK-ADA");
     await page.getByRole("button", { name: "Periksa kode" }).click();
-    await expect(page.locator("#ct-galat")).toContainText("tidak ditemukan");
+    await expect(page.locator("#ct-galat")).toContainText("Format kode tiket");
+
+    // Kode berbentuk sah tetapi tidak ada di database sampai ke endpoint dan
+    // dijawab 404, yang dirender sebagai panel "tidak ditemukan".
+    await page.locator("#kode-tiket").fill("EP-ZZZZZZZZ");
+    await page.getByRole("button", { name: "Periksa kode" }).click();
+    await expect(
+      page.getByRole("region", { name: "Hasil: tiket tidak ditemukan" }),
+    ).toBeVisible();
   });
 });
