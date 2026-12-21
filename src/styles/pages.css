@@ -305,7 +305,9 @@
   padding-left: 10px;
   font-size: 14px;
   font-weight: 500;
-  line-height: 23px;
+  /* 24px, bukan 23px: WCAG 2.5.8 meminta sasaran sentuh minimal 24x24, dan
+     lebarnya sudah 344px. Satu piksel ini yang membedakan lulus dari tidak. */
+  line-height: 24px;
   color: var(--rs-accent);
   text-decoration: none;
   transition: opacity 0.2s ease;
