@@ -58,14 +58,14 @@ const nextConfig: NextConfig = {
   /**
    * Bungkam peringatan deprecation Sass.
    *
-   * `src/styles/bootstrap-subset.scss` mengimpor source SCSS Bootstrap 5.3.3,
+   * `src/styles/bootstrap-subset.scss` mengimpor source SCSS Bootstrap 5.3.9,
    * dan source itu memakai sintaks Sass lama di mana-mana: fungsi global
    * (`unit()`, `red()`, `mix()`), sintaks `if()`, dan aturan `@import` itu
    * sendiri. Semuanya deprecated di Dart Sass modern dan setiap kompilasi
    * (dev maupun build) membanjiri terminal dengan 259+ peringatan yang sama.
    *
    * Tidak ada yang bisa diperbaiki dari sisi repo ini: source Bootstrap ada di
-   * `node_modules` (jangan disentuh), dan Bootstrap 5.3.3 belum mendukung
+   * `node_modules` (jangan disentuh), dan Bootstrap 5.3.9 belum mendukung
    * `@use` sehingga `@import` tetap wajib dipakai. Satu-satunya yang benar
    * adalah membungkam kategorinya di sini:
    *

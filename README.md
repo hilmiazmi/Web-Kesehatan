@@ -244,7 +244,7 @@ Detail lengkap: [`docs/design-tokens-terverifikasi.md`](docs/design-tokens-terve
 ### Stack
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict ·
-Bootstrap 5.3.3 · Bootstrap Icons · Swiper · SweetAlert2 · Poppins via
+Bootstrap 5.3.9 · Bootstrap Icons · Swiper · SweetAlert2 · Poppins via
 `next/font` · Drizzle ORM · driver `postgres`
 
 ### Keamanan

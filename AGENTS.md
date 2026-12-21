@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 # Web-Kesehatan
 
 Website rumah sakit **fiktif** ("RSUD Contoh Sehat"): Next.js 16 App Router,
-React 19, Bootstrap 5.3.3, PostgreSQL lewat Drizzle. Identitas, konten, foto,
+React 19, Bootstrap 5.3.9, PostgreSQL lewat Drizzle. Identitas, konten, foto,
 dan nama orang dibuat sendiri; jangan menyalin logo, dokter, testimoni, kontak,
 atau foto rumah sakit sungguhan (PRD `docs/` bagian 12-13).
 
@@ -136,7 +136,7 @@ Alias `@/` dideklarasikan ulang di `vitest.config.mts` karena Vite tidak membaca
 
 ## Styling
 
-Bootstrap 5.3.3 lewat `src/styles/bootstrap-subset.scss`, **bukan Tailwind**.
+Bootstrap 5.3.9 lewat `src/styles/bootstrap-subset.scss`, **bukan Tailwind**.
 Urutan import di `src/app/layout.tsx` penting: `bootstrap-subset.scss` ->
 `icons/bootstrap-icons.css` -> `tokens.css` -> `site.css` -> `pages.css`.
 Per-area: `home.css` + `alur-pasien.css` (`page.tsx`), `admin.css` +

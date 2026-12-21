@@ -95,7 +95,7 @@ function cssSubset(): string {
     // Next.js mengisi ini otomatis saat build; kompilasi manual harus
     // menyebutkannya sendiri supaya `@import "bootstrap/scss/..."` resolve.
     loadPaths: [path.join(AKAR, "node_modules")],
-    // `if-function` ikut dibungkam karena Bootstrap 5.3.3 masih memakai `if()`
+    // `if-function` ikut dibungkam karena Bootstrap 5.3.9 masih memakai `if()`
     // lama di `_functions.scss`. Build Next membungkamnya lewat `sassOptions`
     // di `next.config.ts`, sedangkan tes ini mengompilasi SCSS-nya sendiri lewat
     // `sass.compile`, jadi daftarnya harus disebut di sini juga. Tanpa itu
