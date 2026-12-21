@@ -184,3 +184,25 @@ test.describe("beranda", () => {
     expect(akhir).toBe(awal);
   });
 });
+
+test.describe("bilah aksi cepat", () => {
+  test("wadahnya tidak menelan ketukan pada tombol di bawahnya", async ({ page }) => {
+    // Di layar ponsel wadah `.quick-action` jauh lebih tinggi daripada tombol
+    // plus-nya, karena daftar menu yang tersembunyi tetap memakan ruang.
+    // Sebelum `pointer-events: none` dipasang di wadah, area kosong yang tidak
+    // terlihat itu yang menerima ketukan, bukan tombol di bawahnya.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/cek-tiket");
+
+    const tombol = page.getByRole("button", { name: "Periksa kode" });
+    await tombol.scrollIntoViewIfNeeded();
+    const kotak = await tombol.boundingBox();
+    expect(kotak).not.toBeNull();
+
+    const elemenTeratas = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest("button, a")?.tagName ?? null,
+      { x: kotak!.x + kotak!.width / 2, y: kotak!.y + kotak!.height / 2 },
+    );
+    expect(elemenTeratas).toBe("BUTTON");
+  });
+});

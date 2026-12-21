@@ -298,6 +298,18 @@ h6 {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.5rem;
+  /* Wadah ini ikut membesar mengikuti daftar menu yang tersembunyi, jadi
+     area kosong di atas tombol plus tetap menangkap klik dan menelan ketukan
+     pada isi halaman di bawahnya. Pointer event dimatikan di wadah, lalu
+     dinyalakan lagi hanya pada tombol yang benar-benar terlihat. */
+  pointer-events: none;
+}
+
+/* Hanya kontrol yang terlihat yang boleh menerima ketukan. Butir menu yang
+   tertutup tetap tidak bisa diklik karena `visibility: hidden`. */
+.quick-action-fab,
+.quick-action-item {
+  pointer-events: auto;
 }
 
 /* Menu tersembunyi: `display: none` mengeluarkan butirnya dari urutan Tab
