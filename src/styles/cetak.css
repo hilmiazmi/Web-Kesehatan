@@ -1,0 +1,116 @@
+/**
+ * Gaya cetak.
+ *
+ * Tanpa berkas ini, mencetak halaman berita ikut membawa topbar, navbar,
+ * footer, tombol melayang, daftar isi, pemutar baca-nyaring, dan navigasi
+ * artikel. Kertasnya jadi penuh chrome, dan isi artikelnya terdorong ke
+ * kolom sempit karena tata letak layar dipaksa masuk ke lembar A4.
+ *
+ * Yang diatur di sini hanya yang berbeda di kertas:
+ * - chrome situs disembunyikan,
+ * - latar dibuat putih dan tinta hitam, supaya tidak menghabiskan tinta,
+ * - isi artikel memakai lebar penuh, bukan grid dua kolom dengan daftar isi,
+ * - blok penting tidak dipotong di tengah halaman.
+ *
+ * Dimuat global karena halaman admin juga sering dicetak (laporan), dan
+ * aturannya tidak berlaku di layar sama sekali.
+ */
+@media print {
+  /* Chrome situs dan kontrol yang tidak berguna di kertas. `body > header`
+     penting: `header` saja ikut menyembunyikan kepala artikel dan kepala
+     tabel admin, yang justru isi. */
+  body > header,
+  .footer,
+  .page-header,
+  .quick-action,
+  .scroll-top,
+  .skip-link,
+  .artikel-tts,
+  .artikel-toc,
+  .article-nav,
+  .artikel-halaman .btn {
+    display: none !important;
+  }
+
+  /* Kertas putih, tinta hitam. Warna latar seksi tidak membawa arti saat
+     dicetak, dan gradien gelap hanya membuat teks sulit dibaca. */
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body,
+  p,
+  li,
+  td,
+  th,
+  h1,
+  h2,
+  h3,
+  h4,
+  a {
+    color: #000 !important;
+  }
+
+  /* Artikel memakai lebar kertas penuh; daftar isi sudah disembunyikan, jadi
+     grid dua kolomnya tidak punya kolom pertama lagi. */
+  .artikel-halaman .container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .artikel-baca,
+  .artikel-tubuh {
+    display: block !important;
+  }
+
+  .artikel-isi,
+  .artikel-catatan {
+    max-width: none !important;
+  }
+
+  .artikel-tubuh {
+    max-width: none;
+  }
+
+  /* Di layar catatan redaksi mengapung di kanan dengan margin negatif. Di
+     kertas tidak ada kolom yang bisa disisipi, jadi ia menjadi blok penuh
+     di atas isi. */
+  .artikel-catatan {
+    float: none !important;
+    width: auto !important;
+    margin: 0 0 1rem !important;
+  }
+
+  /* Gambar, kutipan, dan judul tidak boleh terpotong di batas halaman. */
+  img,
+  figure,
+  blockquote,
+  h1,
+  h2,
+  h3 {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 2;
+    widows: 2;
+  }
+
+  /* Tautan luar ditulis alamatnya karena di kertas tidak bisa diklik.
+     Tautan internal tidak, karena alamat relatif tidak berguna di kertas. */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 90%;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}

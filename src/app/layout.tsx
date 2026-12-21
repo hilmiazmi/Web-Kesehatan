@@ -5,6 +5,7 @@ import "@/styles/icons/bootstrap-icons.css";
 import "@/styles/tokens.css";
 import "@/styles/site.css";
 import "@/styles/pages.css";
+import "@/styles/cetak.css";
 import Topbar from "@/components/layout/Topbar";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";

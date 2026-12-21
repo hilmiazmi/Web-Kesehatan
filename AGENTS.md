@@ -138,7 +138,8 @@ Alias `@/` dideklarasikan ulang di `vitest.config.mts` karena Vite tidak membaca
 
 Bootstrap 5.3.9 lewat `src/styles/bootstrap-subset.scss`, **bukan Tailwind**.
 Urutan import di `src/app/layout.tsx` penting: `bootstrap-subset.scss` ->
-`icons/bootstrap-icons.css` -> `tokens.css` -> `site.css` -> `pages.css`.
+`icons/bootstrap-icons.css` -> `tokens.css` -> `site.css` -> `pages.css` ->
+`cetak.css` (gaya cetak, hanya berlaku di media print).
 Per-area: `home.css` + `alur-pasien.css` (`page.tsx`), `admin.css` +
 `laporan.css` (`admin/layout.tsx`), `artikel.css`, `cek-tiket.css`,
 `jadwal-specimen.css`.
