@@ -26,10 +26,16 @@ export default function PpidPage() {
             pada navbar.
           </p>
 
-          <ul className="detail-list">
+          <ul className="ppid-direktori">
             {PPID_SUBPAGES.map((p) => (
               <li key={p.slug}>
-                <Link href={`/ppid/${p.slug}`}>{p.title}</Link>
+                <Link className="card ppid-kartu" href={`/ppid/${p.slug}`}>
+                  <span className="ppid-kartu-judul">{p.title}</span>
+                  <span className="ppid-kartu-lead">{p.lead}</span>
+                  <span className="ppid-kartu-aksi" aria-hidden="true">
+                    Baca halaman <i className="bi bi-arrow-right" />
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>

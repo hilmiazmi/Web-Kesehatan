@@ -84,6 +84,65 @@
   color: var(--rs-accent);
 }
 
+/* ---------- Direktori PPID ----------
+   Halaman induk PPID dulu hanya daftar tautan bergaris bawah, padahal tiap
+   subhalaman sudah punya kalimat pembuka (`lead`) di datanya. Kalimat itu
+   sekarang tampil di kartu, jadi isi kesepuluh halaman bisa dipindai tanpa
+   membuka satu per satu. Bentuknya meminjam `.card` yang sudah ada: radius
+   25px, tanpa bayangan, garis 1px. */
+.ppid-direktori {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+
+/* Dua kolom mulai tablet; di ponsel satu kolom supaya judul dan lead tidak
+   dipotong jadi baris-baris pendek. */
+@media (min-width: 768px) {
+  .ppid-direktori {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ppid-kartu {
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.3rem 1.5rem;
+  color: inherit;
+  text-decoration: none;
+  /* Hanya warna garis yang berubah. Tidak ada gerakan, jadi tidak perlu
+     cabang prefers-reduced-motion. */
+  transition: border-color 0.2s ease;
+}
+
+.ppid-kartu:hover,
+.ppid-kartu:focus-visible {
+  border-color: var(--rs-accent);
+}
+
+.ppid-kartu-judul {
+  color: var(--rs-text-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ppid-kartu-lead {
+  color: var(--rs-text-body);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.ppid-kartu-aksi {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  color: var(--rs-accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 /* Ikon di kartu layanan pada halaman diagnostik. Angkanya 1.75rem dan
    warnanya aksen, sama seperti ikon kartu di halaman /laboratorium dan
    /radiologi yang dibekukan ini. */
@@ -537,6 +596,17 @@
   border-radius: var(--rs-radius-card);
   padding: 0.6rem 0.85rem;
   font-size: 0.94rem;
+}
+
+/* iOS Safari memperbesar seluruh halaman saat kontrol di bawah 16px menerima
+   fokus, dan hasilnya tetap tergeser setelah keyboard ditutup. Di layar kecil
+   ukurannya dinaikkan sedikit; tata letak desktop yang sudah diukur tidak
+   berubah. 767.98px sama dengan batas "mobile" Bootstrap yang dipakai repo. */
+@media (max-width: 767.98px) {
+  .form-control,
+  .form-select {
+    font-size: 1rem;
+  }
 }
 
 .form-control:focus,
