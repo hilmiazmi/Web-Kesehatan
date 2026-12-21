@@ -7,6 +7,7 @@ import Photo from "@/components/ui/Photo";
 import TextToSpeech from "@/components/ui/TextToSpeech";
 import { siapkanDaftarIsi } from "@/lib/artikel-toc";
 import { formatDate, stripHtml } from "@/lib/format";
+import { strukturDataArtikel } from "@/lib/struktur-data";
 import {
   fotoBerita,
   getPublicArticle,
@@ -99,6 +100,14 @@ export default async function DetailBeritaPage({
 
   return (
     <>
+      {/* Struktur data untuk mesin pencari. Tidak terlihat pengunjung; isinya
+          diambil dari artikel yang sama dengan yang dirender di bawah. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: strukturDataArtikel({ ...article, imageUrl: foto.src }),
+        }}
+      />
       <PageHeader
         title=""
         trail={[{ label: "Berita" }, { label: "Detail Berita" }]}

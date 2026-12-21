@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FAQS } from "@/data/home";
-import { strukturDataBeranda } from "@/lib/struktur-data";
+import { strukturDataArtikel, strukturDataBeranda } from "@/lib/struktur-data";
 
 /**
  * Penjaga JSON-LD beranda.
@@ -46,5 +46,45 @@ describe("struktur data beranda", () => {
       if (lama === undefined) delete process.env["NEXT_PUBLIC_SITE_URL"];
       else process.env["NEXT_PUBLIC_SITE_URL"] = lama;
     }
+  });
+});
+
+describe("struktur data artikel", () => {
+  const artikel = {
+    slug: "edukasi-gizi-bagi-keluarga",
+    title: "Edukasi Gizi Bagi Keluarga",
+    date: "2026-07-08",
+    excerpt: "Pola makan seimbang.",
+    author: "Redaksi",
+  };
+
+  it("adalah NewsArticle dengan alamat absolut halaman detail", () => {
+    const data = JSON.parse(strukturDataArtikel(artikel)) as {
+      "@type": string;
+      headline: string;
+      mainEntityOfPage: { "@id": string };
+    };
+    expect(data["@type"]).toBe("NewsArticle");
+    expect(data.headline).toBe(artikel.title);
+    expect(data.mainEntityOfPage["@id"]).toMatch(/\/berita\/edukasi-gizi-bagi-keluarga$/);
+  });
+
+  it("gambar relatif dijadikan absolut, gambar http dibiarkan", () => {
+    const lokal = JSON.parse(strukturDataArtikel({ ...artikel, imageUrl: "/foto/artikel.jpg" })) as { image: string[] };
+    expect(lokal.image[0]).toMatch(/^https?:\/\/.+\/foto\/artikel\.jpg$/);
+
+    const luar = JSON.parse(
+      strukturDataArtikel({ ...artikel, imageUrl: "https://images.unsplash.com/x.jpg" }),
+    ) as { image: string[] };
+    expect(luar.image[0]).toBe("https://images.unsplash.com/x.jpg");
+  });
+
+  it("tanpa gambar memakai opengraph-image situs", () => {
+    const data = JSON.parse(strukturDataArtikel(artikel)) as { image: string[] };
+    expect(data.image[0]).toMatch(/\/opengraph-image$/);
+  });
+
+  it("tidak memuat '<' mentah", () => {
+    expect(strukturDataArtikel({ ...artikel, title: "A < B </script>" })).not.toContain("<");
   });
 });
