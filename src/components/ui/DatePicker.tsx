@@ -62,6 +62,17 @@ export default function DatePicker({
   const dasar = dariIso(nilai) ?? dariIso(hariIni) ?? new Date();
 
   const [buka, setBuka] = useState(false);
+  /**
+   * Kalender dibuka ke atas ketika ruang di bawah tombol tidak cukup.
+   *
+   * Dihitung saat tombol diketuk, bukan lewat effect: posisi tombol baru
+   * diketahui setelah pengguna menggulir, dan menyimpan hasil ukur lewat
+   * `setState` di dalam effect dilarang aturan `react-hooks/set-state-in-effect`
+   * di repo ini. `visualViewport` dipakai kalau ada karena keyboard ponsel
+   * mempersempit area yang benar-benar terlihat jauh lebih banyak daripada
+   * `innerHeight`.
+   */
+  const [bukaKeAtas, setBukaKeAtas] = useState(false);
   const [kursor, setKursor] = useState({ tahun: dasar.getUTCFullYear(), bulan: dasar.getUTCMonth() + 1 });
   const akarRef = useRef<HTMLDivElement>(null);
   const tombolRef = useRef<HTMLButtonElement>(null);
@@ -130,7 +141,19 @@ export default function DatePicker({
         className="tanggal-pilih-kotak"
         onClick={() => {
           bukaKe(nilai || hariIni);
-          setBuka((v) => !v);
+          const akanBuka = !buka;
+          if (akanBuka) {
+            const r = tombolRef.current?.getBoundingClientRect();
+            if (r) {
+              // Perkiraan tinggi kalender: kepala, nama hari, enam baris
+              // tanggal, dan keterangan. Lebih tinggi sedikit dari aslinya
+              // lebih aman daripada kurang.
+              const perkiraan = 340;
+              const tinggiLayar = window.visualViewport?.height ?? window.innerHeight;
+              setBukaKeAtas(r.bottom + perkiraan > tinggiLayar && r.top > perkiraan);
+            }
+          }
+          setBuka(akanBuka);
         }}
         aria-expanded={buka}
         aria-controls={buka ? `${id}-kalender` : undefined}
@@ -143,7 +166,7 @@ export default function DatePicker({
 
       {buka ? (
         <div
-          className={`tanggal-kalender${hariBoleh !== undefined && hariBoleh.length > 0 ? " ada-praktik" : ""}`}
+          className={`tanggal-kalender${hariBoleh !== undefined && hariBoleh.length > 0 ? " ada-praktik" : ""}${bukaKeAtas ? " buka-ke-atas" : ""}`}
           id={`${id}-kalender`}
         >
           <div className="tanggal-kalender-kepala">

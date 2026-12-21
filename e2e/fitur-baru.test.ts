@@ -206,3 +206,32 @@ test.describe("bilah aksi cepat", () => {
     expect(elemenTeratas).toBe("BUTTON");
   });
 });
+
+test.describe("pemilih tanggal", () => {
+  test("kalender tidak terpotong layar saat dibuka di dekat dasar", async ({ page }) => {
+    // Kalender setinggi 322px (diukur). Kalau selalu dibuka ke bawah, bagian
+    // bawahnya terpotong viewport saat tombolnya ada di dekat dasar layar,
+    // dan itu jauh lebih parah lagi saat keyboard ponsel terbuka.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/daftar-online");
+
+    const tombol = page.locator("#tanggal");
+    await tombol.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.evaluate(() => window.scrollBy(0, 210));
+    await tombol.click();
+
+    const kalender = page.locator(".tanggal-kalender");
+    await expect(kalender).toBeVisible();
+
+    const kotak = await kalender.boundingBox();
+    const tombolKotak = await tombol.boundingBox();
+    const layar = page.viewportSize();
+    expect(kotak).not.toBeNull();
+    expect(tombolKotak).not.toBeNull();
+    expect(layar).not.toBeNull();
+    expect(kotak!.y).toBeGreaterThanOrEqual(0);
+    expect(kotak!.y + kotak!.height).toBeLessThanOrEqual(layar!.height);
+    // Dan memang dibuka ke atas: dasar kalender di atas tombol.
+    expect(kotak!.y + kotak!.height).toBeLessThanOrEqual(tombolKotak!.y);
+  });
+});

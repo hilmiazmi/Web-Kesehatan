@@ -1215,6 +1215,14 @@ a.halaman-kartu-ringkas:focus-visible .halaman-kartu-panah {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
+/* Dipasang komponen saat ruang di bawah tombol tidak cukup untuk kalender
+   setinggi 322px (diukur di 390px). Tanpa ini, bagian bawah kalender
+   terpotong viewport dan harus digulir. */
+.tanggal-kalender.buka-ke-atas {
+  top: auto;
+  bottom: calc(100% + 0.4rem);
+}
+
 .tanggal-kalender-kepala {
   display: flex;
   align-items: center;
