@@ -901,3 +901,92 @@ body:has(#admin-halaman) > #main-content {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------ kerangka muat */
+
+/* Dipakai src/app/admin/(panel)/loading.tsx, yang tampil selama halaman
+   dinamis menunggu database. Bentuknya generik supaya cocok untuk dasbor,
+   tabel, dan laporan sekaligus. */
+.admin-skeleton {
+  /* Warna sendiri, bukan --rs-gray-100: latar panel admin juga gray-100,
+     jadi blok kerangka yang memakai token itu tidak terlihat sama sekali. */
+  --admin-skeleton-warna: #e4e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1100px;
+}
+
+.admin-skeleton-kepala {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-skeleton-batang,
+.admin-skeleton-blok,
+.admin-skeleton-baris {
+  display: block;
+  border-radius: 8px;
+  background: var(--admin-skeleton-warna);
+  animation: admin-skeleton-pudar 1.4s ease-in-out infinite;
+}
+
+.admin-skeleton-batang {
+  width: 220px;
+  height: 26px;
+}
+
+.admin-skeleton-batang--kecil {
+  width: min(340px, 70%);
+  height: 14px;
+}
+
+.admin-skeleton-kartu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.admin-skeleton-blok {
+  height: 92px;
+  border-radius: 12px;
+}
+
+.admin-skeleton-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--rs-gray-300);
+  border-radius: 12px;
+  background: var(--rs-white);
+}
+
+.admin-skeleton-baris {
+  height: 16px;
+}
+
+.admin-skeleton-baris:nth-child(even) {
+  width: 82%;
+}
+
+@keyframes admin-skeleton-pudar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Getaran halus tetap gerakan. Pembaca yang memintanya dikurangi mendapat
+   kerangka diam yang tetap memberi tahu bahwa halaman sedang dimuat. */
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton-batang,
+  .admin-skeleton-blok,
+  .admin-skeleton-baris {
+    animation: none;
+  }
+}
