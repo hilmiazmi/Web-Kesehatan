@@ -841,6 +841,29 @@
   font-size: 14px;
 }
 
+/* Bilah aksi cepat dan tombol kembali ke atas melayang di tepi bawah (15px
+   dari tepi, 44px tinggi). Di layar sempit keduanya menutupi tautan terakhir
+   footer, dan pada posisi gulir maksimum tautan itu tidak bisa digeser lagi.
+   Padding ini menyediakan ruang kosong supaya isi footer selalu bisa
+   disentuh. Batas 991.98px diukur: pada 1440px tautannya sudah tidak berada
+   di bawah tombol. */
+@media (max-width: 991.98px) {
+  .footer {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Umpan balik tekan. Tombol menyusut sedikit selama pointer masih menekan,
+   bukan baru bereaksi setelah aksi selesai. Transform tidak termasuk daftar
+   transisi warna Bootstrap, jadi efeknya instan, dan itu memang yang
+   diinginkan untuk umpan balik sentuh. */
+.btn:active,
+.quick-action-fab:active,
+.quick-action-item:active,
+.scroll-top:active {
+  transform: scale(0.97);
+}
+
 .footer h3,
 .footer h4 {
   font-weight: 700;
