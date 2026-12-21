@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import manifest from "@/app/manifest";
 
 /**
  * Penjaga nilai warna theme-color.
@@ -56,5 +57,12 @@ describe("warna theme-color", () => {
 
   it("token CSS dan meta tidak berbeda", () => {
     expect(tokenThemeColor()).toBe(metaThemeColor());
+  });
+
+  it("manifest aplikasi web memakai warna yang sama dan punya ikon maskable", () => {
+    const m = manifest();
+    expect(m.theme_color?.toLowerCase()).toBe(metaThemeColor());
+    expect(m.short_name).toBeTruthy();
+    expect(m.icons?.some((ikon) => ikon.purpose === "maskable")).toBe(true);
   });
 });

@@ -283,7 +283,7 @@ kompilasi, bukan diam-diam menerbitkan cookie tanpa `Secure`.
 
 ### Pengujian
 
-**1151 test di 98 berkas** memakai Vitest. Sebagian besar menguji logika murni:
+**1152 test di 98 berkas** memakai Vitest. Sebagian besar menguji logika murni:
 bentuk data konten, validasi formulir, sanitasi Markdown, hashing dan verifikasi
 sesi, penelusuran path menu, fungsi tanggal, penjaga rantai migrasi drizzle, dan
 penolakan mode snapshot atas permintaan yang mengubah data. Beberapa berkas
