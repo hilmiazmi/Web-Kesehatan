@@ -1,0 +1,2 @@
+CREATE INDEX "appointments_polyclinic_idx" ON "appointments" USING btree ("polyclinic_id");--> statement-breakpoint
+CREATE INDEX "mcu_registrations_package_idx" ON "mcu_registrations" USING btree ("package_id");

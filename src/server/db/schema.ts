@@ -674,6 +674,9 @@ export const appointments = pgTable(
     index("appointments_doctor_visit_idx").on(t.doctorId, t.visitDate),
     index("appointments_inbox_idx").on(t.status, t.createdAt.desc().nullsFirst()),
     index("appointments_visit_date_idx").on(t.visitDate.desc().nullsFirst()),
+    // Kolom ini di-JOIN di laporan kunjungan dan BPJS (LEFT JOIN polyclinics).
+    // PostgreSQL tidak membuat index untuk kolom FK secara otomatis.
+    index("appointments_polyclinic_idx").on(t.polyclinicId),
     check("appointments_nik_simulasi", sql`${t.nik} ~ '^[0]{16}$'`),
     // Email kosong diterima, tapi kalau diisi harus berbentuk email. Dampar
     // dibatasi di database supaya satu jalur tulis yang lupa validasi tidak
@@ -768,6 +771,9 @@ export const mcuRegistrations = pgTable(
   (t) => [
     uniqueIndex("mcu_registrations_ticket_code_unique").on(t.ticketCode),
     index("mcu_registrations_inbox_idx").on(t.status, t.createdAt.desc().nullsFirst()),
+    // Di-JOIN di laporan pendapatan (LEFT JOIN mcu_packages). Index FK tidak
+    // dibuat otomatis oleh PostgreSQL.
+    index("mcu_registrations_package_idx").on(t.packageId),
     check(
       "mcu_registrations_participants_positive",
       sql`${t.participantCount} > 0 AND ${t.participantCount} <= 50`,

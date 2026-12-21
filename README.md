@@ -156,7 +156,7 @@ disalin ke banyak tempat dan harus dihitung ulang sebelum dituliskan.
 
 - **48 Route Handler** di `/api/v1`, termasuk root JSON 404 dan catcher
   `[...path]/route.ts`; semua path lain dibalas 404 sungguhan.
-- **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 10 migrasi SQL dan trigger
+- **30 tabel** PostgreSQL lewat Drizzle ORM, dengan 11 migrasi SQL dan trigger
   `set_updated_at`. `0005_slug_paket_mcu` dan `0007_perbaiki_teks_rusak` hanya
   mengisi data, sedangkan `0009_admissions_updated_at` memasang trigger yang
   tertinggal di tabel `admissions`. Ketiganya idempoten sehingga aman
