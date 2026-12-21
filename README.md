@@ -290,7 +290,7 @@ penolakan mode snapshot atas permintaan yang mengubah data. Beberapa berkas
 komponen memakai jsdom untuk teks-ke-suara, baca-nyaring, panel admin mobile,
 form tiket, dan daftar isi artikel.
 
-Di atasnya ada **37 test end-to-end di 6 berkas** memakai Playwright, dijalankan
+Di atasnya ada **38 test end-to-end di 6 berkas** memakai Playwright, dijalankan
 dengan `bun run test:e2e` (7 test DB dilewati bila kredensial uji tidak diisi):
 
 | Berkas | Cakupan |
@@ -329,7 +329,7 @@ Yang **sudah** selesai dan dulu tercatat belum, diperbarui 11 Oktober 2026:
 | Panel admin | Tiga belas halaman, termasuk lima laporan, mencakup 10 kelompok API |
 | `swiper` 12.2.0 | Naik dari 11.2.6 yang punya advisori prototype pollution ([GHSA-hmx5-qpq5-p643](https://github.com/advisories/GHSA-hmx5-qpq5-p643)) |
 | `sweetalert2` 11.22.4 | Naik untuk advisori tingkat rendah |
-| Uji end-to-end | 37 test Playwright di 6 berkas (31 lulus tanpa database, 6 butuh PostgreSQL), berjalan di CI |
+| Uji end-to-end | 38 test Playwright di 6 berkas (32 lulus tanpa database, 6 butuh PostgreSQL), berjalan di CI |
 | Deploy VPS | Image GHCR `:stabil`, dua container, migrasi dijalankan terpisah |
 
 Halaman publik membaca data lewat loader server, bukan lewat Route Handler

@@ -234,4 +234,31 @@ test.describe("pemilih tanggal", () => {
     // Dan memang dibuka ke atas: dasar kalender di atas tombol.
     expect(kotak!.y + kotak!.height).toBeLessThanOrEqual(tombolKotak!.y);
   });
+
+  test("satu tab stop, panah memindah fokus, Escape mengembalikan fokus", async ({ page }) => {
+    await page.goto("/daftar-online");
+    await page.locator("#tanggal").click();
+
+    const aktif = page.locator('.tanggal-kalender [data-fokus="true"]');
+    await expect(aktif).toBeFocused();
+    const awal = await aktif.getAttribute("aria-label");
+
+    await page.keyboard.press("ArrowRight");
+    const berikut = page.locator('.tanggal-kalender [data-fokus="true"]');
+    await expect(berikut).toBeFocused();
+    expect(await berikut.getAttribute("aria-label")).not.toBe(awal);
+
+    // Seluruh kisi hanya menyisakan satu sel yang masuk urutan Tab.
+    const jumlah = await page.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>(".tanggal-kalender-sel:not(:disabled)")].filter(
+          (el) => el.tabIndex >= 0,
+        ).length,
+    );
+    expect(jumlah).toBe(1);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".tanggal-kalender")).toHaveCount(0);
+    await expect(page.locator("#tanggal")).toBeFocused();
+  });
 });

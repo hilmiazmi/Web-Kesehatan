@@ -10,6 +10,7 @@ import {
   nomorHari,
   tanggalPanjang,
   tanggalPendek,
+  tambahHari,
 } from "@/lib/jadwal";
 
 /**
@@ -73,6 +74,14 @@ export default function DatePicker({
    * `innerHeight`.
    */
   const [bukaKeAtas, setBukaKeAtas] = useState(false);
+  /**
+   * Tanggal yang memegang satu-satunya tab stop di kisi kalender.
+   *
+   * Tanpa ini, ke-42 tombol tanggal ikut urutan Tab, jadi pengguna keyboard
+   * harus menekan Tab puluhan kali hanya untuk melewati kalender. Dengan satu
+   * tab stop dan tombol panah, seluruh kisi tetap terjangkau.
+   */
+  const [fokus, setFokus] = useState<string | null>(null);
   const [kursor, setKursor] = useState({ tahun: dasar.getUTCFullYear(), bulan: dasar.getUTCMonth() + 1 });
   const akarRef = useRef<HTMLDivElement>(null);
   const tombolRef = useRef<HTMLButtonElement>(null);
@@ -93,7 +102,13 @@ export default function DatePicker({
       if (!akarRef.current?.contains(e.target as Node)) setBuka(false);
     };
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setBuka(false);
+      if (e.key === "Escape") {
+        setBuka(false);
+        // Fokus dikembalikan ke pemicu: setelah fokus masuk ke kisi, tanpa
+        // ini Escape menutup kalender dan meninggalkan fokus di elemen yang
+        // sudah tidak ada, sehingga lanjutannya kembali ke awal dokumen.
+        tombolRef.current?.focus();
+      }
     };
 
     document.addEventListener("mousedown", tutup);
@@ -103,6 +118,14 @@ export default function DatePicker({
       document.removeEventListener("keydown", escape);
     };
   }, [buka]);
+
+  // Fokus masuk ke kisi saat kalender dibuka, dan ikut berpindah saat panah
+  // ditekan. Efeknya hanya memindahkan fokus DOM, tidak menyimpan state lewat
+  // setState, jadi tidak melanggar aturan react-hooks/set-state-in-effect.
+  useEffect(() => {
+    if (!buka) return;
+    akarRef.current?.querySelector<HTMLElement>('[data-fokus="true"]')?.focus();
+  }, [buka, fokus]);
 
   const bolehPakaiHari = (iso: string): boolean => {
     if (iso < hariIni) return false;
@@ -121,6 +144,29 @@ export default function DatePicker({
     setKursor({ tahun: d.getUTCFullYear(), bulan: d.getUTCMonth() + 1 });
   };
 
+  /**
+   * Pindahkan tab stop kisi sejumlah hari.
+   *
+   * `satuan` tetap dipertahankan (1 hari untuk kiri/kanan, 7 untuk atas/bawah).
+   * Kalau tanggal tujuan tidak bisa dipilih, langkah yang sama diulang ke
+   * arah yang sama sampai ketemu yang bisa, maksimal dua belas kali. Berhenti
+   * tepat di tanggal yang disabled akan membuat fokus DOM tidak bisa pindah,
+   * dan panah berikutnya terasa macet.
+   */
+  const pindah = (iso: string, satuan: number) => {
+    let baru = iso;
+    for (let i = 0; i < 12; i += 1) {
+      baru = tambahHari(baru, satuan);
+      const d = dariIso(baru);
+      if (d === null) return;
+      if (bolehPakaiHari(baru)) {
+        setKursor({ tahun: d.getUTCFullYear(), bulan: d.getUTCMonth() + 1 });
+        setFokus(baru);
+        return;
+      }
+    }
+  };
+
   // Bulan sebelumnya tidak ditampilkan kalau seluruh isinya sudah lewat.
   const bisaSebelumnya = useMemo(() => {
     const d = new Date(Date.UTC(kursor.tahun, kursor.bulan - 2, 1));
@@ -131,6 +177,14 @@ export default function DatePicker({
 
   const bisaSesudahnya = batas === undefined
     || `${kursor.tahun}-${String(kursor.bulan).padStart(2, "0")}-01` <= batas;
+
+  // Kalau tanggal yang dipegang tidak ada di bulan yang tampil (misalnya
+  // setelah bulan digeser lewat tombol nav), sel pertama yang bisa dipilih
+  // yang memegang tab stop, supaya Tab tetap masuk ke kisi.
+  const fokusEfektif =
+    fokus !== null && kisi.some((sel) => sel.dalamBulan && sel.iso === fokus)
+      ? fokus
+      : (kisi.find((sel) => sel.dalamBulan && bolehPakaiHari(sel.iso))?.iso ?? null);
 
   return (
     <div className="tanggal-pilih" ref={akarRef}>
@@ -143,6 +197,9 @@ export default function DatePicker({
           bukaKe(nilai || hariIni);
           const akanBuka = !buka;
           if (akanBuka) {
+            // Tab stop awal: tanggal yang dipilih, atau hari ini kalau tanggal
+            // itu sudah tidak bisa dipilih (misalnya sudah lewat).
+            setFokus(nilai !== "" && bolehPakaiHari(nilai) ? nilai : hariIni);
             const r = tombolRef.current?.getBoundingClientRect();
             if (r) {
               // Perkiraan tinggi kalender: kepala, nama hari, enam baris
@@ -214,6 +271,21 @@ export default function DatePicker({
                   disabled={!bisa}
                   aria-current={dipilih ? "date" : undefined}
                   aria-label={tanggalPanjang(sel.iso)}
+                  // Satu tab stop untuk seluruh kisi; sisanya dijangkau panah.
+                  tabIndex={sel.iso === fokusEfektif ? 0 : -1}
+                  data-fokus={sel.iso === fokusEfektif ? "true" : undefined}
+                  onKeyDown={(e) => {
+                    const arah: Record<string, number> = {
+                      ArrowLeft: -1,
+                      ArrowRight: 1,
+                      ArrowUp: -7,
+                      ArrowDown: 7,
+                    };
+                    const satuan = arah[e.key];
+                    if (satuan === undefined) return;
+                    e.preventDefault();
+                    pindah(sel.iso, satuan);
+                  }}
                   onClick={() => {
                     onUbah(sel.iso);
                     setBuka(false);
