@@ -319,6 +319,7 @@ export default function AdmissionForm() {
           <input
             id="inap-nama"
             type="text"
+            autoComplete="name"
             className={`form-control${errors.nama ? " is-invalid" : ""}`}
             aria-invalid={errors.nama ? true : undefined}
             aria-describedby={errors.nama ? "err-inap-nama" : undefined}
@@ -356,6 +357,7 @@ export default function AdmissionForm() {
             id="inap-telepon"
             type="tel"
             inputMode="numeric"
+            autoComplete="tel"
             maxLength={15}
             placeholder="08123456789"
             className={`form-control${errors.telepon ? " is-invalid" : ""}`}
@@ -375,6 +377,7 @@ export default function AdmissionForm() {
           <input
             id="inap-email"
             type="email"
+            autoComplete="email"
             className={`form-control${errors.email ? " is-invalid" : ""}`}
             value={values.email}
             maxLength={160}
@@ -410,6 +413,7 @@ export default function AdmissionForm() {
           <input
             id="inap-alamat"
             type="text"
+            autoComplete="street-address"
             className={`form-control${errors.alamat ? " is-invalid" : ""}`}
             value={values.alamat}
             maxLength={500}
