@@ -31,6 +31,11 @@ export async function GET(_request: NextRequest): Promise<NextResponse> {
       version: API_VERSION,
       api_prefix: ROUTE_PREFIX,
       time: new Date().toISOString(),
+      // Penanda build dari image Docker, diisi CI dengan SHA commit. Bukan
+      // rahasia (repo publik), dan menjawab "apakah server ini menjalankan
+      // image terbaru?" tanpa menebak dari penanda HTML. Kosong di build lokal
+      // yang tidak mengirim build-arg, jadi tidak ada kunci palsu di respons.
+      ...(process.env.GIT_SHA ? { build: process.env.GIT_SHA } : {}),
     };
 
     // Di mode snapshot tidak ada koneksi sama sekali, dan endpoint ini tetap

@@ -177,4 +177,22 @@ describe("GET /api/v1/health", () => {
     expect(isi.mode).toBe("snapshot");
     expect(isi.database).toBe("tidak terhubung");
   });
+
+  it("menyertakan penanda build hanya kalau GIT_SHA diisi", async () => {
+    const db: DbPalsu = { execute: vi.fn().mockResolvedValue([]) };
+    vi.mocked(client.dbOrNull).mockReturnValue(db as never);
+    vi.mocked(client.checkDb).mockResolvedValue({ ok: true, detail: "database menjawab" } as never);
+
+    const lama = process.env["GIT_SHA"];
+    try {
+      delete process.env["GIT_SHA"];
+      expect((await badan(await GET(request() as never))).build).toBeUndefined();
+
+      process.env["GIT_SHA"] = "017673f";
+      expect((await badan(await GET(request() as never))).build).toBe("017673f");
+    } finally {
+      if (lama === undefined) delete process.env["GIT_SHA"];
+      else process.env["GIT_SHA"] = lama;
+    }
+  });
 });

@@ -18,6 +18,9 @@
 
 ARG BUN_VERSION=1.5.0
 ARG PORT=3000
+# Penanda build untuk /api/v1/health, diisi CI dengan SHA commit. Sengaja ARG,
+# bukan nilai tetap: image dibangun sekali dan dipakai di beberapa lingkungan.
+ARG GIT_SHA=""
 
 # --- 1. dependensi penuh ---------------------------------------------------
 # Dipakai tahap builder, bukan tahap runner. `next build` menjalankan
@@ -81,12 +84,14 @@ FROM oven/bun:${BUN_VERSION}-alpine AS runner
 # harus mendeklarasikan ulang tanpa nilai untuk mewarisi bawaan global.
 # Tanpa baris ini ${PORT} di bawah kosong (peringatan UndefinedVar saat build).
 ARG PORT
+ARG GIT_SHA
 
 WORKDIR /app
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
-    PORT=${PORT}
+    PORT=${PORT} \
+    GIT_SHA=${GIT_SHA}
 
 # Yang benar-benar dipakai `next start`: hasil build, node_modules, dan
 # snapshot untuk mode snapshot. Tidak ada COPY public/ karena repo ini tidak

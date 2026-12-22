@@ -50,6 +50,10 @@ jobs:
         with:
           context: .
           push: true
+          # SHA commit ikut masuk image supaya /api/v1/health bisa menjawab
+          # versi mana yang berjalan di server, tanpa menebak dari penanda HTML.
+          build-args: |
+            GIT_SHA=${{ github.sha }}
           tags: |
             ghcr.io/hilmiazmi/web-kesehatan:sha-${{ github.sha }}
             ghcr.io/hilmiazmi/web-kesehatan:stabil
